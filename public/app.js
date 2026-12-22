@@ -1,0 +1,531 @@
+// =============================================================
+// Stroke Unit BRH — เชื่อมต่อ Firestore แบบเรียลไทม์ (Firebase JS SDK v10+ modular)
+// Collections: ward_config/main · ward_kpi/current · ward_staff · ward_news
+// หากยังไม่มีข้อมูล / ออฟไลน์ / ไม่มีสิทธิ์อ่าน → แสดง "ข้อมูลตัวอย่าง" พร้อมป้ายกำกับชัดเจน
+// =============================================================
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+import {
+  getFirestore, doc, collection, onSnapshot,
+} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+// ---------- Firebase config (โปรเจกต์ cpr-46b94) ----------
+const firebaseConfig = {
+  apiKey: "AIzaSyDlRwxUHcXJkpYlJyjN4VXQ3Y1-Jj9zBEM",
+  authDomain: "cpr-46b94.firebaseapp.com",
+  projectId: "cpr-46b94",
+  storageBucket: "cpr-46b94.firebasestorage.app",
+  messagingSenderId: "397665714288",
+  appId: "1:397665714288:web:fc7d5fb177d5829af634b5",
+  measurementId: "G-YPNQYW6ZLF",
+};
+
+const SAMPLE_LABEL = "ข้อมูลตัวอย่าง — รอเชื่อมข้อมูลจริงจาก Firestore";
+const $ = (id) => document.getElementById(id);
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const num = (v, d = 0) => (Number.isFinite(Number(v)) ? Number(v) : d);
+
+// =============================================================
+// ข้อมูลตัวอย่าง (ใช้เมื่อ Firestore ยังว่าง)
+// =============================================================
+const SAMPLE_KPI = {
+  doorToCt: 21,
+  doorToCtTarget: 25,
+  doorToNeedle: 46,
+  doorToNeedleTarget: 60,
+  rtpaRate: 22.4,
+  rtpaTarget: 20,
+  admissions: 128,
+  admissionsPeriod: "ปีงบประมาณ 2569",
+  satisfaction: 94.6,
+  satisfactionTarget: 90,
+  fastTrackRate: 91.2,
+  fastTrackTarget: 85,
+  monthly: [
+    { month: "ก.ค.", admissions: 18, doorToNeedle: 52 },
+    { month: "ส.ค.", admissions: 21, doorToNeedle: 49 },
+    { month: "ก.ย.", admissions: 19, doorToNeedle: 51 },
+    { month: "ต.ค.", admissions: 23, doorToNeedle: 47 },
+    { month: "พ.ย.", admissions: 22, doorToNeedle: 45 },
+    { month: "ธ.ค.", admissions: 25, doorToNeedle: 46 },
+  ],
+};
+
+const ROLE_INFO = {
+  HN: { th: "หัวหน้าหอผู้ป่วย", ref: 1 },
+  RN: { th: "พยาบาลวิชาชีพ", ref: 37 },
+  PN: { th: "ผู้ช่วยพยาบาล", ref: 4 },
+  NA: { th: "พนักงานช่วยเหลือคนไข้", ref: 5 },
+};
+
+function sampleStaff() {
+  const list = [
+    { name: "น.ส.วิไลพร คำจันทร์วงศ์", role: "HN", position: "พยาบาลวิชาชีพชำนาญการพิเศษ", duty: "หัวหน้าหอผู้ป่วย", branch: "hn", order: 1 },
+    { name: "นายณัฐวุฒิ รังกลิ่น", role: "RN", position: "พยาบาลวิชาชีพ", duty: "งาน IT & นวัตกรรม — แอป Stroke Code Blue & LINE OA", branch: "it", order: 2 },
+  ];
+  // RN อีก 36 อัตรา (รวมเป็น RN 37)
+  for (let i = 2; i <= 37; i++) {
+    list.push({
+      name: `พยาบาลวิชาชีพ (อัตราที่ ${i})`,
+      role: "RN",
+      position: "พยาบาลวิชาชีพ",
+      duty: i === 2 ? "Stroke Coordinator (ผู้ประสานงานโรคหลอดเลือดสมอง)" : "พยาบาลประจำหอผู้ป่วย",
+      branch: i === 2 ? "coordinator" : "rn",
+      order: 10 + i,
+      placeholder: true,
+    });
+  }
+  for (let i = 1; i <= 4; i++) list.push({ name: `ผู้ช่วยพยาบาล (อัตราที่ ${i})`, role: "PN", position: "ผู้ช่วยพยาบาล", duty: "ผู้ช่วยพยาบาลประจำหอผู้ป่วย", branch: "pn", order: 100 + i, placeholder: true });
+  for (let i = 1; i <= 5; i++) list.push({ name: `พนักงานช่วยเหลือคนไข้ (อัตราที่ ${i})`, role: "NA", position: "พนักงานช่วยเหลือคนไข้", duty: "พนักงานช่วยเหลือคนไข้ประจำหอผู้ป่วย", branch: "na", order: 200 + i, placeholder: true });
+  return list;
+}
+
+const SAMPLE_NEWS = [
+  {
+    title: "ซ้อมแผน Stroke Fast Track ร่วมกับทีมสหสาขาวิชาชีพ",
+    summary: "ทบทวนขั้นตอนการดูแลผู้ป่วยโรคหลอดเลือดสมองเฉียบพลัน ตั้งแต่แรกรับจนถึงการให้ยาละลายลิ่มเลือด เพื่อลดระยะเวลา Door-to-Needle",
+    category: "พัฒนาคุณภาพ",
+    date: "2569-12-15",
+    art: "fast",
+  },
+  {
+    title: "กิจกรรมให้ความรู้ BEFAST แก่ผู้ป่วยและญาติ",
+    summary: "พยาบาลประจำหอผู้ป่วยให้ความรู้สัญญาณเตือนโรคหลอดเลือดสมอง BEFAST และการโทรแจ้ง 1669 ทันทีเมื่อพบอาการ",
+    category: "สุขศึกษา",
+    date: "2569-12-08",
+    art: "befast",
+  },
+  {
+    title: "เปิดใช้งานแอป Stroke Code Blue และระบบ LINE OA ประจำหอผู้ป่วย",
+    summary: "นวัตกรรมดิจิทัลช่วยบันทึกการช่วยฟื้นคืนชีพ ตรวจสอบรถ Emergency และแจ้งเตือนงานประจำของทีมอย่างเป็นระบบ",
+    category: "นวัตกรรม",
+    date: "2569-11-28",
+    art: "innovation",
+  },
+];
+
+// =============================================================
+// สถานะการเชื่อมต่อ
+// =============================================================
+const sourceState = { config: "pending", kpi: "pending", staff: "pending", news: "pending" };
+function setSource(key, state) {
+  sourceState[key] = state;
+  const badgeId = { kpi: "kpiSource", staff: "staffSource", news: "newsSource" }[key];
+  if (badgeId) {
+    const el = $(badgeId);
+    el.dataset.kind = state === "live" ? "live" : "sample";
+    el.textContent = state === "live" ? "ข้อมูลจริงจาก Firestore · อัปเดตแบบเรียลไทม์" : SAMPLE_LABEL;
+  }
+  updatePill();
+}
+function setPillText(long, short) {
+  $("statusText").innerHTML = `<span class="status-long">${esc(long)}</span><span class="status-short">${esc(short)}</span>`;
+}
+function updatePill() {
+  const states = Object.values(sourceState);
+  const pill = $("statusPill");
+  if (states.includes("pending")) { pill.dataset.state = "connecting"; setPillText("กำลังเชื่อมต่อ Firestore…", "กำลังเชื่อมต่อ…"); return; }
+  const live = states.filter((s) => s === "live").length;
+  if (live === states.length) { pill.dataset.state = "live"; setPillText("เชื่อมต่อ Firestore แล้ว · สด", "Firestore สด"); }
+  else if (live > 0) { pill.dataset.state = "live"; setPillText(`Firestore เชื่อมต่อแล้ว · ข้อมูลจริง ${live}/${states.length} ส่วน`, "เชื่อมต่อแล้ว"); }
+  else { pill.dataset.state = "sample"; setPillText("แสดงข้อมูลตัวอย่าง · รอข้อมูล Firestore", "ข้อมูลตัวอย่าง"); }
+}
+
+// =============================================================
+// ward_config/main
+// =============================================================
+function youtubeId(url) {
+  if (!url) return null;
+  const s = String(url).trim();
+  if (/^[\w-]{11}$/.test(s)) return s;
+  try {
+    const u = new URL(s);
+    if (u.hostname.includes("youtu.be")) return u.pathname.split("/").filter(Boolean)[0] || null;
+    if (u.searchParams.get("v")) return u.searchParams.get("v");
+    const m = u.pathname.match(/\/(embed|shorts|live)\/([\w-]{11})/);
+    if (m) return m[2];
+  } catch (_) { /* ไม่ใช่ URL */ }
+  return null;
+}
+
+function renderConfig(cfg) {
+  cfg = cfg || {};
+  const vid = youtubeId(cfg.youtubeUrl);
+  const frame = $("videoFrame");
+  if (vid) {
+    frame.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${esc(vid)}?rel=0" title="วิดีโอแนะนำหอผู้ป่วยโรคหลอดเลือดสมอง 5 นาที" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe>`;
+  } else {
+    const chip = $("videoChip");
+    if (chip) chip.textContent = cfg.youtubeUrl ? "ลิงก์ YouTube ไม่ถูกต้อง — กรุณาตรวจสอบ ward_config/main" : "วิดีโอกำลังจัดทำ · พร้อมเผยแพร่ก่อนการตรวจเยี่ยม";
+  }
+  if (cfg.vision) $("visionText").textContent = `“${String(cfg.vision).replace(/^[“"]|[”"]$/g, "")}”`;
+  if (cfg.coreValue) $("coreValue").textContent = cfg.coreValue;
+  if (cfg.coreValueSub) $("coreSub").textContent = cfg.coreValueSub;
+  if (cfg.announcement) {
+    $("announceText").textContent = cfg.announcement;
+    $("announceBar").hidden = false;
+  } else {
+    $("announceBar").hidden = true;
+  }
+}
+
+// =============================================================
+// ward_kpi/current
+// =============================================================
+const ICONS = {
+  ct: '<svg viewBox="0 0 24 24" width="24" height="24"><rect x="3" y="4" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="11" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 21h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  needle: '<svg viewBox="0 0 24 24" width="24" height="24"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 13V8.5M9.5 2.5h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  drop: '<svg viewBox="0 0 24 24" width="24" height="24"><path d="M12 3s6 6.4 6 10.5A6 6 0 0 1 6 13.5C6 9.4 12 3 12 3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+  bed: '<svg viewBox="0 0 24 24" width="24" height="24"><path d="M3 18V7m0 7h18v4m-18-4v-3h18v3M7 11V9.5A1.5 1.5 0 0 1 8.5 8h2A1.5 1.5 0 0 1 12 9.5V11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  heart: '<svg viewBox="0 0 24 24" width="24" height="24"><path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.4 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+  bolt: '<svg viewBox="0 0 24 24" width="24" height="24"><path d="M13 2L4 14h7l-1 8 9-12h-7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+};
+
+function fmt(v, digits = 0) {
+  return Number(v).toLocaleString("th-TH", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+}
+
+function renderKpi(k) {
+  const d = { ...SAMPLE_KPI, ...(k || {}) };
+  const cards = [
+    { icon: "ct", label: "Door-to-CT (ค่ามัธยฐาน)", value: fmt(num(d.doorToCt)), unit: "นาที", target: `เป้าหมาย ≤ ${fmt(num(d.doorToCtTarget, 25))} นาที`, pass: num(d.doorToCt) <= num(d.doorToCtTarget, 25), pct: Math.min(100, (num(d.doorToCt) / (num(d.doorToCtTarget, 25) * 1.6)) * 100) },
+    { icon: "needle", label: "Door-to-Needle (ค่ามัธยฐาน)", value: fmt(num(d.doorToNeedle)), unit: "นาที", target: `เป้าหมาย ≤ ${fmt(num(d.doorToNeedleTarget, 60))} นาที`, pass: num(d.doorToNeedle) <= num(d.doorToNeedleTarget, 60), pct: Math.min(100, (num(d.doorToNeedle) / (num(d.doorToNeedleTarget, 60) * 1.5)) * 100) },
+    { icon: "drop", label: "อัตราผู้ป่วยได้รับยา rt-PA", value: fmt(num(d.rtpaRate), 1), unit: "%", target: `เป้าหมาย ≥ ${fmt(num(d.rtpaTarget, 20))} %`, pass: num(d.rtpaRate) >= num(d.rtpaTarget, 20), pct: Math.min(100, num(d.rtpaRate) * 2.5) },
+    { icon: "bed", label: "จำนวนผู้ป่วยรับใหม่", value: fmt(num(d.admissions)), unit: "ราย", target: d.admissionsPeriod || "สะสม", pass: null, pct: 100 },
+    { icon: "heart", label: "ความพึงพอใจของผู้ป่วยและญาติ", value: fmt(num(d.satisfaction), 1), unit: "%", target: `เป้าหมาย ≥ ${fmt(num(d.satisfactionTarget, 90))} %`, pass: num(d.satisfaction) >= num(d.satisfactionTarget, 90), pct: num(d.satisfaction) },
+    { icon: "bolt", label: "ผู้ป่วยเข้าถึง Stroke Fast Track", value: fmt(num(d.fastTrackRate), 1), unit: "%", target: `เป้าหมาย ≥ ${fmt(num(d.fastTrackTarget, 85))} %`, pass: num(d.fastTrackRate) >= num(d.fastTrackTarget, 85), pct: num(d.fastTrackRate) },
+  ];
+  $("kpiGrid").innerHTML = cards.map((c) => `
+    <article class="kpi-card">
+      <div class="kpi-top"><span class="kpi-icon">${ICONS[c.icon]}</span><span class="kpi-target">${esc(c.target)}</span></div>
+      <div class="kpi-label">${esc(c.label)}</div>
+      <div class="kpi-value"><strong>${esc(c.value)}</strong><span>${esc(c.unit)}</span></div>
+      <div class="kpi-bar"><i style="width:${Math.max(4, Math.min(100, c.pct)).toFixed(1)}%"></i></div>
+      <div class="kpi-foot"><span>${c.pass === null ? "ข้อมูลสะสม" : "เทียบกับเป้าหมาย"}</span>${c.pass === null ? "" : `<span class="kpi-status ${c.pass ? "pass" : "watch"}">${c.pass ? "ผ่านเกณฑ์" : "ต้องติดตาม"}</span>`}</div>
+    </article>`).join("");
+
+  renderTrend(Array.isArray(d.monthly) && d.monthly.length ? d.monthly : SAMPLE_KPI.monthly, num(d.doorToNeedleTarget, 60));
+  renderTargets(d);
+}
+
+function renderTrend(monthly, dnTarget) {
+  const W = 760, H = 320, padL = 46, padR = 50, padT = 20, padB = 44;
+  const iw = W - padL - padR, ih = H - padT - padB;
+  const maxAdm = Math.max(10, Math.ceil((Math.max(...monthly.map((m) => num(m.admissions))) * 2.1) / 10) * 10);
+  const maxDn = Math.max(dnTarget, Math.max(...monthly.map((m) => num(m.doorToNeedle)))) / 0.8;
+  const n = monthly.length;
+  const slot = iw / n;
+  const bw = Math.min(46, slot * 0.5);
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="กราฟแนวโน้มรายเดือน">
+    <defs><linearGradient id="barG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#38BDF8"/><stop offset="1" stop-color="#1E3A8A"/></linearGradient></defs>`;
+  for (let i = 0; i <= 4; i++) {
+    const y = padT + ih - (ih * i) / 4;
+    svg += `<line x1="${padL}" x2="${W - padR}" y1="${y}" y2="${y}" stroke="#E2E8F0" stroke-dasharray="${i ? "4 5" : "0"}"/>`;
+    svg += `<text x="${padL - 10}" y="${y + 4}" text-anchor="end" font-size="12" fill="#64748B" font-family="Sarabun, sans-serif">${fmt((maxAdm * i) / 4)}</text>`;
+    svg += `<text x="${W - padR + 10}" y="${y + 4}" text-anchor="start" font-size="12" fill="#4F46E5" font-family="Sarabun, sans-serif">${fmt((maxDn * i) / 4)}</text>`;
+  }
+  const pts = [];
+  monthly.forEach((m, i) => {
+    const cx = padL + slot * i + slot / 2;
+    const h = (num(m.admissions) / maxAdm) * ih;
+    const y = padT + ih - h;
+    svg += `<rect x="${cx - bw / 2}" y="${y}" width="${bw}" height="${h}" rx="8" fill="url(#barG)" opacity=".92"/>`;
+    svg += `<text x="${cx}" y="${y - 7}" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1E3A8A" font-family="Prompt, sans-serif">${fmt(num(m.admissions))}</text>`;
+    svg += `<text x="${cx}" y="${H - 16}" text-anchor="middle" font-size="13" fill="#475569" font-family="Sarabun, sans-serif">${esc(m.month)}</text>`;
+    pts.push([cx, padT + ih - (num(m.doorToNeedle) / maxDn) * ih, num(m.doorToNeedle)]);
+  });
+  const ty = padT + ih - (dnTarget / maxDn) * ih;
+  svg += `<line x1="${padL}" x2="${W - padR}" y1="${ty}" y2="${ty}" stroke="#F59E0B" stroke-width="1.5" stroke-dasharray="6 5"/>`;
+  svg += `<text x="${W - padR - 4}" y="${ty - 7}" text-anchor="end" stroke="#fff" stroke-width="4" paint-order="stroke" font-size="11.5" fill="#B45309" font-family="Sarabun, sans-serif">เป้าหมาย Door-to-Needle ≤ ${fmt(dnTarget)} นาที</text>`;
+  svg += `<polyline points="${pts.map((p) => `${p[0]},${p[1]}`).join(" ")}" fill="none" stroke="#4F46E5" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
+  pts.forEach((p) => {
+    svg += `<circle cx="${p[0]}" cy="${p[1]}" r="5.5" fill="#fff" stroke="#4F46E5" stroke-width="3"/>`;
+    svg += `<text x="${p[0]}" y="${p[1] - 12}" text-anchor="middle" font-size="12.5" font-weight="600" fill="#4F46E5" stroke="#fff" stroke-width="4" paint-order="stroke" font-family="Prompt, sans-serif">${fmt(p[2])}</text>`;
+  });
+  svg += "</svg>";
+  $("trendChart").innerHTML = svg;
+}
+
+function renderTargets(d) {
+  const rows = [
+    { name: "Door-to-CT", val: num(d.doorToCt), target: num(d.doorToCtTarget, 25), unit: "นาที", lower: true },
+    { name: "Door-to-Needle", val: num(d.doorToNeedle), target: num(d.doorToNeedleTarget, 60), unit: "นาที", lower: true },
+    { name: "อัตราได้รับ rt-PA", val: num(d.rtpaRate), target: num(d.rtpaTarget, 20), unit: "%", lower: false },
+    { name: "ความพึงพอใจ", val: num(d.satisfaction), target: num(d.satisfactionTarget, 90), unit: "%", lower: false },
+  ];
+  $("targetList").innerHTML = rows.map((r) => {
+    const pass = r.lower ? r.val <= r.target : r.val >= r.target;
+    const pct = r.lower ? Math.min(100, (r.val / (r.target * 1.5)) * 100) : Math.min(100, r.val);
+    return `<div class="tg-row">
+      <div class="tg-top"><b>${esc(r.name)}</b><span>${fmt(r.val, r.unit === "%" ? 1 : 0)} ${r.unit}</span></div>
+      <div class="tg-bar"><i style="width:${pct.toFixed(1)}%;${pass ? "" : "background:linear-gradient(90deg,#F59E0B,#EA580C)"}"></i></div>
+      <div class="tg-note">เป้าหมาย ${r.lower ? "≤" : "≥"} ${fmt(r.target)} ${r.unit} · <span style="color:${pass ? "#059669" : "#D97706"};font-weight:600">${pass ? "ผ่านเกณฑ์" : "ต้องติดตาม"}</span></div>
+    </div>`;
+  }).join("");
+}
+
+// =============================================================
+// ward_staff
+// =============================================================
+let staffData = [];
+let staffRole = "ALL";
+let staffQuery = "";
+let staffExpanded = false;
+const STAFF_PREVIEW = 10;
+const ROLE_ORDER = { HN: 0, RN: 1, PN: 2, NA: 3 };
+
+function normalizeRole(r) {
+  const s = String(r || "").trim().toUpperCase();
+  if (["HN", "RN", "PN", "NA"].includes(s)) return s;
+  if (s.includes("หัวหน้า")) return "HN";
+  if (s.includes("ผู้ช่วยพยาบาล")) return "PN";
+  if (s.includes("พนักงาน")) return "NA";
+  return "RN";
+}
+
+function renderStaffMetrics(list) {
+  const counts = { HN: 0, RN: 0, PN: 0, NA: 0 };
+  list.forEach((s) => { counts[s.role] = (counts[s.role] || 0) + 1; });
+  const total = list.length;
+  $("staffMetrics").innerHTML = `
+    <div class="sm-card total"><span class="sm-code">TOTAL</span><span class="sm-num">${fmt(total)}<small>อัตรา</small></span><span class="sm-name">อัตรากำลังทั้งหมด (กรอบอ้างอิง 47 อัตรา)</span></div>
+    ${["HN", "RN", "PN", "NA"].map((r) => `<div class="sm-card"><span class="sm-code">${r}</span><span class="sm-num">${fmt(counts[r])}<small>/ ${ROLE_INFO[r].ref}</small></span><span class="sm-name">${ROLE_INFO[r].th}</span></div>`).join("")}`;
+}
+
+function shortName(s) {
+  if (s.placeholder) return s.name.replace(/ \(อัตราที่ (\d+)\)/, " #$1");
+  return s.name;
+}
+
+function renderOrg(list) {
+  const hn = list.find((s) => s.role === "HN");
+  const it = list.filter((s) => s.branch === "it" || /IT|นวัตกรรม/i.test(s.duty || ""));
+  const coord = list.filter((s) => !it.includes(s) && (s.branch === "coordinator" || /coordinator|ผู้ประสานงาน/i.test(s.duty || "")));
+  const groups = ["RN", "PN", "NA"].map((r) => ({ role: r, people: list.filter((s) => s.role === r) }));
+  const itNames = it.length ? it.map((s) => s.name) : ["นายณัฐวุฒิ รังกลิ่น"];
+  const coordNames = coord.length ? coord.map((s) => shortName(s)) : ["ผู้ประสานงานโรคหลอดเลือดสมอง"];
+
+  $("orgChart").innerHTML = `
+    <div class="org-node hn">
+      <div class="org-role">HEAD NURSE · HN</div>
+      <div class="org-name">${esc(hn ? hn.name : "หัวหน้าหอผู้ป่วย")}</div>
+      <div class="org-sub">หัวหน้าหอผู้ป่วยโรคหลอดเลือดสมอง</div>
+    </div>
+    <div class="org-vline"></div>
+    <div class="org-mid">
+      <div class="org-node coord">
+        <div class="org-role">STROKE COORDINATOR</div>
+        <div class="org-name">ผู้ประสานงานโรคหลอดเลือดสมอง</div>
+        <div class="org-sub">${esc(coordNames.join(" · "))}</div>
+      </div>
+      <div class="org-node it">
+        <div class="org-role">IT &amp; INNOVATION</div>
+        <div class="org-name">งาน IT &amp; นวัตกรรม</div>
+        <div class="org-sub">${esc(itNames.join(" · "))}<br />แอป Stroke Code Blue &amp; LINE OA</div>
+      </div>
+    </div>
+    <div class="org-branch">
+      ${groups.map((g) => {
+        const shown = g.people.slice(0, 6);
+        const more = g.people.length - shown.length;
+        return `<div class="org-group">
+          <div class="org-group-head"><span class="g-code">${g.role}</span><span class="g-count">${g.people.length} อัตรา</span></div>
+          <div class="g-name">${ROLE_INFO[g.role].th}</div>
+          <ul class="org-people">${shown.map((p) => `<li>${esc(p.placeholder ? shortName(p) : p.name)}</li>`).join("")}${more > 0 ? `<li class="more">+ อีก ${more} อัตรา</li>` : ""}</ul>
+        </div>`;
+      }).join("")}
+    </div>`;
+}
+
+function renderStaffTable() {
+  const q = staffQuery.trim().toLowerCase();
+  const filtered = staffData
+    .filter((s) => staffRole === "ALL" || s.role === staffRole)
+    .filter((s) => !q || [s.name, s.position, s.duty, s.role].some((v) => String(v || "").toLowerCase().includes(q)));
+  const collapsible = filtered.length > STAFF_PREVIEW + 2;
+  const rows = collapsible && !staffExpanded ? filtered.slice(0, STAFF_PREVIEW) : filtered;
+  const body = $("staffBody");
+  if (!rows.length) {
+    body.innerHTML = `<tr class="empty-row"><td colspan="4">ไม่พบบุคลากรที่ตรงกับคำค้นหา</td></tr>`;
+  } else {
+    body.innerHTML = rows.map((s, i) => {
+      const initial = s.placeholder ? s.role : String(s.name).replace(/^(นาย|นางสาว|นาง|น\.ส\.|นพ\.|พญ\.)\s*/, "").charAt(0);
+      return `<tr>
+        <td class="col-no">${i + 1}</td>
+        <td><div class="person"><span class="avatar ${s.role}">${esc(initial)}</span><b>${esc(s.name)}</b></div></td>
+        <td><span class="role-pill ${s.role}">${s.role}</span> <span style="color:#475569">${esc(s.position || ROLE_INFO[s.role]?.th || "")}</span></td>
+        <td>${esc(s.duty || "-")}</td>
+      </tr>`;
+    }).join("");
+  }
+  const more = $("staffMore");
+  more.hidden = !collapsible;
+  more.textContent = staffExpanded ? "ย่อรายชื่อ" : `แสดงรายชื่อทั้งหมด (${filtered.length} อัตรา)`;
+  $("staffCount").textContent = `แสดง ${rows.length} จาก ${filtered.length} อัตรา${filtered.length !== staffData.length ? ` (ทั้งหมด ${staffData.length} อัตรา)` : ""}`;
+}
+
+function renderStaff(list) {
+  staffData = [...list].sort((a, b) => (ROLE_ORDER[a.role] - ROLE_ORDER[b.role]) || (num(a.order, 999) - num(b.order, 999)) || String(a.name).localeCompare(String(b.name), "th"));
+  renderStaffMetrics(staffData);
+  renderOrg(staffData);
+  renderStaffTable();
+}
+
+function setupStaffControls() {
+  $("roleTabs").addEventListener("click", (e) => {
+    const btn = e.target.closest(".tab");
+    if (!btn) return;
+    staffRole = btn.dataset.role;
+    $("roleTabs").querySelectorAll(".tab").forEach((t) => {
+      const on = t === btn;
+      t.classList.toggle("active", on);
+      t.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    renderStaffTable();
+  });
+  $("staffSearch").addEventListener("input", (e) => { staffQuery = e.target.value; renderStaffTable(); });
+  $("staffMore").addEventListener("click", () => { staffExpanded = !staffExpanded; renderStaffTable(); });
+}
+
+// =============================================================
+// ward_news
+// =============================================================
+const NEWS_ART = {
+  fast: '<svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="na1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0F1F4D"/><stop offset="1" stop-color="#1D4ED8"/></linearGradient></defs><rect width="640" height="360" fill="url(#na1)"/><circle cx="540" cy="60" r="150" fill="#38BDF8" opacity=".18"/><circle cx="80" cy="320" r="120" fill="#818CF8" opacity=".22"/><path d="M0 210 H200 l26-50 30 100 30-140 34 170 26-80 H640" fill="none" stroke="#7DD3FC" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/><circle cx="470" cy="190" r="54" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="6"/><path d="M470 160v32l22 14" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M452 124h36" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg>',
+  befast: '<svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="na2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#075985"/><stop offset="1" stop-color="#4F46E5"/></linearGradient></defs><rect width="640" height="360" fill="url(#na2)"/><circle cx="120" cy="70" r="130" fill="#fff" opacity=".08"/><circle cx="560" cy="310" r="150" fill="#7DD3FC" opacity=".16"/><g font-family="Prompt, sans-serif" font-weight="700" font-size="86" fill="#fff" text-anchor="middle"><text x="110" y="215" opacity=".95">B</text><text x="195" y="215" opacity=".95">E</text><text x="280" y="215" opacity=".95">F</text><text x="365" y="215" opacity=".95">A</text><text x="445" y="215" opacity=".95">S</text><text x="530" y="215" fill="#FDE68A">T</text></g><path d="M80 260 H560" stroke="#fff" stroke-opacity=".3" stroke-width="3" stroke-linecap="round"/></svg>',
+  innovation: '<svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="na3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1E1B5E"/><stop offset="1" stop-color="#0284C7"/></linearGradient></defs><rect width="640" height="360" fill="url(#na3)"/><g stroke="#fff" stroke-opacity=".12"><path d="M0 60H640M0 120H640M0 180H640M0 240H640M0 300H640M80 0V360M160 0V360M240 0V360M320 0V360M400 0V360M480 0V360M560 0V360"/></g><rect x="250" y="50" width="140" height="260" rx="26" fill="#0B1533" stroke="#7DD3FC" stroke-width="4"/><rect x="266" y="78" width="108" height="200" rx="8" fill="#122A66"/><text x="320" y="130" text-anchor="middle" font-family="Prompt, sans-serif" font-weight="600" font-size="22" fill="#fff">CPR LOG</text><path d="M276 180 H300 l8-20 10 40 10-30 6 10 H364" fill="none" stroke="#34D399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="320" y="240" text-anchor="middle" font-family="Prompt, sans-serif" font-weight="700" font-size="40" fill="#6EE7B7">00:00</text><circle cx="320" cy="294" r="7" fill="#7DD3FC"/><rect x="420" y="110" width="120" height="80" rx="18" fill="#06C755"/><text x="480" y="160" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="30" fill="#fff">LINE</text></svg>',
+};
+
+const TH_MONTHS = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
+function thaiDate(v) {
+  if (!v) return "";
+  let d = null;
+  if (typeof v === "object" && typeof v.toDate === "function") d = v.toDate();
+  else if (typeof v === "object" && v.seconds) d = new Date(v.seconds * 1000);
+  else d = new Date(v);
+  if (!d || isNaN(d.getTime())) return String(v);
+  return `${d.getDate()} ${TH_MONTHS[d.getMonth()]} ${d.getFullYear() + 543}`;
+}
+
+function renderNews(items) {
+  $("newsGrid").innerHTML = items.slice(0, 9).map((n, i) => {
+    const art = n.imageUrl
+      ? `<img src="${esc(n.imageUrl)}" alt="${esc(n.title)}" loading="lazy" />`
+      : (NEWS_ART[n.art] || NEWS_ART[["fast", "befast", "innovation"][i % 3]]);
+    const link = n.linkUrl ? `<a class="news-link" href="${esc(n.linkUrl)}" target="_blank" rel="noopener">อ่านรายละเอียด →</a>` : "";
+    return `<article class="news-card">
+      <div class="news-cover">${art}<span class="news-cat">${esc(n.category || "ข่าวกิจกรรม")}</span></div>
+      <div class="news-body">
+        <div class="news-date"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>${esc(thaiDate(n.date))}</div>
+        <h3>${esc(n.title)}</h3>
+        <p>${esc(n.summary || "")}</p>
+        ${link}
+      </div>
+    </article>`;
+  }).join("");
+}
+
+// =============================================================
+// BEFAST
+// =============================================================
+const BEFAST_TH = { B: "การทรงตัวผิดปกติ", E: "การมองเห็นผิดปกติ", F: "ใบหน้าเบี้ยว", A: "แขนขาอ่อนแรง", S: "พูดผิดปกติ", T: "เวลาเป็นสิ่งสำคัญ" };
+const befastSelected = new Set();
+function setupBefast() {
+  const alertBox = $("befastAlert");
+  const hint = $("befastHint");
+  document.querySelectorAll(".befast-card").forEach((card) => {
+    card.addEventListener("click", () => {
+      const k = card.dataset.key;
+      if (befastSelected.has(k)) befastSelected.delete(k); else befastSelected.add(k);
+      card.setAttribute("aria-pressed", befastSelected.has(k) ? "true" : "false");
+      if (befastSelected.size) {
+        const keys = ["B", "E", "F", "A", "S", "T"].filter((x) => befastSelected.has(x));
+        $("befastFound").textContent = "อาการที่เลือก: " + keys.map((x) => `${x} · ${BEFAST_TH[x]}`).join("  |  ");
+        alertBox.hidden = false;
+        hint.textContent = "แตะการ์ดซ้ำเพื่อยกเลิกการเลือก · แม้พบอาการเพียงข้อเดียว ให้รีบโทร 1669";
+      } else {
+        alertBox.hidden = true;
+        hint.textContent = "ยังไม่ได้เลือกอาการ · หากพบอาการผิดปกติแม้เพียงข้อเดียว ให้รีบโทร 1669";
+      }
+    });
+  });
+}
+
+// =============================================================
+// Mobile nav
+// =============================================================
+function setupNav() {
+  const toggle = $("navToggle");
+  const links = $("navLinks");
+  toggle.addEventListener("click", () => {
+    const open = links.classList.toggle("open");
+    toggle.setAttribute("aria-expanded", open ? "true" : "false");
+  });
+  links.addEventListener("click", (e) => {
+    if (e.target.closest("a")) { links.classList.remove("open"); toggle.setAttribute("aria-expanded", "false"); }
+  });
+}
+
+// =============================================================
+// เริ่มต้น + ฟัง Firestore แบบเรียลไทม์
+// =============================================================
+function init() {
+  renderConfig({});
+  renderKpi(null);
+  renderStaff(sampleStaff());
+  renderNews(SAMPLE_NEWS);
+  setupStaffControls();
+  setupBefast();
+  setupNav();
+
+  let db;
+  try {
+    const app = initializeApp(firebaseConfig);
+    db = getFirestore(app);
+  } catch (err) {
+    console.warn("[StrokeUnit] เริ่มต้น Firebase ไม่สำเร็จ ใช้ข้อมูลตัวอย่างแทน", err);
+    ["config", "kpi", "staff", "news"].forEach((k) => setSource(k, "sample"));
+    return;
+  }
+
+  const opts = { includeMetadataChanges: false };
+  const onErr = (key, fallback) => (err) => {
+    console.warn(`[StrokeUnit] อ่าน ${key} ไม่สำเร็จ ใช้ข้อมูลตัวอย่างแทน:`, err && err.code ? err.code : err);
+    fallback();
+    setSource(key, "sample");
+  };
+
+  onSnapshot(doc(db, "ward_config", "main"), opts, (snap) => {
+    if (snap.exists()) { renderConfig(snap.data()); setSource("config", "live"); }
+    else { renderConfig({}); setSource("config", "sample"); }
+  }, onErr("config", () => renderConfig({})));
+
+  onSnapshot(doc(db, "ward_kpi", "current"), opts, (snap) => {
+    if (snap.exists()) { renderKpi(snap.data()); setSource("kpi", "live"); }
+    else { renderKpi(null); setSource("kpi", "sample"); }
+  }, onErr("kpi", () => renderKpi(null)));
+
+  onSnapshot(collection(db, "ward_staff"), opts, (snap) => {
+    if (!snap.empty) {
+      const list = snap.docs.map((d, i) => { const x = d.data(); return { ...x, name: x.name || x.displayName || "-", role: normalizeRole(x.role || x.roleCode), order: x.order ?? i }; })
+        .filter((x) => x.active !== false);
+      renderStaff(list);
+      setSource("staff", "live");
+    } else { renderStaff(sampleStaff()); setSource("staff", "sample"); }
+  }, onErr("staff", () => renderStaff(sampleStaff())));
+
+  onSnapshot(collection(db, "ward_news"), opts, (snap) => {
+    if (!snap.empty) {
+      const items = snap.docs.map((d) => d.data()).filter((x) => x.published !== false)
+        .sort((a, b) => (num(b.date?.seconds, new Date(b.date || 0).getTime() / 1000)) - (num(a.date?.seconds, new Date(a.date || 0).getTime() / 1000)));
+      renderNews(items);
+      setSource("news", "live");
+    } else { renderNews(SAMPLE_NEWS); setSource("news", "sample"); }
+  }, onErr("news", () => renderNews(SAMPLE_NEWS)));
+
+  // กันกรณีออฟไลน์แล้ว Firestore ไม่ตอบกลับ: หลัง 10 วินาทีให้แสดงสถานะข้อมูลตัวอย่าง
+  setTimeout(() => {
+    Object.keys(sourceState).forEach((k) => { if (sourceState[k] === "pending") setSource(k, "sample"); });
+  }, 10000);
+}
+
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
