@@ -131,6 +131,102 @@ function updatePill() {
 }
 
 // =============================================================
+// แบรนด์ / ธีมสี / โลโก้ / รูปหน้าแรก (ตั้งค่าจากหน้า /admin → ward_config/main)
+// =============================================================
+const THEME_PRESETS = {
+  "clinical-navy": { primary: "#1E3A8A", secondary: "#0284C7", accent: "#4F46E5" },
+  "royal-violet": { primary: "#4C1D95", secondary: "#7C3AED", accent: "#0284C7" },
+  "medical-emerald": { primary: "#065F46", secondary: "#0D9488", accent: "#0284C7" },
+  "soft-sky": { primary: "#0369A1", secondary: "#38BDF8", accent: "#6366F1" },
+};
+const DEFAULT_THEME = THEME_PRESETS["clinical-navy"];
+
+function hexToRgb(hex) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || "").trim());
+  if (!m) return null;
+  const n = parseInt(m[1], 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+const rgbToHex = (rgb) => "#" + rgb.map((v) => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, "0")).join("").toUpperCase();
+const mixRgb = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+const normHex = (hex) => { const rgb = hexToRgb(hex); return rgb ? rgbToHex(rgb) : null; };
+
+function safeImageUrl(url) {
+  const s = String(url || "").trim();
+  if (/^https:\/\//i.test(s)) return s;
+  if (/^data:image\/(png|jpe?g|webp|gif|svg\+xml)[;,]/i.test(s)) return s;
+  return "";
+}
+
+const emblemDefaults = new Map();
+function applyLogo(url) {
+  const src = safeImageUrl(url);
+  document.querySelectorAll(".brand-emblem").forEach((el) => {
+    if (!emblemDefaults.has(el)) emblemDefaults.set(el, el.innerHTML);
+    if (src) {
+      const img = document.createElement("img");
+      img.className = "brand-logo";
+      img.alt = "โลโก้หอผู้ป่วยโรคหลอดเลือดสมอง โรงพยาบาลบุรีรัมย์";
+      img.src = src;
+      img.onerror = () => { el.innerHTML = emblemDefaults.get(el); };
+      el.replaceChildren(img);
+    } else {
+      el.innerHTML = emblemDefaults.get(el);
+    }
+  });
+  const icon = document.querySelector('link[rel="icon"]');
+  if (icon) {
+    if (!icon.dataset.default) icon.dataset.default = icon.getAttribute("href");
+    icon.setAttribute("href", src || icon.dataset.default);
+  }
+}
+
+function applyHeroImage(url) {
+  const fig = $("heroPhoto");
+  const img = $("heroPhotoImg");
+  if (!fig || !img) return;
+  const src = safeImageUrl(url);
+  if (src) {
+    img.onerror = () => { fig.hidden = true; };
+    img.src = src;
+    fig.hidden = false;
+  } else {
+    img.removeAttribute("src");
+    fig.hidden = true;
+  }
+}
+
+function applyTheme(cfg) {
+  const preset = THEME_PRESETS[cfg.themePreset] || null;
+  const base = preset || DEFAULT_THEME;
+  const primary = normHex(cfg.primaryColor) || base.primary;
+  const secondary = normHex(cfg.secondaryColor) || base.secondary;
+  const accent = normHex(cfg.accentColor) || base.accent;
+  const root = document.documentElement.style;
+  const themed = !!preset || !!normHex(cfg.primaryColor) || !!normHex(cfg.secondaryColor) || !!normHex(cfg.accentColor);
+  const vars = ["--navy", "--navy-deep", "--sky", "--sky-light", "--indigo", "--navy-rgb", "--sky-rgb", "--indigo-rgb"];
+  if (!themed) { vars.forEach((v) => root.removeProperty(v)); return { primary: DEFAULT_THEME.primary }; }
+  const p = hexToRgb(primary), s = hexToRgb(secondary), a = hexToRgb(accent);
+  root.setProperty("--navy", primary);
+  root.setProperty("--navy-deep", rgbToHex(mixRgb(p, [0, 0, 0], 0.46)));
+  root.setProperty("--sky", secondary);
+  root.setProperty("--sky-light", rgbToHex(mixRgb(s, [255, 255, 255], 0.42)));
+  root.setProperty("--indigo", accent);
+  root.setProperty("--navy-rgb", p.join(","));
+  root.setProperty("--sky-rgb", s.join(","));
+  root.setProperty("--indigo-rgb", a.join(","));
+  return { primary };
+}
+
+function applyBranding(cfg) {
+  applyLogo(cfg.logoUrl);
+  applyHeroImage(cfg.heroImageUrl);
+  const t = applyTheme(cfg);
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute("content", t.primary);
+}
+
+// =============================================================
 // ward_config/main
 // =============================================================
 function youtubeId(url) {
@@ -149,6 +245,9 @@ function youtubeId(url) {
 
 function renderConfig(cfg) {
   cfg = cfg || {};
+  applyBranding(cfg);
+  if (cfg.unitName) document.querySelectorAll(".brand-text strong").forEach((el) => { el.textContent = cfg.unitName; });
+  if (cfg.heroBadge && $("heroBadgeText")) $("heroBadgeText").textContent = cfg.heroBadge;
   const vid = youtubeId(cfg.youtubeUrl);
   const frame = $("videoFrame");
   if (vid) {
@@ -216,12 +315,12 @@ function renderTrend(monthly, dnTarget) {
   const slot = iw / n;
   const bw = Math.min(46, slot * 0.5);
   let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="กราฟแนวโน้มรายเดือน">
-    <defs><linearGradient id="barG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#38BDF8"/><stop offset="1" stop-color="#1E3A8A"/></linearGradient></defs>`;
+    <defs><linearGradient id="barG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sky-light)"/><stop offset="1" style="stop-color:var(--navy)"/></linearGradient></defs>`;
   for (let i = 0; i <= 4; i++) {
     const y = padT + ih - (ih * i) / 4;
     svg += `<line x1="${padL}" x2="${W - padR}" y1="${y}" y2="${y}" stroke="#E2E8F0" stroke-dasharray="${i ? "4 5" : "0"}"/>`;
     svg += `<text x="${padL - 10}" y="${y + 4}" text-anchor="end" font-size="12" fill="#64748B" font-family="Sarabun, sans-serif">${fmt((maxAdm * i) / 4)}</text>`;
-    svg += `<text x="${W - padR + 10}" y="${y + 4}" text-anchor="start" font-size="12" fill="#4F46E5" font-family="Sarabun, sans-serif">${fmt((maxDn * i) / 4)}</text>`;
+    svg += `<text x="${W - padR + 10}" y="${y + 4}" text-anchor="start" font-size="12" style="fill:var(--indigo)" font-family="Sarabun, sans-serif">${fmt((maxDn * i) / 4)}</text>`;
   }
   const pts = [];
   monthly.forEach((m, i) => {
@@ -229,17 +328,17 @@ function renderTrend(monthly, dnTarget) {
     const h = (num(m.admissions) / maxAdm) * ih;
     const y = padT + ih - h;
     svg += `<rect x="${cx - bw / 2}" y="${y}" width="${bw}" height="${h}" rx="8" fill="url(#barG)" opacity=".92"/>`;
-    svg += `<text x="${cx}" y="${y - 7}" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1E3A8A" font-family="Prompt, sans-serif">${fmt(num(m.admissions))}</text>`;
+    svg += `<text x="${cx}" y="${y - 7}" text-anchor="middle" font-size="12.5" font-weight="600" style="fill:var(--navy)" font-family="Prompt, sans-serif">${fmt(num(m.admissions))}</text>`;
     svg += `<text x="${cx}" y="${H - 16}" text-anchor="middle" font-size="13" fill="#475569" font-family="Sarabun, sans-serif">${esc(m.month)}</text>`;
     pts.push([cx, padT + ih - (num(m.doorToNeedle) / maxDn) * ih, num(m.doorToNeedle)]);
   });
   const ty = padT + ih - (dnTarget / maxDn) * ih;
   svg += `<line x1="${padL}" x2="${W - padR}" y1="${ty}" y2="${ty}" stroke="#F59E0B" stroke-width="1.5" stroke-dasharray="6 5"/>`;
   svg += `<text x="${W - padR - 4}" y="${ty - 7}" text-anchor="end" stroke="#fff" stroke-width="4" paint-order="stroke" font-size="11.5" fill="#B45309" font-family="Sarabun, sans-serif">เป้าหมาย Door-to-Needle ≤ ${fmt(dnTarget)} นาที</text>`;
-  svg += `<polyline points="${pts.map((p) => `${p[0]},${p[1]}`).join(" ")}" fill="none" stroke="#4F46E5" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
+  svg += `<polyline points="${pts.map((p) => `${p[0]},${p[1]}`).join(" ")}" fill="none" style="stroke:var(--indigo)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
   pts.forEach((p) => {
-    svg += `<circle cx="${p[0]}" cy="${p[1]}" r="5.5" fill="#fff" stroke="#4F46E5" stroke-width="3"/>`;
-    svg += `<text x="${p[0]}" y="${p[1] - 12}" text-anchor="middle" font-size="12.5" font-weight="600" fill="#4F46E5" stroke="#fff" stroke-width="4" paint-order="stroke" font-family="Prompt, sans-serif">${fmt(p[2])}</text>`;
+    svg += `<circle cx="${p[0]}" cy="${p[1]}" r="5.5" fill="#fff" style="stroke:var(--indigo)" stroke-width="3"/>`;
+    svg += `<text x="${p[0]}" y="${p[1] - 12}" text-anchor="middle" font-size="12.5" font-weight="600" style="fill:var(--indigo)" stroke="#fff" stroke-width="4" paint-order="stroke" font-family="Prompt, sans-serif">${fmt(p[2])}</text>`;
   });
   svg += "</svg>";
   $("trendChart").innerHTML = svg;
@@ -351,7 +450,7 @@ function renderStaffTable() {
       const initial = s.placeholder ? s.role : String(s.name).replace(/^(นาย|นางสาว|นาง|น\.ส\.|นพ\.|พญ\.)\s*/, "").charAt(0);
       return `<tr>
         <td class="col-no">${i + 1}</td>
-        <td><div class="person"><span class="avatar ${s.role}">${esc(initial)}</span><b>${esc(s.name)}</b></div></td>
+        <td><div class="person">${safeImageUrl(s.photoUrl) ? `<span class="avatar ${s.role} has-photo"><img src="${esc(safeImageUrl(s.photoUrl))}" alt="" loading="lazy" /></span>` : `<span class="avatar ${s.role}">${esc(initial)}</span>`}<b>${esc(s.name)}</b></div></td>
         <td><span class="role-pill ${s.role}">${s.role}</span> <span style="color:#475569">${esc(s.position || ROLE_INFO[s.role]?.th || "")}</span></td>
         <td>${esc(s.duty || "-")}</td>
       </tr>`;
