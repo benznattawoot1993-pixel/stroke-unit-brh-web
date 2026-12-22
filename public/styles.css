@@ -720,3 +720,156 @@ body.dip-open{overflow:hidden}
   .dip-meta{grid-template-columns:1fr}
   .dip-badge{font-size:12.5px}
 }
+
+
+/* ===== Org flow: ผู้บริหาร → หัวหน้าหอผู้ป่วย → ทีมหอผู้ป่วย (ผังเดียวต่อเนื่อง ไม่ขาดช่วง) ===== */
+.org-flow{position:relative;margin:8px 0 22px;border-radius:28px;overflow:hidden;background:#fff;
+  border:1px solid rgba(201,164,110,.45);box-shadow:0 30px 60px -30px rgba(30,12,40,.45)}
+.org-flow .exec-hierarchy{margin:0;border:0;border-radius:0;box-shadow:none;padding-bottom:0}
+.org-flow .exec-hierarchy::before{bottom:0;border-bottom:0;border-radius:20px 20px 0 0}
+.org-flow .exec-connector-team{height:64px;width:3px}
+.org-flow .exec-connector-team span{width:3px;background:linear-gradient(#C9A46E,#E8CF9F)}
+.org-flow .org-card{position:relative;margin:0;border:0;border-radius:0;box-shadow:none;padding-top:0}
+.org-flow .org-flow-head{position:absolute;left:30px;top:26px;z-index:1;max-width:34%}
+.org-flow-team{display:inline-block;font-size:13px;font-weight:600;letter-spacing:.02em;color:var(--indigo);
+  padding:4px 12px;border-radius:999px;border:1px solid #E0D0EA;background:#F6F0F9;margin-bottom:8px}
+.org-flow .org{margin-top:0;padding-top:0}
+.org-flow .org::before{content:"";display:block;width:3px;height:76px;  background:linear-gradient(#D8B67C,#C3AEDA)}
+/* iPad แนวนอน / จอกว้างปานกลาง: เว้นระยะให้หัวหน้าหอผู้ป่วยอยู่ต่ำกว่าหัวข้อด้านซ้าย จะได้ไม่ทับกัน */
+@media (min-width:901px) and (max-width:1180px){
+  .org-flow .org::before{height:160px}
+}
+@media (max-width:900px){
+  /* จอแคบ: ย้ายหัวข้อ "ผังโครงสร้างทีม" ไปไว้ใต้ผัง เพื่อให้เส้นจากรองผู้อำนวยการลงมาถึงหัวหน้าหอผู้ป่วยตรงกลางโดยไม่ทับตัวหนังสือ */
+  .org-flow .org-card{display:flex;flex-direction:column}
+  .org-flow .org{order:1}
+  .org-flow .org-flow-head{position:static;max-width:none;text-align:center;order:2;padding-top:26px}
+  .org-flow .org::before{height:56px}
+}
+@media (max-width:640px){
+  .org-flow{border-radius:22px}
+  .org-flow .exec-hierarchy::before{border-radius:16px 16px 0 0}
+  .org-flow .exec-connector-team{height:48px}
+  .org-flow .org-flow-head{padding-top:20px}
+  .org-flow-team{font-size:12.5px}
+}
+
+
+/* ===== ผังสายบังคับบัญชาแบบกรอบภาพบุคคล: ผอ. → รอง ผอ. → หัวหน้าสายอายุรกรรม → หัวหน้าหอผู้ป่วย → RN → PN → NA ===== */
+/* ผู้บริหาร: เปลี่ยนเป็นการ์ดแนวตั้ง กรอบภาพอยู่ด้านบน */
+.org-flow .exec-card{display:flex;flex-direction:column;align-items:center;text-align:center;width:min(330px,100%);gap:14px;padding:18px 18px 20px}
+.org-flow .exec-photo,.org-flow .exec-card-2 .exec-photo{width:190px}
+.org-flow .exec-order{margin-bottom:8px}
+.org-flow .exec-name{font-size:21px}
+.org-flow .exec-rank{font-size:16px}
+.org-flow .exec-role{font-size:15.5px;margin-top:4px}
+.org-flow .exec-connector{height:50px}
+.org-flow .exec-connector-team{height:50px;width:auto}
+
+/* การ์ดหัวหน้าสาย / หัวหน้าหอผู้ป่วย */
+.lead-card{position:relative;margin:0;display:flex;flex-direction:column;align-items:center;width:250px;max-width:100%;
+  padding:14px 14px 16px;border-radius:24px;text-align:center}
+.lead-empty{background:linear-gradient(135deg,#4A2C56 0%,#3A2244 60%,#2C1834 100%);
+  border:2px dashed rgba(232,207,159,.75);box-shadow:0 18px 36px -20px rgba(0,0,0,.7)}
+.lead-frame{width:100%;border-radius:18px;overflow:hidden}
+.lead-frame img{display:block;width:100%;height:auto}
+.lead-frame-empty{aspect-ratio:4/5;display:grid;place-items:center;border-radius:18px;
+  border:2px dashed rgba(232,207,159,.6);background:rgba(255,255,255,.04);color:rgba(232,207,159,.7)}
+.lead-cap{display:flex;flex-direction:column;align-items:center;gap:3px;margin-top:12px;width:100%;
+  padding:9px 10px;border-radius:16px;background:linear-gradient(135deg,#5B3470,#3A1F49);border:1px solid rgba(201,164,110,.55)}
+.lead-role{font-family:var(--font-head);font-weight:700;font-size:17px;color:#F6E7C8;line-height:1.35}
+.lead-wait{font-size:13.5px;color:#D8C6E4}
+.lead-name{font-family:var(--font-head);font-size:17px;color:#fff}
+
+.lead-hn{width:270px;padding:0;border-radius:22px;background:transparent}
+.lead-hn.lead-img>img{display:block;width:100%;height:auto;filter:drop-shadow(0 18px 26px rgba(46,26,55,.28))}
+.lead-title{margin-top:6px;display:inline-block;font-family:var(--font-head);font-weight:700;font-size:15px;color:#fff;
+  padding:6px 18px;border-radius:999px;background:linear-gradient(100deg,var(--navy),var(--indigo));box-shadow:0 10px 20px -10px rgba(var(--navy-rgb),.7)}
+.lead-hn:not(.lead-img){padding:12px;background:#fff;border:2px solid #C9A46E;box-shadow:0 18px 34px -18px rgba(46,26,55,.45)}
+.lead-hn:not(.lead-img) .lead-cap{background:linear-gradient(135deg,#5B3470,#3A1F49)}
+.lead-hn .lead-role{font-size:14px}
+
+/* เส้นเชื่อมแนวตั้งระหว่างระดับ */
+.org-flow .org{width:100%}
+.org-flow .org::before{height:44px}
+.org-link{display:flex;justify-content:center;height:54px;width:100%}
+.org-link span{width:3px;height:100%;background:linear-gradient(#C3AEDA,#C9A46E)}
+
+/* กลุ่ม RN / PN / NA */
+.pgroup{width:100%;position:relative;border-radius:24px;padding:22px 20px 24px;border:1px solid #E6DAEC;
+  background:linear-gradient(180deg,#FCFAFD,#F8F4FA)}
+.pgroup-head{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.pg-code{font-family:var(--font-head);font-weight:700;font-size:18px;color:#fff;padding:4px 16px;border-radius:999px;
+  background:linear-gradient(100deg,var(--navy),var(--indigo))}
+.pg-name{font-family:var(--font-head);font-weight:700;font-size:20px;color:var(--navy)}
+.pg-count{font-family:var(--font-head);font-weight:600;font-size:14px;color:var(--indigo);padding:3px 12px;border-radius:999px;background:#F2EBF5;border:1px solid #E8DDF0}
+.pgroup-pn .pg-code{background:linear-gradient(100deg,#6B3F7C,#8A5A9C)}
+.pgroup-na .pg-code{background:linear-gradient(100deg,#8C6A3C,#C9A46E)}
+
+.pgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:16px 12px;justify-items:center}
+.pcard{margin:0;width:100%;max-width:150px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.pcard-img img{display:block;width:100%;height:auto;transition:transform .2s ease}
+.pcard-img:hover img{transform:translateY(-3px)}
+.pcard-own,.pcard-wait{padding:8px 8px 10px;border-radius:16px;background:linear-gradient(180deg,#9A86B0,#7E6896);box-shadow:0 10px 20px -12px rgba(46,26,55,.5)}
+.pcard-photo{width:100%;aspect-ratio:4/5;border-radius:12px;overflow:hidden;border:1.5px solid rgba(201,164,110,.8);background:#EFE8F3}
+.pcard-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
+.pcard-photo-empty{display:grid;place-items:center;border-style:dashed;color:#B7A6C6;background:#F7F2FA}
+.pcard figcaption{margin-top:7px;width:100%;display:flex;flex-direction:column;gap:1px;padding:5px 4px;border-radius:12px;
+  background:linear-gradient(135deg,#5B3470,#3A1F49);color:#fff;line-height:1.3}
+.pcard figcaption b{font-size:12.5px;font-weight:600}
+.pcard figcaption span{font-size:11.5px;color:#E8CF9F}
+.pcard figcaption em{font-style:normal;font-size:11px;color:#D8C6E4}
+
+@media (max-width:1100px){ .pgrid{grid-template-columns:repeat(5,minmax(0,1fr))} }
+@media (min-width:901px) and (max-width:1180px){ .org-flow .org::before{height:150px} }
+@media (max-width:900px){
+  .org-flow .org::before{height:44px}
+  .pgrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media (max-width:640px){
+  .org-flow .exec-card{width:min(300px,100%);padding:16px 14px 18px}
+  .org-flow .exec-photo,.org-flow .exec-card-2 .exec-photo{width:160px}
+  .lead-card{width:220px}
+  .lead-hn{width:230px}
+  .pgroup{padding:18px 10px 18px;border-radius:18px}
+  .pgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px}
+  .pg-name{font-size:17px}
+  .org-link{height:44px}
+}
+@media (max-width:380px){ .pgrid{grid-template-columns:repeat(2,minmax(0,1fr))} }
+
+/* แก้: หัวข้อ "ผังโครงสร้างทีม" ไว้เหนือผังตรงกลาง ไม่ทับรูปหัวหน้าหอผู้ป่วย */
+.org-flow .org-card{display:flex;flex-direction:column;padding-top:26px}
+.org-flow .org{order:1}
+.org-flow .org-flow-head{position:static;max-width:none;text-align:center;order:0;padding:0 16px 0}
+.org-flow .org-flow-head p{margin-left:auto;margin-right:auto}
+.org-flow .org::before{height:28px}
+.lead-title{white-space:nowrap;font-size:14.5px}
+
+/* จอกว้าง: หัวข้อ "ผังโครงสร้างทีม" อยู่มุมซ้ายข้างเส้นเชื่อม เพื่อให้เส้นจากหัวหน้าสายลงถึงหัวหน้าหอผู้ป่วยต่อเนื่องไม่ขาด */
+@media (min-width:901px){
+  .org-flow .org-card{display:block;padding-top:0}
+  .org-flow .org-flow-head{position:absolute;left:30px;top:22px;max-width:32%;text-align:left}
+  .org-flow .org::before{height:120px}
+}
+
+/* มือถือ: ไม่ให้ชื่อผู้บริหารตัดกลางคำ และให้การ์ดรออัปเดตกว้างพอ อ่านง่าย */
+@media (max-width:640px){
+  .org-flow .exec-name{font-size:19px;word-break:keep-all}
+  .pgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}
+  .pcard{max-width:140px}
+  .pcard figcaption b{word-break:keep-all}
+}
+
+/* v2: การ์ดรออัปเดตรูปภาพ ให้สูงและสัดส่วนเท่ากับการ์ดรูปจริง (320x430) */
+.pgrid{align-items:start}
+.pcard-wait{position:relative;width:100%;aspect-ratio:320/430;padding:0;border-radius:14px;overflow:hidden;
+  background:linear-gradient(180deg,#A08CB6 0%,#8A74A2 60%,#7C6694 100%);box-shadow:0 10px 20px -12px rgba(46,26,55,.5)}
+.pcard-wait .pcard-photo{position:absolute;left:7%;right:7%;top:5%;bottom:27%;width:auto;aspect-ratio:auto;border-radius:12px}
+.pcard-wait figcaption{position:absolute;left:4%;right:4%;bottom:3.5%;margin:0;padding:4px 3px;border-radius:12px;line-height:1.25}
+.pcard-wait figcaption b{font-size:clamp(9px,1.05vw,12px)}
+.pcard-wait figcaption span{font-size:clamp(8.5px,0.95vw,11px)}
+.pcard-wait figcaption em{font-size:clamp(8px,0.9vw,10.5px)}
+
+/* v4: ตำแหน่งใหม่ของรองผู้อำนวยการ — ถ้าไม่พอที่ ให้ขึ้นบรรทัดใหม่ก่อนวงเล็บ ไม่ตัดกลางคำ */
+.exec-rank-sub{display:inline-block;white-space:nowrap}

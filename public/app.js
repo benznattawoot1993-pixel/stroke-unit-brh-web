@@ -411,28 +411,70 @@ function shortName(s) {
   return s.name;
 }
 
+// รูปกรอบภาพบุคคลจากผังองค์กร (ไฟล์มีชื่อและตำแหน่งอยู่ในการ์ดแล้ว)
+const ORG_PHOTOS = {
+  hn: "assets/staff/staff_01.webp",
+  // ตัดออก 3 คน: staff_11 (ไปรยดา), staff_20 (โยธารักษ์), staff_36 (ปวันรัตน์) — คนที่เหลือเลื่อนขึ้นตามลำดับอาวุโสเดิม
+  rn: Array.from({ length: 35 }, (_, i) => i + 2).filter((n) => ![11, 20, 36].includes(n)).map((n) => `assets/staff/staff_${String(n).padStart(2, "0")}.webp`),
+  pn: ["assets/staff/staff_37.webp", "assets/staff/staff_38.webp"],
+  na: ["assets/staff/staff_39.webp", "assets/staff/staff_40.webp", "assets/staff/staff_41.webp", "assets/staff/staff_42.webp"],
+};
+const ORG_GROUP_INFO = {
+  RN: { th: "กลุ่มพยาบาลวิชาชีพ", cls: "rn" },
+  PN: { th: "กลุ่มผู้ช่วยพยาบาล", cls: "pn" },
+  NA: { th: "กลุ่มพนักงานช่วยเหลือคนไข้", cls: "na" },
+};
+
+// จับคู่รูปให้แต่ละคน: ใช้ photoUrl ถ้ามี มิฉะนั้นใช้รูปจากผังตามลำดับของกลุ่ม
+function orgAssignPhotos(people, pool, used) {
+  const free = pool.filter((p) => !used.has(p));
+  return people.map((s) => {
+    const own = safeImageUrl(s.photoUrl);
+    if (own) return { s, photo: own, own: true };
+    const photo = free.shift() || "";
+    if (photo) used.add(photo);
+    return { s, photo, own: false };
+  });
+}
+
+function orgPersonCard(item, role) {
+  const { s, photo, own } = item;
+  const label = s.placeholder ? shortName(s) : s.name;
+  if (photo && !own) {
+    return `<figure class="pcard pcard-img"><img src="${esc(photo)}" alt="${esc(label)}" loading="lazy" /></figure>`;
+  }
+  if (photo && own) {
+    return `<figure class="pcard pcard-own"><div class="pcard-photo"><img src="${esc(photo)}" alt="${esc(label)}" loading="lazy" /></div><figcaption><b>${esc(label)}</b><span>${esc(s.position || ROLE_INFO[role]?.th || "")}</span></figcaption></figure>`;
+  }
+  return `<figure class="pcard pcard-wait"><div class="pcard-photo pcard-photo-empty" aria-hidden="true"><svg viewBox="0 0 64 64" width="44" height="44"><circle cx="32" cy="24" r="12" fill="currentColor"/><path d="M10 58c2-13 11-20 22-20s20 7 22 20z" fill="currentColor"/></svg></div><figcaption><b>${esc(label)}</b><span>${esc(ROLE_INFO[role]?.th || "")}</span><em>รออัปเดตรูปภาพ</em></figcaption></figure>`;
+}
+
 function renderOrg(list) {
   const hn = list.find((s) => s.role === "HN");
-  const groups = ["RN", "PN", "NA"].map((r) => ({ role: r, people: list.filter((s) => s.role === r) }));
+  const used = new Set([ORG_PHOTOS.hn]);
+  // เรียงรูปตามลำดับเดิมของผังองค์กร (เรียงตามอาวุโส): RN = staff_02..staff_36, PN = staff_37..staff_38, NA = staff_39..staff_42
+  const rn = list.filter((s) => s.role === "RN");
+  const rnFinal = orgAssignPhotos(rn, ORG_PHOTOS.rn, used);
+  const byRole = (r) => list.filter((s) => s.role === r);
+  const groups = [
+    { role: "RN", items: rnFinal, count: rn.length },
+    { role: "PN", items: orgAssignPhotos(byRole("PN"), ORG_PHOTOS.pn, used), count: byRole("PN").length },
+    { role: "NA", items: orgAssignPhotos(byRole("NA"), ORG_PHOTOS.na, used), count: byRole("NA").length },
+  ];
+
+  const hnPhoto = hn ? safeImageUrl(hn.photoUrl) : "";
+  const hnCard = hnPhoto
+    ? `<figure class="lead-card lead-hn"><div class="lead-frame"><img src="${esc(hnPhoto)}" alt="${esc(hn.name)}" loading="lazy" /></div><div class="lead-cap"><b class="lead-name">${esc(hn.name)}</b><span class="lead-role">หัวหน้าหอผู้ป่วยโรคหลอดเลือดสมอง</span></div></figure>`
+    : `<figure class="lead-card lead-hn lead-img"><img src="${ORG_PHOTOS.hn}" alt="${esc(hn ? hn.name : "หัวหน้าหอผู้ป่วย")} หัวหน้าหอผู้ป่วยโรคหลอดเลือดสมอง" loading="lazy" /><figcaption class="lead-title">หัวหน้าหอผู้ป่วยโรคหลอดเลือดสมอง</figcaption></figure>`;
 
   $("orgChart").innerHTML = `
-    <div class="org-node hn">
-      <div class="org-role">HEAD NURSE · HN</div>
-      <div class="org-name">${esc(hn ? hn.name : "หัวหน้าหอผู้ป่วย")}</div>
-      <div class="org-sub">หัวหน้าหอผู้ป่วยโรคหลอดเลือดสมอง</div>
-    </div>
-    <div class="org-vline"></div>
-    <div class="org-branch">
-      ${groups.map((g) => {
-        const shown = g.people.slice(0, 6);
-        const more = g.people.length - shown.length;
-        return `<div class="org-group">
-          <div class="org-group-head"><span class="g-code">${g.role}</span><span class="g-count">${g.people.length} อัตรา</span></div>
-          <div class="g-name">${ROLE_INFO[g.role].th}</div>
-          <ul class="org-people">${shown.map((p) => `<li>${esc(p.placeholder ? shortName(p) : p.name)}</li>`).join("")}${more > 0 ? `<li class="more">+ อีก ${more} อัตรา</li>` : ""}</ul>
-        </div>`;
-      }).join("")}
-    </div>`;
+    ${hnCard}
+    ${groups.map((g) => `
+    <div class="org-link" aria-hidden="true"><span></span></div>
+    <section class="pgroup pgroup-${ORG_GROUP_INFO[g.role].cls}">
+      <header class="pgroup-head"><span class="pg-code">${g.role}</span><span class="pg-name">${ORG_GROUP_INFO[g.role].th}</span><span class="pg-count">${g.count} อัตรา</span></header>
+      <div class="pgrid">${g.items.map((it) => orgPersonCard(it, g.role)).join("")}</div>
+    </section>`).join("")}`;
 }
 
 function renderStaffTable() {
@@ -462,7 +504,15 @@ function renderStaffTable() {
   $("staffCount").textContent = `แสดง ${rows.length} จาก ${filtered.length} อัตรา${filtered.length !== staffData.length ? ` (ทั้งหมด ${staffData.length} อัตรา)` : ""}`;
 }
 
+// บุคลากรที่ตัดออกจากผัง (กรองออกแม้ข้อมูลสดจาก Firestore ยังมีรายชื่อ)
+const ORG_REMOVED_NAMES = ["ไปรยดา", "ปวันรัตน์", "โยธารักษ์", "โยธิยา"];
+function orgIsRemoved(s) {
+  const n = String(s.name || "");
+  return ORG_REMOVED_NAMES.some((k) => n.includes(k));
+}
+
 function renderStaff(list) {
+  list = list.filter((s) => !orgIsRemoved(s));
   staffData = [...list].sort((a, b) => (ROLE_ORDER[a.role] - ROLE_ORDER[b.role]) || (num(a.order, 999) - num(b.order, 999)) || String(a.name).localeCompare(String(b.name), "th"));
   renderStaffMetrics(staffData);
   renderOrg(staffData);

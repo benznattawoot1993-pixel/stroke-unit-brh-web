@@ -183,7 +183,8 @@
         </div>
 
 
-        <!-- EXECUTIVE LEADERSHIP -->
+        <!-- EXECUTIVE LEADERSHIP + WARD ORG CHART (ผังเดียวต่อเนื่อง) -->
+        <div class="org-flow">
         <div class="exec-hierarchy" id="execLeadership" aria-label="ผู้บริหารโรงพยาบาลบุรีรัมย์">
           <div class="exec-head">
             <span class="exec-eyebrow">HOSPITAL EXECUTIVE LEADERSHIP</span>
@@ -204,20 +205,31 @@
             <div class="exec-info">
               <span class="exec-order">ผู้บริหารลำดับที่ 2</span>
               <h4 class="exec-name">นางสาวสุกัญญา ศรีสง่า</h4>
-              <p class="exec-rank">พยาบาลวิชาชีพชำนาญการพิเศษ</p>
+              <p class="exec-rank">หัวหน้าพยาบาล <span class="exec-rank-sub">(พยาบาลวิชาชีพเชี่ยวชาญ)</span></p>
               <p class="exec-role">รองผู้อำนวยการด้านกลุ่มภารกิจด้านการพยาบาล</p>
             </div>
           </article>
-          <div class="exec-connector exec-connector-team" aria-hidden="true"><span></span><i></i><span></span></div>
-          <div class="exec-team-label">ทีมหอผู้ป่วยโรคหลอดเลือดสมอง · Stroke Unit BRH</div>
+          <div class="exec-connector exec-connector-team" aria-hidden="true"><span></span></div>
+          <!-- ระดับที่ 3: หัวหน้าสายอายุรกรรม (ช่องว่างรออัปเดตรายชื่อและรูปภาพ) -->
+          <article class="lead-card lead-empty" aria-label="หัวหน้าสายอายุรกรรม รออัปเดตรายชื่อและรูปภาพ">
+            <div class="lead-frame lead-frame-empty" aria-hidden="true">
+              <svg viewBox="0 0 64 64" width="64" height="64"><circle cx="32" cy="24" r="12" fill="currentColor"/><path d="M10 58c2-13 11-20 22-20s20 7 22 20z" fill="currentColor"/></svg>
+            </div>
+            <div class="lead-cap">
+              <span class="lead-role">หัวหน้าสายอายุรกรรม</span>
+              <span class="lead-wait">รออัปเดตรายชื่อและรูปภาพ</span>
+            </div>
+          </article>
+          <div class="exec-connector exec-connector-team" aria-hidden="true"><span></span></div>
+        </div>
+
+        <div class="card org-card">
+          <div class="card-head org-flow-head"><div><span class="org-flow-team">ทีมหอผู้ป่วยโรคหลอดเลือดสมอง · Stroke Unit BRH</span><h3>ผังโครงสร้างทีม</h3><p>หัวหน้าสายอายุรกรรม → หัวหน้าหอผู้ป่วย → ทีมพยาบาลวิชาชีพ ผู้ช่วยพยาบาล และพนักงานช่วยเหลือคนไข้</p></div></div>
+          <div class="org" id="orgChart"></div>
+        </div>
         </div>
 
         <div class="staff-metrics" id="staffMetrics"></div>
-
-        <div class="card org-card">
-          <div class="card-head"><div><h3>ผังโครงสร้างทีม</h3><p>หัวหน้าหอผู้ป่วย → ทีมพยาบาลวิชาชีพ ผู้ช่วยพยาบาล และพนักงานช่วยเหลือคนไข้</p></div></div>
-          <div class="org" id="orgChart"></div>
-        </div>
 
         <div class="card directory-card">
           <div class="dir-toolbar">
@@ -257,7 +269,6 @@
           <img src="assets/staff/staff_08.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 8" loading="lazy" width="320" height="430" />
           <img src="assets/staff/staff_09.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 9" loading="lazy" width="320" height="430" />
           <img src="assets/staff/staff_10.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 10" loading="lazy" width="320" height="430" />
-          <img src="assets/staff/staff_11.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 11" loading="lazy" width="320" height="430" />
           <img src="assets/staff/staff_12.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 12" loading="lazy" width="320" height="430" />
           <img src="assets/staff/staff_13.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 13" loading="lazy" width="320" height="430" />
           <img src="assets/staff/staff_14.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 14" loading="lazy" width="320" height="430" />
@@ -266,7 +277,6 @@
           <img src="assets/staff/staff_17.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 17" loading="lazy" width="320" height="430" />
           <img src="assets/staff/staff_18.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 18" loading="lazy" width="320" height="430" />
           <img src="assets/staff/staff_19.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 19" loading="lazy" width="320" height="430" />
-          <img src="assets/staff/staff_20.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 20" loading="lazy" width="320" height="430" />
           <img src="assets/staff/staff_21.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 21" loading="lazy" width="320" height="430" />
           <img src="assets/staff/staff_22.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 22" loading="lazy" width="320" height="430" />
           <img src="assets/staff/staff_23.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 23" loading="lazy" width="320" height="430" />
@@ -282,7 +292,6 @@
           <img src="assets/staff/staff_33.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 33" loading="lazy" width="320" height="430" />
           <img src="assets/staff/staff_34.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 34" loading="lazy" width="320" height="430" />
           <img src="assets/staff/staff_35.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 35" loading="lazy" width="320" height="430" />
-          <img src="assets/staff/staff_36.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 36" loading="lazy" width="320" height="430" />
           <img src="assets/staff/staff_37.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 37" loading="lazy" width="320" height="430" />
           <img src="assets/staff/staff_38.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 38" loading="lazy" width="320" height="430" />
           <img src="assets/staff/staff_39.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 39" loading="lazy" width="320" height="430" />
