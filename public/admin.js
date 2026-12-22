@@ -210,7 +210,13 @@ function setupLogin() {
     provider.setCustomParameters({ prompt: "select_account" });
     const btn = $("googleBtn");
     btn.disabled = true;
+    const isAppleTouch = /iPhone|iPad|iPod/i.test(navigator.userAgent)
+      || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
     try {
+      if (isAppleTouch) {
+        await signInWithRedirect(auth, provider);
+        return;
+      }
       await signInWithPopup(auth, provider);
     } catch (err) {
       const code = err && err.code;
@@ -990,6 +996,11 @@ async function main() {
   if (PREVIEW) {
     showView("admin");
     startDashboard();
+    return;
+  }
+  // บังคับใช้โดเมน firebaseapp.com ให้ตรงกับ authDomain (same-origin) เพื่อไม่ให้ iPad/iOS Safari ค้างจอขาวตอน Google Sign-In
+  if (location.hostname === "cpr-46b94.web.app") {
+    location.replace("https://cpr-46b94.firebaseapp.com" + location.pathname + location.search + location.hash);
     return;
   }
   try {
