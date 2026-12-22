@@ -677,3 +677,29 @@ function init() {
 }
 
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+
+
+// =============================================================
+// DIP copyright certificate lightbox (Stroke Code Blue · ว1.014578)
+// =============================================================
+(function setupDipCertificate() {
+  const modal = document.getElementById("dipModal");
+  if (!modal) return;
+  let lastFocus = null;
+  const open = (e) => {
+    lastFocus = (e && e.currentTarget) || document.activeElement;
+    modal.hidden = false;
+    document.body.classList.add("dip-open");
+    const closeBtn = modal.querySelector(".dip-modal-close");
+    if (closeBtn) setTimeout(() => closeBtn.focus({ preventScroll: true }), 30);
+  };
+  const close = () => {
+    if (modal.hidden) return;
+    modal.hidden = true;
+    document.body.classList.remove("dip-open");
+    if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+  };
+  document.querySelectorAll("#dipOpen, [data-dip-open]").forEach((el) => el.addEventListener("click", open));
+  modal.querySelectorAll("[data-dip-close]").forEach((el) => el.addEventListener("click", close));
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+})();
