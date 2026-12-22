@@ -1004,13 +1004,23 @@ async function main() {
   setupLogin();
   try { await setPersistence(auth, browserLocalPersistence); } catch (_) {}
   try { await getRedirectResult(auth); } catch (e) { if (e && e.code) showLoginError(authErrTh(e)); }
+  const ALLOWED_ADMIN_EMAILS = ["benznattawoot1993@gmail.com"];
   onAuthStateChanged(auth, (user) => {
-    currentUser = user;
     if (user) {
+      const email = (user.email || "").trim().toLowerCase();
+      if (!ALLOWED_ADMIN_EMAILS.includes(email)) {
+        currentUser = null;
+        signOut(auth).catch(() => {});
+        showView("login");
+        showLoginError("บัญชีนี้ไม่มีสิทธิ์ผู้ดูแลระบบ (อนุญาตเฉพาะผู้ดูแลที่กำหนดเท่านั้น)");
+        return;
+      }
+      currentUser = user;
       renderUser(user);
       showView("admin");
       startDashboard();
     } else {
+      currentUser = null;
       showView("login");
     }
   }, () => { showView("login"); showLoginError("ตรวจสอบการเข้าสู่ระบบไม่สำเร็จ"); });
