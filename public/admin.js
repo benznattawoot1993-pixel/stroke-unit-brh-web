@@ -38,7 +38,8 @@ let dashboardStarted = false;
 // ข้อมูลตัวอย่าง (ใช้ในโหมด preview และปุ่มนำเข้าข้อมูลตัวอย่าง)
 // =============================================================
 const THEME_PRESETS = [
-  { id: "clinical-navy", name: "ฟ้า–น้ำเงินราชการ", note: "ค่าเริ่มต้น", primary: "#1E3A8A", secondary: "#0284C7", accent: "#4F46E5" },
+  { id: "canva-purple", name: "ม่วง Canva (ผังองค์กร)", note: "ค่าเริ่มต้น", primary: "#492B54", secondary: "#8A759F", accent: "#6E3F86" },
+  { id: "clinical-navy", name: "ฟ้า–น้ำเงินราชการ", note: "แบบเดิม", primary: "#1E3A8A", secondary: "#0284C7", accent: "#4F46E5" },
   { id: "royal-violet", name: "ม่วง–ขาวพรีเมียม", note: "หรูหรา นุ่มนวล", primary: "#4C1D95", secondary: "#7C3AED", accent: "#0284C7" },
   { id: "medical-emerald", name: "เขียวการแพทย์–ขาว", note: "สะอาด สงบ", primary: "#065F46", secondary: "#0D9488", accent: "#0284C7" },
   { id: "soft-sky", name: "ฟ้าพาสเทลสดใส", note: "สว่าง เป็นมิตร", primary: "#0369A1", secondary: "#38BDF8", accent: "#6366F1" },
@@ -53,10 +54,10 @@ const SAMPLE_CONFIG = {
   coreValueSub: "World Standard Nursing",
   youtubeUrl: "",
   announcement: "",
-  themePreset: "clinical-navy",
-  primaryColor: "#1E3A8A",
-  secondaryColor: "#0284C7",
-  accentColor: "#4F46E5",
+  themePreset: "canva-purple",
+  primaryColor: "#492B54",
+  secondaryColor: "#8A759F",
+  accentColor: "#6E3F86",
   logoUrl: "",
   heroImageUrl: "",
 };
@@ -499,6 +500,8 @@ function fillBrandForm(cfg) {
   syncColorInputs();
   updatePresetSelection();
   updateYoutubeNote();
+  const trib = $("tributePopupEnabled");
+  if (trib) trib.checked = brand.tributePopupEnabled !== false;
   setBrandDirty(false);
 }
 
@@ -525,6 +528,9 @@ function setupBrand() {
     const url = await uploadImage(f, kind, folder);
     if (url) { apply(url); setBrandDirty(true); }
   });
+  const tribToggle = $("tributePopupEnabled");
+  if (tribToggle) tribToggle.addEventListener("change", () => { brand.tributePopupEnabled = tribToggle.checked; setBrandDirty(true); });
+
   bindUpload("logoFile", "logo", "logo", (u) => { brand.logoUrl = u; renderLogoPreview(); });
   bindUpload("heroFile", "hero", "hero", (u) => { brand.heroImageUrl = u; renderHeroPreview(); });
 
@@ -547,6 +553,7 @@ function setupBrand() {
       heroImageUrl: brand.heroImageUrl || "",
       themePreset: brand.themePreset || "custom",
       primaryColor: brand.primaryColor, secondaryColor: brand.secondaryColor, accentColor: brand.accentColor,
+      tributePopupEnabled: brand.tributePopupEnabled !== false,
       updatedAt: serverTimestamp(),
       updatedBy: (currentUser && currentUser.email) || "",
     };

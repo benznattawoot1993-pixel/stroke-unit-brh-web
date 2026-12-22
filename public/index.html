@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#1E3A8A" />
+  <meta name="theme-color" content="#492B54" />
   <meta name="description" content="เว็บไซต์หอผู้ป่วยโรคหลอดเลือดสมอง โรงพยาบาลบุรีรัมย์ — Smart Stroke Unit แดชบอร์ด SMART STROKE ทำเนียบบุคลากร ข่าวกิจกรรม และนวัตกรรม Stroke Code Blue" />
   <title>หอผู้ป่วยโรคหลอดเลือดสมอง โรงพยาบาลบุรีรัมย์ | Stroke Unit BRH</title>
-  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="assets/favicon.png" type="image/png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -17,9 +17,7 @@
   <header class="nav" id="top">
     <div class="container nav-inner">
       <a class="brand" href="#top" aria-label="กลับขึ้นด้านบน">
-        <span class="brand-emblem" aria-hidden="true">
-          <svg viewBox="0 0 48 48" width="40" height="40"><defs><linearGradient id="eg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1E3A8A"/><stop offset="1" stop-color="#4F46E5"/></linearGradient></defs><rect x="2" y="2" width="44" height="44" rx="14" fill="url(#eg)"/><path d="M24 10c-5.2 0-9.4 4-9.4 9 0 2.2.8 4.1 2.2 5.6-.3 1.5-1.2 2.6-2.6 3.4 2 .9 4 .7 5.4-.2.6 2.6 2.3 4.4 4.4 4.4s3.8-1.8 4.4-4.4c1.4.9 3.4 1.1 5.4.2-1.4-.8-2.3-1.9-2.6-3.4 1.4-1.5 2.2-3.4 2.2-5.6 0-5-4.2-9-9.4-9z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M14 36.5h5l2-3.5 2.6 6 2.4-4.5 1.6 2h6.4" fill="none" stroke="#7DD3FC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </span>
+        <span class="brand-emblem" aria-hidden="true"><img class="brand-mascot" src="assets/logo_web_stroke_unit.webp" alt="" width="44" height="49" /></span>
         <span class="brand-text">
           <strong>Stroke Unit BRH</strong>
           <small>หอผู้ป่วยโรคหลอดเลือดสมอง · รพ.บุรีรัมย์</small>
@@ -52,7 +50,7 @@
     <section class="hero" id="hero">
       <div class="hero-bg" aria-hidden="true">
         <span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span>
-        <svg class="hero-wave" viewBox="0 0 1440 160" preserveAspectRatio="none"><path d="M0 90 H420 l30-40 36 80 34-110 40 120 30-50 H760 l24-22 22 44 20-22 H1440" fill="none" stroke="#0284C7" stroke-opacity=".18" stroke-width="3"/></svg>
+        <svg class="hero-wave" viewBox="0 0 1440 160" preserveAspectRatio="none"><path d="M0 90 H420 l30-40 36 80 34-110 40 120 30-50 H760 l24-22 22 44 20-22 H1440" fill="none" stroke="#C9A46E" stroke-opacity=".28" stroke-width="3"/></svg>
       </div>
       <div class="container hero-grid">
         <div class="hero-copy">
@@ -107,6 +105,10 @@
             <div class="core-letters" aria-hidden="true"><span>S</span><span>A</span><span>P</span><span class="nurse">nurse</span><span class="plus">P+</span></div>
           </div>
         </aside>
+        <figure class="hero-mascot" aria-label="น้องสุกี้ มาสคอตประจำหอผู้ป่วยโรคหลอดเลือดสมอง">
+          <span class="mascot-bubble">สวัสดีค่ะ ยินดีต้อนรับสู่ Stroke Unit BRH</span>
+          <img src="assets/logo_web_stroke_unit.webp" alt="น้องสุกี้ มาสคอตพยาบาลโบกมือทักทาย" width="577" height="640" />
+        </figure>
       </div>
     </section>
 
@@ -180,10 +182,40 @@
           <div class="source-badge" id="staffSource" data-kind="sample">ข้อมูลตัวอย่าง — รอเชื่อมข้อมูลจริงจาก Firestore</div>
         </div>
 
+
+        <!-- EXECUTIVE LEADERSHIP -->
+        <div class="exec-hierarchy" id="execLeadership" aria-label="ผู้บริหารโรงพยาบาลบุรีรัมย์">
+          <div class="exec-head">
+            <span class="exec-eyebrow">HOSPITAL EXECUTIVE LEADERSHIP</span>
+            <h3>ผู้บริหาร<span class="exec-gold">โรงพยาบาลบุรีรัมย์</span></h3>
+          </div>
+          <article class="exec-card exec-card-1">
+            <div class="exec-photo"><img src="assets/staff/exec_01_director.webp" alt="นายแพทย์ภูวดล กิตติวัฒนาสาร ผู้อำนวยการโรงพยาบาลบุรีรัมย์" width="640" height="861" loading="lazy" /></div>
+            <div class="exec-info">
+              <span class="exec-order">ผู้บริหารลำดับที่ 1</span>
+              <h4 class="exec-name">นายแพทย์ภูวดล กิตติวัฒนาสาร</h4>
+              <p class="exec-rank">นายแพทย์เชี่ยวชาญ</p>
+              <p class="exec-role">ผู้อำนวยการโรงพยาบาลบุรีรัมย์</p>
+            </div>
+          </article>
+          <div class="exec-connector" aria-hidden="true"><span></span><i></i><span></span></div>
+          <article class="exec-card exec-card-2">
+            <div class="exec-photo"><img src="assets/staff/exec_02_deputy_nursing.webp" alt="นางสาวสุกัญญา ศรีสง่า รองผู้อำนวยการด้านกลุ่มภารกิจด้านการพยาบาล" width="640" height="864" loading="lazy" /></div>
+            <div class="exec-info">
+              <span class="exec-order">ผู้บริหารลำดับที่ 2</span>
+              <h4 class="exec-name">นางสาวสุกัญญา ศรีสง่า</h4>
+              <p class="exec-rank">พยาบาลวิชาชีพชำนาญการพิเศษ</p>
+              <p class="exec-role">รองผู้อำนวยการด้านกลุ่มภารกิจด้านการพยาบาล</p>
+            </div>
+          </article>
+          <div class="exec-connector exec-connector-team" aria-hidden="true"><span></span><i></i><span></span></div>
+          <div class="exec-team-label">ทีมหอผู้ป่วยโรคหลอดเลือดสมอง · Stroke Unit BRH</div>
+        </div>
+
         <div class="staff-metrics" id="staffMetrics"></div>
 
         <div class="card org-card">
-          <div class="card-head"><div><h3>ผังโครงสร้างทีม</h3><p>หัวหน้าหอผู้ป่วย → ผู้ประสานงาน / งาน IT และนวัตกรรม → ทีมพยาบาลและผู้ช่วย</p></div></div>
+          <div class="card-head"><div><h3>ผังโครงสร้างทีม</h3><p>หัวหน้าหอผู้ป่วย → ทีมพยาบาลวิชาชีพ ผู้ช่วยพยาบาล และพนักงานช่วยเหลือคนไข้</p></div></div>
           <div class="org" id="orgChart"></div>
         </div>
 
@@ -208,6 +240,56 @@
             </table>
           </div>
           <div class="dir-foot"><button class="btn-more" id="staffMore" type="button" hidden>แสดงรายชื่อทั้งหมด</button><span id="staffCount"></span></div>
+        </div>
+        <div class="card gallery-card" id="staffGallery">
+          <div class="card-head gallery-head">
+            <div><h3>ภาพทีมบุคลากร <span class="grad-text">Stroke Unit BRH</span></h3><p>ภาพบุคลากรจากผังองค์กรหอผู้ป่วยโรคหลอดเลือดสมอง โรงพยาบาลบุรีรัมย์</p></div>
+            <img class="gallery-mascot" src="assets/mascot/suki_thumb.webp" alt="" aria-hidden="true" loading="lazy" width="441" height="520" />
+          </div>
+          <div class="staff-gallery">
+          <img src="assets/staff/staff_01.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 1" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_02.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 2" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_03.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 3" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_04.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 4" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_05.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 5" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_06.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 6" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_07.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 7" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_08.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 8" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_09.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 9" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_10.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 10" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_11.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 11" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_12.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 12" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_13.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 13" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_14.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 14" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_15.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 15" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_16.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 16" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_17.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 17" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_18.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 18" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_19.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 19" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_20.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 20" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_21.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 21" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_22.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 22" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_23.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 23" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_24.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 24" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_25.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 25" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_26.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 26" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_27.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 27" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_28.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 28" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_29.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 29" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_30.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 30" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_31.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 31" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_32.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 32" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_33.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 33" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_34.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 34" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_35.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 35" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_36.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 36" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_37.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 37" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_38.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 38" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_39.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 39" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_40.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 40" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_41.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 41" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_42.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 42" loading="lazy" width="320" height="430" />
+          </div>
         </div>
       </div>
     </section>
@@ -258,6 +340,10 @@
             </ul>
           </div>
           <a class="ba-call" href="tel:1669"><small>สายด่วนฉุกเฉิน</small><strong>1669</strong></a>
+        </div>
+        <div class="befast-mascot" aria-hidden="true">
+          <img src="assets/mascot/suki_nurse_wave.webp" alt="" loading="lazy" width="376" height="640" />
+          <span>น้องสุกี้เตือน: พบอาการแม้เพียงข้อเดียว รีบโทร <b>1669</b></span>
         </div>
         <p class="befast-note" id="befastHint">ยังไม่ได้เลือกอาการ · หากพบอาการผิดปกติแม้เพียงข้อเดียว ให้รีบโทร 1669</p>
       </div>
@@ -319,9 +405,7 @@
     <div class="container footer-grid">
       <div class="footer-brand">
         <div class="brand">
-          <span class="brand-emblem" aria-hidden="true">
-            <svg viewBox="0 0 48 48" width="40" height="40"><rect x="2" y="2" width="44" height="44" rx="14" fill="#ffffff" fill-opacity=".12"/><path d="M24 10c-5.2 0-9.4 4-9.4 9 0 2.2.8 4.1 2.2 5.6-.3 1.5-1.2 2.6-2.6 3.4 2 .9 4 .7 5.4-.2.6 2.6 2.3 4.4 4.4 4.4s3.8-1.8 4.4-4.4c1.4.9 3.4 1.1 5.4.2-1.4-.8-2.3-1.9-2.6-3.4 1.4-1.5 2.2-3.4 2.2-5.6 0-5-4.2-9-9.4-9z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M14 36.5h5l2-3.5 2.6 6 2.4-4.5 1.6 2h6.4" fill="none" stroke="#7DD3FC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </span>
+          <span class="brand-emblem" aria-hidden="true"><img class="brand-mascot" src="assets/mascot/suki_thumb.webp" alt="" width="44" height="49" /></span>
           <span class="brand-text"><strong>Stroke Unit BRH</strong><small>Smart Stroke Unit · 2566–2570</small></span>
         </div>
         <p>หอผู้ป่วยโรคหลอดเลือดสมอง โรงพยาบาลบุรีรัมย์<br />กลุ่มการพยาบาล โรงพยาบาลบุรีรัมย์</p>
@@ -350,6 +434,19 @@
       <a class="admin-link" href="/admin">โหมดผู้ดูแลระบบ (Admin)</a>
     </div>
   </footer>
+
+
+  <!-- TRIBUTE POPUP -->
+  <div class="tribute-modal" id="tributeModal" role="dialog" aria-modal="true" aria-label="ถวายอาลัย" hidden>
+    <div class="tribute-backdrop" data-tribute-close></div>
+    <div class="tribute-dialog">
+      <button class="tribute-close" type="button" data-tribute-close aria-label="ปิด">×</button>
+      <div class="tribute-frame">
+        <img src="assets/tribute_banner.webp" alt="สถิตในดวงใจตราบนิรันดร์ สมเด็จพระเจ้าลูกเธอ เจ้าฟ้าพัชรกิติยาภา นเรนทิราเทพยวดี กรมหลวงราชสาริณีสิริพัชร มหาวัชรราชธิดา" width="1868" height="876" />
+      </div>
+      <button class="tribute-enter" type="button" data-tribute-close>เข้าสู่เว็บไซต์</button>
+    </div>
+  </div>
 
   <script type="module" src="app.js"></script>
 </body>

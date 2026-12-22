@@ -3,3 +3,5 @@ firebase-debug.log
 node_modules/
 _work/
 preview_*.png
+canva_ref/
+preview_for_user/

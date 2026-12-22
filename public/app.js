@@ -134,12 +134,14 @@ function updatePill() {
 // แบรนด์ / ธีมสี / โลโก้ / รูปหน้าแรก (ตั้งค่าจากหน้า /admin → ward_config/main)
 // =============================================================
 const THEME_PRESETS = {
+  "canva-purple": { primary: "#492B54", secondary: "#8A759F", accent: "#6E3F86" },
   "clinical-navy": { primary: "#1E3A8A", secondary: "#0284C7", accent: "#4F46E5" },
   "royal-violet": { primary: "#4C1D95", secondary: "#7C3AED", accent: "#0284C7" },
   "medical-emerald": { primary: "#065F46", secondary: "#0D9488", accent: "#0284C7" },
   "soft-sky": { primary: "#0369A1", secondary: "#38BDF8", accent: "#6366F1" },
 };
-const DEFAULT_THEME = THEME_PRESETS["clinical-navy"];
+const DEFAULT_THEME = THEME_PRESETS["canva-purple"];
+const LOCK_CANVA_PURPLE = true;
 
 function hexToRgb(hex) {
   const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || "").trim());
@@ -154,6 +156,7 @@ const normHex = (hex) => { const rgb = hexToRgb(hex); return rgb ? rgbToHex(rgb)
 function safeImageUrl(url) {
   const s = String(url || "").trim();
   if (/^https:\/\//i.test(s)) return s;
+  if (/^assets\/[A-Za-z0-9_\-\/.]+\.(webp|png|jpe?g|svg)$/i.test(s) && !s.includes("..")) return s;
   if (/^data:image\/(png|jpe?g|webp|gif|svg\+xml)[;,]/i.test(s)) return s;
   return "";
 }
@@ -197,6 +200,12 @@ function applyHeroImage(url) {
 }
 
 function applyTheme(cfg) {
+  // ธีมเริ่มต้นใหม่ = ม่วง Canva: ถ้าค่าที่บันทึกไว้ยังเป็นชุดฟ้า–น้ำเงินเดิม (ค่าเริ่มต้นเก่า) ให้ใช้ธีมม่วงแทน
+  const legacyNavy = cfg.themePreset === "clinical-navy"
+    && [cfg.primaryColor, cfg.secondaryColor, cfg.accentColor].every((v, i) => !normHex(v) || normHex(v) === ["#1E3A8A", "#0284C7", "#4F46E5"][i]);
+  if (legacyNavy) cfg = { ...cfg, themePreset: "canva-purple", primaryColor: "", secondaryColor: "", accentColor: "" };
+  // ธีมม่วง Canva เป็นธีมหลักของเว็บ: ใช้ธีมนี้เสมอ เว้นแต่ผู้ดูแลเลือกธีมอื่นที่ไม่ใช่ค่าเริ่มต้นเก่าไว้อย่างชัดเจน
+  if (LOCK_CANVA_PURPLE) cfg = { themePreset: "canva-purple" };
   const preset = THEME_PRESETS[cfg.themePreset] || null;
   const base = preset || DEFAULT_THEME;
   const primary = normHex(cfg.primaryColor) || base.primary;
@@ -256,6 +265,13 @@ function renderConfig(cfg) {
     const chip = $("videoChip");
     if (chip) chip.textContent = cfg.youtubeUrl ? "ลิงก์ YouTube ไม่ถูกต้อง — กรุณาตรวจสอบ ward_config/main" : "วิดีโอกำลังจัดทำ · พร้อมเผยแพร่ก่อนการตรวจเยี่ยม";
   }
+  if (Object.keys(cfg).length) {
+    tributeEnabled = cfg.tributePopupEnabled !== false;
+    tributeConfigReady = true;
+    if (!tributeEnabled) { const m = $("tributeModal"); if (m && !m.hidden) { m.hidden = true; document.body.classList.remove("tribute-open"); } }
+    maybeShowTribute();
+  }
+
   if (cfg.vision) $("visionText").textContent = `“${String(cfg.vision).replace(/^[“"]|[”"]$/g, "")}”`;
   if (cfg.coreValue) $("coreValue").textContent = cfg.coreValue;
   if (cfg.coreValueSub) $("coreSub").textContent = cfg.coreValueSub;
@@ -397,11 +413,7 @@ function shortName(s) {
 
 function renderOrg(list) {
   const hn = list.find((s) => s.role === "HN");
-  const it = list.filter((s) => s.branch === "it" || /IT|นวัตกรรม/i.test(s.duty || ""));
-  const coord = list.filter((s) => !it.includes(s) && (s.branch === "coordinator" || /coordinator|ผู้ประสานงาน/i.test(s.duty || "")));
   const groups = ["RN", "PN", "NA"].map((r) => ({ role: r, people: list.filter((s) => s.role === r) }));
-  const itNames = it.length ? it.map((s) => s.name) : ["นายณัฐวุฒิ รังกลิ่น"];
-  const coordNames = coord.length ? coord.map((s) => shortName(s)) : ["ผู้ประสานงานโรคหลอดเลือดสมอง"];
 
   $("orgChart").innerHTML = `
     <div class="org-node hn">
@@ -410,18 +422,6 @@ function renderOrg(list) {
       <div class="org-sub">หัวหน้าหอผู้ป่วยโรคหลอดเลือดสมอง</div>
     </div>
     <div class="org-vline"></div>
-    <div class="org-mid">
-      <div class="org-node coord">
-        <div class="org-role">STROKE COORDINATOR</div>
-        <div class="org-name">ผู้ประสานงานโรคหลอดเลือดสมอง</div>
-        <div class="org-sub">${esc(coordNames.join(" · "))}</div>
-      </div>
-      <div class="org-node it">
-        <div class="org-role">IT &amp; INNOVATION</div>
-        <div class="org-name">งาน IT &amp; นวัตกรรม</div>
-        <div class="org-sub">${esc(itNames.join(" · "))}<br />แอป Stroke Code Blue &amp; LINE OA</div>
-      </div>
-    </div>
     <div class="org-branch">
       ${groups.map((g) => {
         const shown = g.people.slice(0, 6);
@@ -489,9 +489,9 @@ function setupStaffControls() {
 // ward_news
 // =============================================================
 const NEWS_ART = {
-  fast: '<svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="na1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0F1F4D"/><stop offset="1" stop-color="#1D4ED8"/></linearGradient></defs><rect width="640" height="360" fill="url(#na1)"/><circle cx="540" cy="60" r="150" fill="#38BDF8" opacity=".18"/><circle cx="80" cy="320" r="120" fill="#818CF8" opacity=".22"/><path d="M0 210 H200 l26-50 30 100 30-140 34 170 26-80 H640" fill="none" stroke="#7DD3FC" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/><circle cx="470" cy="190" r="54" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="6"/><path d="M470 160v32l22 14" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M452 124h36" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg>',
-  befast: '<svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="na2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#075985"/><stop offset="1" stop-color="#4F46E5"/></linearGradient></defs><rect width="640" height="360" fill="url(#na2)"/><circle cx="120" cy="70" r="130" fill="#fff" opacity=".08"/><circle cx="560" cy="310" r="150" fill="#7DD3FC" opacity=".16"/><g font-family="Prompt, sans-serif" font-weight="700" font-size="86" fill="#fff" text-anchor="middle"><text x="110" y="215" opacity=".95">B</text><text x="195" y="215" opacity=".95">E</text><text x="280" y="215" opacity=".95">F</text><text x="365" y="215" opacity=".95">A</text><text x="445" y="215" opacity=".95">S</text><text x="530" y="215" fill="#FDE68A">T</text></g><path d="M80 260 H560" stroke="#fff" stroke-opacity=".3" stroke-width="3" stroke-linecap="round"/></svg>',
-  innovation: '<svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="na3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1E1B5E"/><stop offset="1" stop-color="#0284C7"/></linearGradient></defs><rect width="640" height="360" fill="url(#na3)"/><g stroke="#fff" stroke-opacity=".12"><path d="M0 60H640M0 120H640M0 180H640M0 240H640M0 300H640M80 0V360M160 0V360M240 0V360M320 0V360M400 0V360M480 0V360M560 0V360"/></g><rect x="250" y="50" width="140" height="260" rx="26" fill="#0B1533" stroke="#7DD3FC" stroke-width="4"/><rect x="266" y="78" width="108" height="200" rx="8" fill="#122A66"/><text x="320" y="130" text-anchor="middle" font-family="Prompt, sans-serif" font-weight="600" font-size="22" fill="#fff">CPR LOG</text><path d="M276 180 H300 l8-20 10 40 10-30 6 10 H364" fill="none" stroke="#34D399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="320" y="240" text-anchor="middle" font-family="Prompt, sans-serif" font-weight="700" font-size="40" fill="#6EE7B7">00:00</text><circle cx="320" cy="294" r="7" fill="#7DD3FC"/><rect x="420" y="110" width="120" height="80" rx="18" fill="#06C755"/><text x="480" y="160" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="30" fill="#fff">LINE</text></svg>',
+  fast: '<svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="na1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2A1830"/><stop offset="1" stop-color="#6E3F86"/></linearGradient></defs><rect width="640" height="360" fill="url(#na1)"/><circle cx="540" cy="60" r="150" fill="#B49BC4" opacity=".18"/><circle cx="80" cy="320" r="120" fill="#A98BC0" opacity=".22"/><path d="M0 210 H200 l26-50 30 100 30-140 34 170 26-80 H640" fill="none" stroke="#D8B98A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/><circle cx="470" cy="190" r="54" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="6"/><path d="M470 160v32l22 14" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M452 124h36" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg>',
+  befast: '<svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="na2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5A3568"/><stop offset="1" stop-color="#6E3F86"/></linearGradient></defs><rect width="640" height="360" fill="url(#na2)"/><circle cx="120" cy="70" r="130" fill="#fff" opacity=".08"/><circle cx="560" cy="310" r="150" fill="#D8B98A" opacity=".16"/><g font-family="Prompt, sans-serif" font-weight="700" font-size="86" fill="#fff" text-anchor="middle"><text x="110" y="215" opacity=".95">B</text><text x="195" y="215" opacity=".95">E</text><text x="280" y="215" opacity=".95">F</text><text x="365" y="215" opacity=".95">A</text><text x="445" y="215" opacity=".95">S</text><text x="530" y="215" fill="#FDE68A">T</text></g><path d="M80 260 H560" stroke="#fff" stroke-opacity=".3" stroke-width="3" stroke-linecap="round"/></svg>',
+  innovation: '<svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="na3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3B2244"/><stop offset="1" stop-color="#7B5E8E"/></linearGradient></defs><rect width="640" height="360" fill="url(#na3)"/><g stroke="#fff" stroke-opacity=".12"><path d="M0 60H640M0 120H640M0 180H640M0 240H640M0 300H640M80 0V360M160 0V360M240 0V360M320 0V360M400 0V360M480 0V360M560 0V360"/></g><rect x="250" y="50" width="140" height="260" rx="26" fill="#0B1533" stroke="#D8B98A" stroke-width="4"/><rect x="266" y="78" width="108" height="200" rx="8" fill="#492B54"/><text x="320" y="130" text-anchor="middle" font-family="Prompt, sans-serif" font-weight="600" font-size="22" fill="#fff">CPR LOG</text><path d="M276 180 H300 l8-20 10 40 10-30 6 10 H364" fill="none" stroke="#34D399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="320" y="240" text-anchor="middle" font-family="Prompt, sans-serif" font-weight="700" font-size="40" fill="#6EE7B7">00:00</text><circle cx="320" cy="294" r="7" fill="#D8B98A"/><rect x="420" y="110" width="120" height="80" rx="18" fill="#06C755"/><text x="480" y="160" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="30" fill="#fff">LINE</text></svg>',
 };
 
 const TH_MONTHS = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
@@ -564,6 +564,51 @@ function setupNav() {
   });
 }
 
+
+// =============================================================
+// Popup ถวายอาลัย (เปิดครั้งเดียวต่อหนึ่ง session · ปิด/เปิดได้จาก ward_config.tributePopupEnabled)
+// =============================================================
+const TRIBUTE_SESSION_KEY = "tributePopupSeen";
+let tributeEnabled = true;
+let tributeConfigReady = false;
+let tributeShown = false;
+
+function tributeSeen() {
+  try { return sessionStorage.getItem(TRIBUTE_SESSION_KEY) === "1"; } catch (e) { return false; }
+}
+function markTributeSeen() {
+  try { sessionStorage.setItem(TRIBUTE_SESSION_KEY, "1"); } catch (e) { /* ignore */ }
+}
+function openTribute() {
+  const modal = $("tributeModal");
+  if (!modal || tributeShown) return;
+  tributeShown = true;
+  modal.hidden = false;
+  document.body.classList.add("tribute-open");
+  const btn = modal.querySelector(".tribute-enter");
+  if (btn) setTimeout(() => btn.focus({ preventScroll: true }), 50);
+}
+function closeTribute() {
+  const modal = $("tributeModal");
+  if (!modal) return;
+  modal.hidden = true;
+  document.body.classList.remove("tribute-open");
+  markTributeSeen();
+}
+function maybeShowTribute() {
+  if (!tributeConfigReady || tributeShown) return;
+  if (!tributeEnabled || tributeSeen()) return;
+  openTribute();
+}
+function setupTribute() {
+  const modal = $("tributeModal");
+  if (!modal) return;
+  modal.querySelectorAll("[data-tribute-close]").forEach((el) => el.addEventListener("click", closeTribute));
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !modal.hidden) closeTribute(); });
+  // ถ้า Firestore ไม่ตอบภายใน 4 วินาที ให้ใช้ค่าเริ่มต้น (เปิด)
+  setTimeout(() => { if (!tributeConfigReady) { tributeConfigReady = true; maybeShowTribute(); } }, 4000);
+}
+
 // =============================================================
 // เริ่มต้น + ฟัง Firestore แบบเรียลไทม์
 // =============================================================
@@ -573,6 +618,7 @@ function init() {
   renderStaff(sampleStaff());
   renderNews(SAMPLE_NEWS);
   setupStaffControls();
+  setupTribute();
   setupBefast();
   setupNav();
 
@@ -596,7 +642,10 @@ function init() {
   onSnapshot(doc(db, "ward_config", "main"), opts, (snap) => {
     if (snap.exists()) { renderConfig(snap.data()); setSource("config", "live"); }
     else { renderConfig({}); setSource("config", "sample"); }
-  }, onErr("config", () => renderConfig({})));
+    tributeEnabled = snap.exists() ? snap.data().tributePopupEnabled !== false : true;
+    tributeConfigReady = true;
+    maybeShowTribute();
+  }, onErr("config", () => { renderConfig({}); tributeConfigReady = true; maybeShowTribute(); }));
 
   onSnapshot(doc(db, "ward_kpi", "current"), opts, (snap) => {
     if (snap.exists()) { renderKpi(snap.data()); setSource("kpi", "live"); }
