@@ -753,3 +753,28 @@ if (document.readyState === "loading") document.addEventListener("DOMContentLoad
   modal.querySelectorAll("[data-dip-close]").forEach((el) => el.addEventListener("click", close));
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
 })();
+// ดึงรูปพื้นหลัง Hero และโลโก้ 3 วงกลมจาก Firestore
+(function loadHeroImages() {
+  if (typeof db === 'undefined') return;
+  db.collection('siteSettings').doc('hero').onSnapshot((doc) => {
+    if (!doc.exists) return;
+    const data = doc.data();
+
+    const bgEl = document.getElementById('heroDynamicBg');
+    if (bgEl && data.bgUrl) {
+      bgEl.src = data.bgUrl;
+      bgEl.style.display = 'block';
+    }
+
+    [1, 2, 3].forEach((i) => {
+      const logoEl = document.getElementById('heroLogo' + i);
+      const url = data['logo' + i + 'Url'];
+      if (logoEl && url) {
+        logoEl.src = url;
+        logoEl.style.display = 'block';
+      } else if (logoEl) {
+        logoEl.style.display = 'none';
+      }
+    });
+  });
+})();
