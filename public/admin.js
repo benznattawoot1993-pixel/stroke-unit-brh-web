@@ -1047,3 +1047,45 @@ async function main() {
 }
 
 main();
+// จัดการบันทึกรูปภาพ Hero ลง Firestore
+(function initHeroAdmin() {
+  const saveBtn = document.getElementById('saveHeroImagesBtn');
+  if (!saveBtn || typeof db === 'undefined') return;
+
+  const bgInput = document.getElementById('adminHeroBg');
+  const l1Input = document.getElementById('adminHeroLogo1');
+  const l2Input = document.getElementById('adminHeroLogo2');
+  const l3Input = document.getElementById('adminHeroLogo3');
+  const statusEl = document.getElementById('heroSaveStatus');
+
+  // โหลดลิงก์เดิมมาแสดงในช่องกรอก
+  db.collection('siteSettings').doc('hero').get().then((doc) => {
+    if (!doc.exists) return;
+    const d = doc.data();
+    if (d.bgUrl) bgInput.value = d.bgUrl;
+    if (d.logo1Url) l1Input.value = d.logo1Url;
+    if (d.logo2Url) l2Input.value = d.logo2Url;
+    if (d.logo3Url) l3Input.value = d.logo3Url;
+  });
+
+  // กดบันทึก
+  saveBtn.addEventListener('click', () => {
+    statusEl.textContent = 'กำลังบันทึก...';
+    db.collection('siteSettings').doc('hero').set({
+      bgUrl: bgInput.value.trim(),
+      logo1Url: l1Input.value.trim(),
+      logo2Url: l2Input.value.trim(),
+      logo3Url: l3Input.value.trim(),
+      updatedAt: new Date()
+    }, { merge: true })
+    .then(() => {
+      statusEl.style.color = 'green';
+      statusEl.textContent = '✅ บันทึกเรียบร้อย!';
+      setTimeout(() => { statusEl.textContent = ''; }, 3000);
+    })
+    .catch((err) => {
+      statusEl.style.color = 'red';
+      statusEl.textContent = 'เกิดข้อผิดพลาด: ' + err.message;
+    });
+  });
+})();
