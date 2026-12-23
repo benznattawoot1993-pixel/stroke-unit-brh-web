@@ -753,12 +753,14 @@ if (document.readyState === "loading") document.addEventListener("DOMContentLoad
   modal.querySelectorAll("[data-dip-close]").forEach((el) => el.addEventListener("click", close));
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
 })();
-// ดึงรูปพื้นหลัง Hero และโลโก้ 3 วงกลมจาก Firestore
+// ดึงรูปพื้นหลัง Hero และโลโก้ 3 วงกลมจาก Firestore (Firebase Modular v11)
 (function loadHeroImages() {
   if (typeof db === 'undefined') return;
-  db.collection('siteSettings').doc('hero').onSnapshot((doc) => {
-    if (!doc.exists) return;
-    const data = doc.data();
+  const heroDocRef = doc(db, 'siteSettings', 'hero');
+
+  onSnapshot(heroDocRef, (snap) => {
+    if (!snap.exists()) return;
+    const data = snap.data();
 
     const bgEl = document.getElementById('heroDynamicBg');
     if (bgEl && data.bgUrl) {
@@ -778,3 +780,4 @@ if (document.readyState === "loading") document.addEventListener("DOMContentLoad
     });
   });
 })();
+
