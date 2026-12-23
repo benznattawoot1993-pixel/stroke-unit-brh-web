@@ -439,5 +439,26 @@
 
   <div class="toasts" id="toasts" aria-live="polite"></div>
   <div class="busy" id="busy" hidden><div class="boot-spin"></div><span id="busyText">กำลังบันทึก…</span></div>
+<!-- กล่องจัดการรูปภาพหน้าแรก (Hero) -->
+<section class="admin-card" style="background:#fff; padding:20px; border-radius:12px; margin:24px auto; max-width:900px; box-shadow:0 2px 10px rgba(0,0,0,0.08);">
+  <h3 style="margin-top:0; color:#492B54;">🖼️ จัดการรูปภาพส่วนบน (Hero & โลโก้)</h3>
+  <p style="font-size:0.9rem; color:#666;">วางลิงก์รูปภาพ (URL) แล้วกดบันทึก หน้าเว็บหลักจะเปลี่ยนทันทีโดยไม่ต้องแก้โค้ด</p>
 
+  <label style="display:block; margin-top:12px; font-weight:600;">ภาพพื้นหลังตึก / แบนเนอร์</label>
+  <input id="adminHeroBg" type="url" placeholder="https://..." style="width:100%; padding:10px; border:1px solid #ccc; border-radius:8px; margin-top:4px;">
+
+  <label style="display:block; margin-top:12px; font-weight:600;">โลโก้ที่ 1 (วงซ้าย)</label>
+  <input id="adminHeroLogo1" type="url" placeholder="https://..." style="width:100%; padding:10px; border:1px solid #ccc; border-radius:8px; margin-top:4px;">
+
+  <label style="display:block; margin-top:12px; font-weight:600;">โลโก้ที่ 2 (วงกลาง)</label>
+  <input id="adminHeroLogo2" type="url" placeholder="https://..." style="width:100%; padding:10px; border:1px solid #ccc; border-radius:8px; margin-top:4px;">
+
+  <label style="display:block; margin-top:12px; font-weight:600;">โลโก้ที่ 3 (วงขวา)</label>
+  <input id="adminHeroLogo3" type="url" placeholder="https://..." style="width:100%; padding:10px; border:1px solid #ccc; border-radius:8px; margin-top:4px;">
+
+  <button id="saveHeroImagesBtn" type="button" style="margin-top:16px; background:#492B54; color:#F8E6C3; border:none; padding:12px 24px; border-radius:8px; font-weight:600; cursor:pointer;">
+    💾 บันทึกรูปภาพหน้าแรก
+  </button>
+  <span id="heroSaveStatus" style="margin-left:12px; font-size:0.9rem; color:green;"></span>
+</section>
   <script type="module" src="admin.js"></script>
