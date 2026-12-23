@@ -873,3 +873,31 @@ body.dip-open{overflow:hidden}
 
 /* v4: ตำแหน่งใหม่ของรองผู้อำนวยการ — ถ้าไม่พอที่ ให้ขึ้นบรรทัดใหม่ก่อนวงเล็บ ไม่ตัดกลางคำ */
 .exec-rank-sub{display:inline-block;white-space:nowrap}
+/* แถบตัวอักษรวิ่งต้อนรับ */
+.welcome-marquee {
+  background: linear-gradient(90deg, #492B54, #6A3B7A, #492B54);
+  color: #F8E6C3;
+  border-bottom: 1px solid rgba(201, 164, 110, 0.45);
+  overflow: hidden;
+  white-space: nowrap;
+  padding: 8px 0;
+  font-family: 'Prompt', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.marquee-track {
+  display: inline-flex;
+  gap: 48px;
+  animation: marquee-scroll 22s linear infinite;
+}
+
+.welcome-marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes marquee-scroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
