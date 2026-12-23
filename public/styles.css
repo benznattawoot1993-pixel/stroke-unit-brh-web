@@ -900,4 +900,64 @@ body.dip-open{overflow:hidden}
   0% { transform: translateX(0); }
   100% { transform: translateX(-50%); }
 }
+/* บล็อกพื้นหลัง Hero และโลโก้ 3 วงกลม (เปลี่ยนจากหลังบ้านได้) */
+.hero {
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-dynamic-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: right center;
+  z-index: 0;
+}
+
+.hero-bg-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(66, 36, 78, 0.90) 0%, rgba(73, 43, 84, 0.65) 55%, rgba(45, 25, 55, 0.55) 100%);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.hero > *:not(.hero-dynamic-bg):not(.hero-bg-overlay):not(.hero-logos) {
+  position: relative;
+  z-index: 2;
+}
+
+.hero-logos {
+  position: absolute;
+  top: 24px;
+  right: 32px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  z-index: 3;
+}
+
+.hero-logos img {
+  height: 76px;
+  width: auto;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+  padding: 2px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+
+@media (max-width: 768px) {
+  .hero-logos {
+    position: relative;
+    top: 0;
+    right: 0;
+    justify-content: center;
+    margin-bottom: 16px;
+  }
+  .hero-logos img {
+    height: 54px;
+  }
+}
 
