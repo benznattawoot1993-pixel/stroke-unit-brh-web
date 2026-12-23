@@ -1047,7 +1047,7 @@ async function main() {
 }
 
 main();
-// จัดการบันทึกรูปภาพ Hero ลง Firestore
+// จัดการบันทึกรูปภาพ Hero ลง Firestore (Firebase Modular v11)
 (function initHeroAdmin() {
   const saveBtn = document.getElementById('saveHeroImagesBtn');
   if (!saveBtn || typeof db === 'undefined') return;
@@ -1058,20 +1058,23 @@ main();
   const l3Input = document.getElementById('adminHeroLogo3');
   const statusEl = document.getElementById('heroSaveStatus');
 
+  const heroDocRef = doc(db, 'siteSettings', 'hero');
+
   // โหลดลิงก์เดิมมาแสดงในช่องกรอก
-  db.collection('siteSettings').doc('hero').get().then((doc) => {
-    if (!doc.exists) return;
-    const d = doc.data();
+  getDoc(heroDocRef).then((snap) => {
+    if (!snap.exists()) return;
+    const d = snap.data();
     if (d.bgUrl) bgInput.value = d.bgUrl;
     if (d.logo1Url) l1Input.value = d.logo1Url;
     if (d.logo2Url) l2Input.value = d.logo2Url;
     if (d.logo3Url) l3Input.value = d.logo3Url;
-  });
+  }).catch((err) => console.error('โหลดรูป Hero ไม่สำเร็จ:', err));
 
   // กดบันทึก
   saveBtn.addEventListener('click', () => {
+    statusEl.style.color = '#492B54';
     statusEl.textContent = 'กำลังบันทึก...';
-    db.collection('siteSettings').doc('hero').set({
+    setDoc(heroDocRef, {
       bgUrl: bgInput.value.trim(),
       logo1Url: l1Input.value.trim(),
       logo2Url: l2Input.value.trim(),
