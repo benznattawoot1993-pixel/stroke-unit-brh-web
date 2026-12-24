@@ -55,7 +55,13 @@
     <!-- HERO -->
     <section class="hero" id="hero">
 <!-- พื้นหลัง Hero แบบเปลี่ยนได้จากหลังบ้าน -->
-<img id="heroDynamicBg" class="hero-dynamic-bg" src="" alt="ภาพพื้นหลังหอผู้ป่วยโรคหลอดเลือดสมอง" style="display:none;">
+.hero-bg-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(59, 28, 92, 0.55) 0%, rgba(42, 18, 69, 0.78) 100%);
+  z-index: 1;
+  pointer-events: none;
+}
 <div class="hero-bg-overlay"></div>
 
 <!-- โลโก้ 3 วงกลม มุมขวาบน -->
