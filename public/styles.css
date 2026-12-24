@@ -984,4 +984,32 @@ body.dip-open{overflow:hidden}
   position: relative;
   z-index: 2;
 }
+.hero {
+  position: relative;
+}
+
+.hero-mascot {
+  position: absolute;
+  top: 48%;           /* ปรับขึ้น-ลงได้ */
+  left: 52%;          /* ปรับซ้าย-ขวาให้อยู่ตรงช่องว่าง */
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  pointer-events: none;
+}
+
+.hero-mascot img {
+  width: 240px;       /* ปรับขนาดความกว้างได้ */
+  height: auto;
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.35));
+  animation: mascotFloat 3.5s ease-in-out infinite;
+}
+
+@keyframes mascotFloat {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-12px) rotate(2deg); }
+}
+
+@media (max-width: 1024px) {
+  .hero-mascot { display: none; }
+}
 
