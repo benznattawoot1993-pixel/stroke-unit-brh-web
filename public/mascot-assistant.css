@@ -1,0 +1,109 @@
+/* น้องสโตรกี้ ผู้ช่วยบนหน้าเว็บ ชุดเทศกาล — วิดเจ็ตลอยมุมขวาล่าง */
+.stk-root{position:fixed;right:20px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:950;font-family:'Sarabun','Prompt',sans-serif;display:flex;flex-direction:column;align-items:flex-end;pointer-events:none}
+.stk-root *{box-sizing:border-box}
+.stk-root[hidden]{display:none}
+
+/* โหมดพัก */
+.stk-float{position:relative;display:flex;flex-direction:column;align-items:flex-end;pointer-events:none;transition:opacity .25s ease,transform .25s ease}
+.stk-root.is-open .stk-float{opacity:0;transform:translateY(12px) scale(.96);pointer-events:none;visibility:hidden}
+.stk-bubble{position:relative;pointer-events:auto;max-width:250px;margin:0 6px 14px 0;background:#fff;color:#492B54;font-family:'Prompt','Sarabun',sans-serif;font-weight:500;font-size:14.5px;line-height:1.45;padding:9px 30px 10px 13px;border-radius:18px 18px 6px 18px;border:1.5px solid rgba(201,164,110,.8);box-shadow:0 12px 24px rgba(15,5,20,.28);animation:stk-pop .45s cubic-bezier(.2,.9,.3,1.3) both;animation-delay:.6s}
+.stk-bubble[hidden]{display:none}
+.stk-bubble::after{content:"";position:absolute;right:48px;bottom:-8px;width:14px;height:14px;background:#fff;border-right:1.5px solid rgba(201,164,110,.8);border-bottom:1.5px solid rgba(201,164,110,.8);transform:rotate(45deg)}
+.stk-bubble small{display:block;font-family:'Sarabun',sans-serif;font-weight:600;font-size:12px;color:#8a6a3d;margin-bottom:1px}
+.stk-bubble-close{position:absolute;top:5px;right:6px;width:20px;height:20px;border:0;border-radius:50%;background:rgba(73,43,84,.08);color:#6b5474;font-size:14px;line-height:20px;padding:0;cursor:pointer}
+.stk-bubble-close:hover{background:rgba(73,43,84,.16)}
+.stk-mascot{position:relative;pointer-events:auto;width:132px;height:156px;padding:0;border:0;background:transparent;cursor:pointer;animation:stk-bob 3.4s ease-in-out infinite;transform-origin:50% 100%;-webkit-tap-highlight-color:transparent}
+.stk-mascot:focus-visible{outline:3px solid #E4C98A;outline-offset:4px;border-radius:18px}
+.stk-mascot img{width:100%;height:100%;object-fit:contain;object-position:bottom center;display:block;filter:drop-shadow(0 12px 14px rgba(8,4,16,.42));transition:opacity .25s ease}
+.stk-mascot img.is-swap,.stk-avatar img.is-swap{opacity:0}
+.stk-shadow{position:absolute;left:50%;bottom:-4px;width:78%;height:12px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse,rgba(20,8,30,.35),transparent 70%);pointer-events:none;animation:stk-shadow 3.4s ease-in-out infinite}
+@keyframes stk-bob{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-9px) scale(1.015,.99)}}
+@keyframes stk-shadow{0%,100%{opacity:.9;transform:translateX(-50%) scale(1)}50%{opacity:.55;transform:translateX(-50%) scale(.86)}}
+@keyframes stk-pop{from{opacity:0;transform:translateY(8px) scale(.9)}to{opacity:1;transform:none}}
+.stk-spark{position:absolute;pointer-events:none;color:#ffe7a8;text-shadow:0 0 8px rgba(255,220,140,.9);animation:stk-tw 2.2s ease-in-out infinite}
+.stk-spark.s1{left:-8px;top:16px;font-size:18px}
+.stk-spark.s2{right:-2px;top:42px;font-size:13px;animation-delay:.6s}
+.stk-spark.s3{left:6px;bottom:26px;font-size:11px;animation-delay:1.1s;color:#fff}
+@keyframes stk-tw{0%,100%{opacity:.35;transform:scale(.85) rotate(0)}50%{opacity:1;transform:scale(1.15) rotate(18deg)}}
+
+/* กล่องผู้ช่วย */
+.stk-card{position:absolute;right:0;bottom:0;width:380px;max-width:calc(100vw - 32px);max-height:calc(100dvh - 40px);display:flex;flex-direction:column;border-radius:24px;overflow:hidden;background:linear-gradient(180deg,#fffdfb 0%,#fbf7fc 100%);color:#2e1a36;box-shadow:0 24px 50px rgba(8,4,16,.45);border:1.5px solid rgba(201,164,110,.8);pointer-events:auto;transform-origin:100% 100%;animation:stk-card-in .32s cubic-bezier(.2,.9,.3,1.15) both}
+.stk-card[hidden]{display:none}
+@keyframes stk-card-in{from{opacity:0;transform:translateY(16px) scale(.92)}to{opacity:1;transform:none}}
+.stk-card-body{overflow:auto;-webkit-overflow-scrolling:touch}
+.stk-head{position:relative;display:flex;gap:12px;align-items:center;padding:14px 44px 12px 12px;background:radial-gradient(180px 80px at 90% 0%,rgba(232,211,176,.35),transparent 70%),linear-gradient(135deg,#3a2146 0%,#492B54 55%,#6E3F86 100%);color:#fff;overflow:hidden;flex:0 0 auto}
+.stk-avatar{width:74px;height:82px;flex:0 0 74px;border-radius:18px;background:radial-gradient(circle at 50% 30%,rgba(255,255,255,.22),rgba(255,255,255,.06));border:1px solid rgba(232,211,176,.55);display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+.stk-avatar img{width:70px;height:80px;object-fit:contain;object-position:bottom;transition:opacity .25s ease;animation:stk-bob 3.4s ease-in-out infinite;transform-origin:50% 100%}
+.stk-name{font-family:'Prompt','Sarabun',sans-serif;font-weight:700;font-size:20px;line-height:1.2}
+.stk-role{font-size:13.5px;color:#f3e2c4;margin-top:2px;line-height:1.35}
+.stk-close{position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;font-size:18px;line-height:24px;text-align:center;padding:0;cursor:pointer}
+.stk-close:hover{background:rgba(255,255,255,.24)}
+.stk-snow{position:absolute;border-radius:50%;background:#fff;opacity:.75;pointer-events:none}
+.stk-toggle-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px 4px}
+.stk-toggle-label{font-family:'Prompt','Sarabun',sans-serif;font-size:13px;color:#6b5474}
+.stk-toggle{display:flex;background:#f3eaf6;border:1px solid rgba(201,164,110,.55);border-radius:999px;padding:3px;gap:2px}
+.stk-toggle button{border:0;background:transparent;cursor:pointer;font-family:'Prompt','Sarabun',sans-serif;font-weight:600;font-size:13px;color:#492B54;border-radius:999px;padding:5px 10px;display:flex;align-items:center;gap:6px;transition:background .2s ease,color .2s ease}
+.stk-toggle button img{width:22px;height:26px;object-fit:contain}
+.stk-toggle button.is-on{background:linear-gradient(180deg,#5c356c,#492B54);color:#fff;box-shadow:0 4px 10px rgba(73,43,84,.25)}
+.stk-actions{display:flex;flex-direction:column;gap:8px;padding:10px 14px 6px}
+.stk-act{display:flex;align-items:center;gap:10px;width:100%;text-align:left;cursor:pointer;border:1px solid rgba(201,164,110,.45);background:#fff;border-radius:14px;padding:8px 10px;box-shadow:0 2px 8px rgba(73,43,84,.05);transition:border-color .2s ease,background .2s ease,transform .15s ease}
+.stk-act:hover{border-color:#c9a46e;background:#fffaf3}
+.stk-act:active{transform:scale(.985)}
+.stk-ico{width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;flex:0 0 36px;font-size:18px;border:1px solid rgba(201,164,110,.35)}
+.stk-ico.i1{background:linear-gradient(180deg,#f1e8fb,#e2d3f3)}
+.stk-ico.i2{background:linear-gradient(180deg,#e6f4fb,#d2e9f5)}
+.stk-ico.i3{background:linear-gradient(180deg,#fdf0e3,#f8dfc6)}
+.stk-ico.i4{background:linear-gradient(180deg,#fdeaf0,#f8d6e1)}
+.stk-ico.i5{background:linear-gradient(180deg,#e6f6ee,#d0eddd)}
+.stk-act .t{display:block;font-family:'Prompt','Sarabun',sans-serif;font-weight:600;font-size:14.5px;color:#3a2146;line-height:1.25}
+.stk-act .d{display:block;font-size:12.5px;color:#6b5a72;line-height:1.3}
+.stk-chev{margin-left:auto;color:#c9a46e;font-size:20px;font-family:'Prompt',sans-serif}
+.stk-note{margin:6px 14px 14px;padding:9px 11px;border-radius:12px;background:#f7f1e6;border:1px dashed rgba(201,164,110,.8);font-size:12.5px;line-height:1.45;color:#5a4630}
+
+@media (max-width:768px){
+  .stk-root{right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+  .stk-mascot{width:96px;height:114px}
+  .stk-bubble{max-width:210px;font-size:13px;margin-bottom:12px}
+  .stk-card{width:calc(100vw - 24px);max-height:calc(100dvh - 90px)}
+}
+@media (max-width:380px){
+  .stk-toggle-row{flex-wrap:wrap}
+  .stk-head{padding-right:42px}
+}
+@media (prefers-reduced-motion:reduce){
+  .stk-mascot,.stk-shadow,.stk-spark,.stk-avatar img,.stk-bubble,.stk-card{animation:none}
+}
+
+/* ตราโลโก้กระจกเงา SU มุมซ้ายบน: การ์ดวิดีโอแนะนำ และกราฟแนวโน้มผู้ป่วย */
+.video-shell{position:relative;overflow:visible}
+.video-shell::before,
+.su-kpi-trend::after{
+  content:"";
+  position:absolute;
+  left:-26px;
+  top:-26px;
+  width:92px;
+  height:92px;
+  background:url("assets/logos/logo_3_stroke_unit_glass.png?v=20261227") center/contain no-repeat;
+  filter:drop-shadow(0 10px 16px rgba(20,8,30,.32)) drop-shadow(0 2px 4px rgba(20,8,30,.18));
+  pointer-events:none;
+  z-index:4;
+}
+.su-kpi-trend{overflow:visible}
+.su-kpi-trend-head{padding-left:58px}
+@media (max-width:768px){
+  .video-shell::before,
+  .su-kpi-trend::after{left:-14px;top:-16px;width:64px;height:64px}
+  .su-kpi-trend-head{padding-left:40px}
+}
+
+/* มือถือ: ซ่อนฟองคำทักทายขณะอยู่บนหน้าแรก เพื่อไม่ให้ทับปุ่มหลัก และแสดงเมื่อเลื่อนลงมาแล้ว */
+@media (max-width:768px){
+  .stk-bubble{width:max-content;max-width:200px}
+  .stk-root.stk-hero-visible .stk-bubble{display:none}
+}
+
+@media (max-width:768px){
+  .stk-mascot{width:76px;height:90px}
+  .stk-root{right:8px}
+}

@@ -776,6 +776,9 @@ if (document.readyState === "loading") document.addEventListener("DOMContentLoad
       if (logoEl && url) {
         logoEl.src = url;
         logoEl.style.display = 'block';
+      } else if (logoEl && logoEl.dataset.defaultLogo === '1') {
+        // ไม่มีโลโก้จากหลังบ้าน → ใช้โลโก้กระจกเงาเริ่มต้นในหน้าเว็บ
+        logoEl.style.display = 'block';
       } else if (logoEl) {
         logoEl.style.display = 'none';
       }

@@ -1,0 +1,176 @@
+/* น้องสโตรกี้ ผู้ช่วยบนหน้าเว็บ ชุดเทศกาล (Stroke Unit BRH) */
+(function () {
+  "use strict";
+  if (window.__strokeeAssistantLoaded) return;
+  window.__strokeeAssistantLoaded = true;
+
+  var OUTFITS = {
+    santa: { src: "assets/mascot/strokee_santa.png", alt: "น้องสโตรกี้ชุดซานต้า" },
+    reindeer: { src: "assets/mascot/strokee_reindeer.png", alt: "น้องสโตรกี้ชุดเรนเดียร์" }
+  };
+  var STORE_KEY = "strokeeOutfit";
+  var BUBBLE_KEY = "strokeeBubbleClosed";
+
+  function stored(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
+  function store(key, val) { try { localStorage.setItem(key, val); } catch (e) {} }
+  function sessionGet(key) { try { return sessionStorage.getItem(key); } catch (e) { return null; } }
+  function sessionSet(key, val) { try { sessionStorage.setItem(key, val); } catch (e) {} }
+
+  var outfit = stored(STORE_KEY);
+  if (!OUTFITS[outfit]) outfit = "santa";
+
+  var ACTIONS = [
+    { icon: "📊", cls: "i1", t: "แดชบอร์ด SMART STROKE", d: "ดูยอดผู้ป่วยและตัวชี้วัดล่าสุด", target: "#kpi" },
+    { icon: "🗺️", cls: "i2", t: "แผนผังหอผู้ป่วย (Orientation Map)", d: "ดูตำแหน่งเตียงและห้องต่างๆ", target: "#orientation-map" },
+    { icon: "👪", cls: "i3", t: "แนวทางเข้าเยี่ยมสำหรับญาติ", d: "เวลาเยี่ยมและข้อควรปฏิบัติ", target: "#orientation-map .su-map-rules", fallback: "#orientation-map" },
+    { icon: "🩺", cls: "i4", t: "เช็กสัญญาณเตือน BEFAST", d: "รู้ทันโรคหลอดเลือดสมอง", target: "#befast" },
+    { icon: "💬", cls: "i5", t: "ติดต่อสอบถาม / ขอความช่วยเหลือ", d: "ให้น้องสโตรกี้พาไปช่องทางติดต่อหอผู้ป่วย", target: ".footer", fallback: "#top" }
+  ];
+
+  function build() {
+    var root = document.createElement("div");
+    root.className = "stk-root";
+    root.id = "strokeeAssistant";
+    var actionsHtml = ACTIONS.map(function (a, i) {
+      return '<button class="stk-act" type="button" data-idx="' + i + '"><span class="stk-ico ' + a.cls + '" aria-hidden="true">' + a.icon + '</span>' +
+        '<span><span class="t">' + a.t + '</span><span class="d">' + a.d + '</span></span><span class="stk-chev" aria-hidden="true">›</span></button>';
+    }).join("");
+    root.innerHTML =
+      '<div class="stk-float">' +
+        '<div class="stk-bubble" role="status"><small>น้องสโตรกี้</small>สวัสดีปีใหม่ค่า<br>มีอะไรให้น้องสโตรกี้ช่วยไหมคะ' +
+          '<button class="stk-bubble-close" type="button" aria-label="ปิดข้อความทักทาย">×</button></div>' +
+        '<button class="stk-mascot" type="button" aria-label="เปิดผู้ช่วยน้องสโตรกี้" aria-expanded="false" aria-controls="strokeeCard">' +
+          '<span class="stk-shadow" aria-hidden="true"></span>' +
+          '<span class="stk-spark s1" aria-hidden="true">✦</span><span class="stk-spark s2" aria-hidden="true">✧</span><span class="stk-spark s3" aria-hidden="true">❄</span>' +
+          '<img alt="น้องสโตรกี้ชุดเทศกาล" decoding="async">' +
+        '</button>' +
+      '</div>' +
+      '<div class="stk-card" id="strokeeCard" role="dialog" aria-modal="false" aria-labelledby="strokeeCardTitle" hidden>' +
+        '<div class="stk-head">' +
+          '<span class="stk-snow" style="left:18px;top:12px;width:4px;height:4px"></span>' +
+          '<span class="stk-snow" style="left:120px;top:8px;width:3px;height:3px"></span>' +
+          '<span class="stk-snow" style="right:48px;top:16px;width:4px;height:4px"></span>' +
+          '<span class="stk-snow" style="right:70px;bottom:12px;width:3px;height:3px"></span>' +
+          '<div class="stk-avatar"><img alt=""></div>' +
+          '<div><div class="stk-name" id="strokeeCardTitle">น้องสโตรกี้</div><div class="stk-role">ผู้ช่วยหอผู้ป่วยโรคหลอดเลือดสมอง</div></div>' +
+          '<button class="stk-close" type="button" aria-label="ปิดกล่องผู้ช่วย">×</button>' +
+        '</div>' +
+        '<div class="stk-card-body">' +
+          '<div class="stk-toggle-row"><div class="stk-toggle-label">เลือกชุดเทศกาล</div>' +
+            '<div class="stk-toggle" role="group" aria-label="เลือกชุดเทศกาล">' +
+              '<button type="button" data-outfit="reindeer" aria-pressed="false"><img src="' + OUTFITS.reindeer.src + '" alt="">ชุดเรนเดียร์</button>' +
+              '<button type="button" data-outfit="santa" aria-pressed="false"><img src="' + OUTFITS.santa.src + '" alt="">ชุดซานต้า</button>' +
+            '</div></div>' +
+          '<div class="stk-actions">' + actionsHtml + '</div>' +
+          '<div class="stk-note">ชุดเรนเดียร์และชุดซานต้าสลับอัตโนมัติได้ หรือให้ผู้เข้าชมกดเลือกเองได้ และหลังพ้นช่วงเทศกาลสามารถเปลี่ยนกลับเป็นชุดพยาบาลปกติได้ทุกเมื่อ</div>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(root);
+    return root;
+  }
+
+  function init() {
+    if (!document.body) return;
+    var root = build();
+    var floatImg = root.querySelector(".stk-mascot img");
+    var avatarImg = root.querySelector(".stk-avatar img");
+    var mascotBtn = root.querySelector(".stk-mascot");
+    var bubble = root.querySelector(".stk-bubble");
+    var card = root.querySelector(".stk-card");
+    var closeBtn = root.querySelector(".stk-close");
+    var toggleBtns = root.querySelectorAll(".stk-toggle button");
+
+    function applyOutfit(animate) {
+      var o = OUTFITS[outfit];
+      var swap = function () {
+        floatImg.src = o.src; floatImg.alt = o.alt;
+        avatarImg.src = o.src;
+        floatImg.classList.remove("is-swap"); avatarImg.classList.remove("is-swap");
+      };
+      if (animate) {
+        floatImg.classList.add("is-swap"); avatarImg.classList.add("is-swap");
+        setTimeout(swap, 220);
+      } else swap();
+      toggleBtns.forEach(function (b) {
+        var on = b.dataset.outfit === outfit;
+        b.classList.toggle("is-on", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+    }
+    applyOutfit(false);
+
+    if (sessionGet(BUBBLE_KEY) === "1") bubble.hidden = true;
+    root.querySelector(".stk-bubble-close").addEventListener("click", function (e) {
+      e.stopPropagation();
+      bubble.hidden = true;
+      sessionSet(BUBBLE_KEY, "1");
+    });
+
+    function openCard() {
+      card.hidden = false;
+      root.classList.add("is-open");
+      mascotBtn.setAttribute("aria-expanded", "true");
+      bubble.hidden = true;
+      setTimeout(function () { closeBtn.focus({ preventScroll: true }); }, 60);
+    }
+    function closeCard(focusBack) {
+      card.hidden = true;
+      root.classList.remove("is-open");
+      mascotBtn.setAttribute("aria-expanded", "false");
+      if (focusBack) mascotBtn.focus({ preventScroll: true });
+    }
+    mascotBtn.addEventListener("click", function () {
+      if (card.hidden) openCard(); else closeCard(false);
+    });
+    closeBtn.addEventListener("click", function () { closeCard(true); });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !card.hidden) closeCard(true);
+    });
+
+    toggleBtns.forEach(function (b) {
+      b.addEventListener("click", function () {
+        if (b.dataset.outfit === outfit) return;
+        outfit = b.dataset.outfit;
+        store(STORE_KEY, outfit);
+        applyOutfit(true);
+      });
+    });
+
+    function scrollToTarget(a) {
+      var el = document.querySelector(a.target) || (a.fallback && document.querySelector(a.fallback));
+      if (!el) return;
+      var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    }
+    root.querySelectorAll(".stk-act").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var a = ACTIONS[+btn.dataset.idx];
+        closeCard(false);
+        setTimeout(function () { scrollToTarget(a); }, 80);
+      });
+    });
+
+    // ซ่อนน้องชั่วคราวเมื่อมีป๊อปอัปเต็มจอ (ถวายอาลัย / หนังสือลิขสิทธิ์) เปิดอยู่
+    function syncModals() {
+      var open = Array.prototype.some.call(document.querySelectorAll(".tribute-modal, .dip-modal"), function (m) { return !m.hidden; });
+      root.hidden = open;
+      if (open && !card.hidden) closeCard(false);
+    }
+    var hero = document.getElementById("hero");
+    function syncHero() {
+      if (!hero) return;
+      var r = hero.getBoundingClientRect();
+      root.classList.toggle("stk-hero-visible", r.bottom > 120);
+    }
+    window.addEventListener("scroll", syncHero, { passive: true });
+    window.addEventListener("resize", syncHero);
+    syncHero();
+
+    var mo = new MutationObserver(syncModals);
+    document.querySelectorAll(".tribute-modal, .dip-modal").forEach(function (m) { mo.observe(m, { attributes: true, attributeFilter: ["hidden"] }); });
+    syncModals();
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();

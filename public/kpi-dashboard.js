@@ -79,6 +79,38 @@
     }
   ];
 
+
+  // ===== v2 colorful preview: custom inline SVG icon set (stroke, duotone) =====
+  const ICON_PATHS = {
+    admit: '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/>',
+    discharge: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/>',
+    census: '<path d="M2 4v16"/><path d="M2 8h18a2 2 0 0 1 2 2v10"/><path d="M2 17h20"/><path d="M6 8v9"/><circle cx="8.5" cy="11.5" r="1.6" fill="currentColor" fill-opacity=".35"/>',
+    beddays: '<rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M16 2.5v4M8 2.5v4M3 10h18"/><path d="M12 13v3l2 1.2"/>',
+    rtpa: '<path d="M12 2.8s6.2 6.6 6.2 11.1a6.2 6.2 0 0 1-12.4 0C5.8 9.4 12 2.8 12 2.8z" fill="currentColor" fill-opacity=".18"/><path d="M9.2 14.2a2.9 2.9 0 0 0 2.8 2.6"/>',
+    mt: '<circle cx="12" cy="12" r="8.5" fill="currentColor" fill-opacity=".12"/><circle cx="12" cy="12" r="4"/><path d="M12 3.5v4.5M12 16v4.5M3.5 12H8M16 12h4.5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>',
+    craniotomy: '<path d="M9.5 21v-2.6A6.8 6.8 0 0 1 5 12a7 7 0 0 1 14 0c0 1.9-.4 3.2.6 4.6.5.7.1 1.6-.8 1.6H17v2.8" fill="currentColor" fill-opacity=".12"/><path d="M10.5 9.5c1.2-1.4 3.4-1.4 4.6 0M12.8 8.4v5.2" stroke-dasharray="1.6 1.6"/>',
+    craniectomy: '<path d="M12 3a8 8 0 0 0-8 8c0 2 .7 3.4 1.6 4.6L5 19h3v2h8v-2h2.5a1 1 0 0 0 .8-1.6A6 6 0 0 1 20 11a8 8 0 0 0-8-8z" fill="currentColor" fill-opacity=".12"/><path d="M13.5 5.2a5 5 0 0 1 4 3.6" stroke-dasharray="1.4 1.8"/><circle cx="15.6" cy="9.4" r="2.4" stroke-dasharray="1.5 1.5"/>',
+    special: '<rect x="3" y="4" width="18" height="13" rx="2.2" fill="currentColor" fill-opacity=".1"/><path d="M8 21h8M12 17v4"/><path d="M6 11h2.5l1.5-3.2 2.4 6 1.6-2.8H18"/>',
+    procedure: '<path d="M4 20l6.2-6.2"/><path d="M14.5 3.5l6 6-5.2 5.2-6-6z" fill="currentColor" fill-opacity=".18"/><path d="M12.4 8.6l3 3M17.6 6.4l-1.4 1.4"/>',
+    bedsore: '<rect x="3.2" y="8.2" width="17.6" height="7.6" rx="3.8" transform="rotate(-45 12 12)" fill="currentColor" fill-opacity=".14"/><path d="M9.2 9.2l5.6 5.6"/><circle cx="10.4" cy="13.6" r=".7" fill="currentColor"/><circle cx="13.6" cy="10.4" r=".7" fill="currentColor"/>',
+    falls: '<path d="M12 3.2l8.2 14.4a1.6 1.6 0 0 1-1.4 2.4H5.2a1.6 1.6 0 0 1-1.4-2.4z" fill="currentColor" fill-opacity=".14"/><path d="M12 9.2v4.2"/><circle cx="12" cy="16.4" r=".8" fill="currentColor"/>',
+    instroke: '<path d="M3 12h3.5l2-5 3.5 10 2.5-6.5 1.5 1.5H21" /><path d="M12 3.5a8.5 8.5 0 1 0 8.5 8.5" opacity=".45"/>',
+    productivity: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/><path d="M3.5 8.5l6-4.5 5 3.5 6-5" opacity=".55"/>',
+    trend: '<path d="M3 17l5.5-6 4 3.5L21 6"/><path d="M15.5 6H21v5.5"/>',
+    treatment: '<path d="M12 21s-7.5-4.6-7.5-10.3A4.2 4.2 0 0 1 12 8a4.2 4.2 0 0 1 7.5 2.7C19.5 16.4 12 21 12 21z" fill="currentColor" fill-opacity=".14"/><path d="M7.5 12.5h2.2l1.2-2.4 1.8 4.4 1.2-2h2.6"/>',
+    shield: '<path d="M12 3l7.5 3v5.4c0 4.6-3.1 8.3-7.5 9.6-4.4-1.3-7.5-5-7.5-9.6V6z" fill="currentColor" fill-opacity=".14"/><path d="M8.8 12.2l2.2 2.2 4.3-4.4"/>',
+    calendar: '<rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M16 2.5v4M8 2.5v4M3 10h18"/>'
+  };
+  function icon(name) {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + (ICON_PATHS[name] || "") + "</svg>";
+  }
+  function badge(name, tone, size) {
+    return '<span class="su-kpi-ico ' + tone + (size ? " " + size : "") + '" aria-hidden="true">' + icon(name) + "</span>";
+  }
+  function panelHead(name, tone, title, desc) {
+    return '<div class="su-kpi-panel-head">' + badge(name, tone, "lg") + '<div class="su-kpi-panel-headtext"><h3>' + title + "</h3>" + '<p class="su-kpi-desc">' + desc + "</p></div></div>";
+  }
+
   let activeMonths = FALLBACK_MONTHS;
   let selectedMonthIdx = activeMonths.length - 1;
   let energizedKey = null;
@@ -212,7 +244,7 @@
     let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="กราฟผลิตภาพการพยาบาลรายเดือน">`;
     [0, 50, 100, Math.round(maxY)].forEach((t) => {
       const y = yAt(t);
-      svg += `<line x1="${pad.l}" y1="${y.toFixed(1)}" x2="${W - pad.r}" y2="${y.toFixed(1)}" stroke="#EDF2F7" stroke-width="1"/>`;
+      svg += `<line x1="${pad.l}" y1="${y.toFixed(1)}" x2="${W - pad.r}" y2="${y.toFixed(1)}" stroke="#EFE6F3" stroke-width="1"/>`;
       svg += `<text x="${pad.l - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="#64748B" font-size="12">${t}%</text>`;
     });
 
@@ -234,7 +266,7 @@
     });
 
     svg += `<defs>
-      <linearGradient id="suProdPurple" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#7B5E8E"/><stop offset="100%" stop-color="#492B54"/></linearGradient>
+      <linearGradient id="suProdPurple" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#9B6BC4"/><stop offset="55%" stop-color="#6E3F86"/><stop offset="100%" stop-color="#3E2350"/></linearGradient>
       <linearGradient id="suProdGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#E4C98A"/><stop offset="100%" stop-color="#C8A252"/></linearGradient>
     </defs></svg>`;
     return svg;
@@ -358,6 +390,11 @@
     const latestLabel = `${SHIFT_NAMES[latest.shift] || ""} ${latest.day} ${latestMonth.label} ${latestMonth.beYear}`.trim();
     const monthCountLabel = `รวม ${months.length} เดือน`;
 
+    const bedsoreTotal = sum("bedsore");
+    const fallsTotal = sum("falls");
+    const inHospTotal = sum("inHospStroke");
+    const safeTone = (n) => (n === 0 ? "tone-emerald is-safe" : "tone-amber is-watch");
+
     root.innerHTML = `
       <div class="su-kpi-banner">
         <div class="su-kpi-brand">
@@ -375,73 +412,72 @@
       </div>
 
       <div class="su-kpi-grid">
-        <article class="su-kpi-card">
-          <div class="su-kpi-card-top"><div class="su-kpi-label">ผู้ป่วยรับใหม่</div><span class="su-kpi-pill">${monthCountLabel}</span></div>
+        <article class="su-kpi-card tone-violet">
+          <div class="su-kpi-card-top"><div class="su-kpi-labelwrap">${badge("admit", "tone-violet")}<div class="su-kpi-label">ผู้ป่วยรับใหม่</div></div><span class="su-kpi-pill">${monthCountLabel}</span></div>
           <div class="su-kpi-num">${fmt(sum("admit"))}<small>ราย</small></div>
           <div class="su-kpi-split">${splitChips(months, "admit")}</div>
         </article>
-        <article class="su-kpi-card">
-          <div class="su-kpi-card-top"><div class="su-kpi-label">ผู้ป่วยจำหน่ายรวม</div><span class="su-kpi-pill">${monthCountLabel}</span></div>
+        <article class="su-kpi-card tone-teal">
+          <div class="su-kpi-card-top"><div class="su-kpi-labelwrap">${badge("discharge", "tone-teal")}<div class="su-kpi-label">ผู้ป่วยจำหน่ายรวม</div></div><span class="su-kpi-pill">${monthCountLabel}</span></div>
           <div class="su-kpi-num">${fmt(sum("discharge"))}<small>ราย</small></div>
           <div class="su-kpi-split">${splitChips(months, "discharge")}</div>
         </article>
-        <article class="su-kpi-card gold">
-          <div class="su-kpi-card-top"><div class="su-kpi-label">ผู้ป่วยคงพยาบาลล่าสุด</div><span class="su-kpi-pill gold">${latestLabel}</span></div>
+        <article class="su-kpi-card gold tone-sapphire">
+          <div class="su-kpi-card-top"><div class="su-kpi-labelwrap">${badge("census", "tone-sapphire")}<div class="su-kpi-label">ผู้ป่วยคงพยาบาลล่าสุด</div></div><span class="su-kpi-pill gold">${latestLabel}</span></div>
           <div class="su-kpi-num">${fmt(latest.total)}<small>ราย</small></div>
           <div class="su-kpi-split">
-            <span class="su-kpi-chip">วิกฤต <b>${fmt(latest.t5)}</b></span>
-            <span class="su-kpi-chip">หนัก <b>${fmt(latest.t4)}</b></span>
-            <span class="su-kpi-chip">กึ่งหนัก <b>${fmt(latest.t3)}</b></span>
+            <span class="su-kpi-chip chip-t5"><i></i>วิกฤต <b>${fmt(latest.t5)}</b></span>
+            <span class="su-kpi-chip chip-t4"><i></i>หนัก <b>${fmt(latest.t4)}</b></span>
+            <span class="su-kpi-chip chip-t3"><i></i>กึ่งหนัก <b>${fmt(latest.t3)}</b></span>
           </div>
         </article>
-        <article class="su-kpi-card">
-          <div class="su-kpi-card-top"><div class="su-kpi-label">วันนอนผู้ป่วย</div><span class="su-kpi-pill">ยอดเวรบ่าย</span></div>
+        <article class="su-kpi-card tone-amber">
+          <div class="su-kpi-card-top"><div class="su-kpi-labelwrap">${badge("beddays", "tone-amber")}<div class="su-kpi-label">วันนอนผู้ป่วย</div></div><span class="su-kpi-pill">ยอดเวรบ่าย</span></div>
           <div class="su-kpi-num">${fmt(sum("bedDays"))}<small>วัน</small></div>
           <div class="su-kpi-split">${splitChips(months, "bedDays")}</div>
         </article>
-        <article class="su-kpi-card">
-          <div class="su-kpi-card-top"><div class="su-kpi-label">ได้รับยาละลายลิ่มเลือด rt-PA</div><span class="su-kpi-pill">${monthCountLabel}</span></div>
+        <article class="su-kpi-card tone-rose">
+          <div class="su-kpi-card-top"><div class="su-kpi-labelwrap">${badge("rtpa", "tone-rose")}<div class="su-kpi-label">ได้รับยาละลายลิ่มเลือด rt-PA</div></div><span class="su-kpi-pill">${monthCountLabel}</span></div>
           <div class="su-kpi-num">${fmt(sum("rtpa"))}<small>ราย</small></div>
           <div class="su-kpi-split">${splitChips(months, "rtpa")}</div>
         </article>
-        <article class="su-kpi-card gold">
-          <div class="su-kpi-card-top"><div class="su-kpi-label">ลากลิ่มเลือดทางสายสวน (MT)</div><span class="su-kpi-pill gold">${monthCountLabel}</span></div>
+        <article class="su-kpi-card gold tone-coral">
+          <div class="su-kpi-card-top"><div class="su-kpi-labelwrap">${badge("mt", "tone-coral")}<div class="su-kpi-label">ลากลิ่มเลือดทางสายสวน (MT)</div></div><span class="su-kpi-pill gold">${monthCountLabel}</span></div>
           <div class="su-kpi-num">${fmt(sum("mt"))}<small>ราย</small></div>
           <div class="su-kpi-split">${splitChips(months, "mt")}</div>
         </article>
       </div>
 
       <div class="su-kpi-panel">
-        <h3>การรักษาเฉพาะทาง ผ่าตัด ตรวจพิเศษ และหัตถการ</h3>
-        <p class="su-kpi-desc">นับจากบันทึกรายเวรจริงในสมุดสถิติหอผู้ป่วย ตั้งแต่ 1 ตุลาคม 2569 ถึง ${latestLabel}</p>
+        ${panelHead("treatment", "tone-plum", "การรักษาเฉพาะทาง ผ่าตัด ตรวจพิเศษ และหัตถการ", "นับจากบันทึกรายเวรจริงในสมุดสถิติหอผู้ป่วย ตั้งแต่ 1 ตุลาคม 2569 ถึง " + latestLabel)}
         <div class="su-kpi-treat-grid">
-          <div class="su-kpi-treat-item">
-            <div class="su-kpi-treat-t">ยาละลายลิ่มเลือด<span class="su-kpi-treat-en">rt-PA</span></div>
+          <div class="su-kpi-treat-item tone-rose">
+            <div class="su-kpi-treat-head">${badge("rtpa", "tone-rose")}<div class="su-kpi-treat-t">ยาละลายลิ่มเลือด<span class="su-kpi-treat-en">rt-PA</span></div></div>
             <div class="su-kpi-treat-v">${fmt(sum("rtpa"))}<small>ราย</small></div>
             <div class="su-kpi-split">${splitChips(months, "rtpa")}</div>
           </div>
-          <div class="su-kpi-treat-item gold">
-            <div class="su-kpi-treat-t">ลากลิ่มเลือดทางสายสวน<span class="su-kpi-treat-en">MT · Mechanical Thrombectomy</span></div>
+          <div class="su-kpi-treat-item gold tone-coral">
+            <div class="su-kpi-treat-head">${badge("mt", "tone-coral")}<div class="su-kpi-treat-t">ลากลิ่มเลือดทางสายสวน<span class="su-kpi-treat-en">MT · Mechanical Thrombectomy</span></div></div>
             <div class="su-kpi-treat-v">${fmt(sum("mt"))}<small>ราย</small></div>
             <div class="su-kpi-split">${splitChips(months, "mt")}</div>
           </div>
-          <div class="su-kpi-treat-item">
-            <div class="su-kpi-treat-t">ผ่าตัดเปิดกะโหลก<span class="su-kpi-treat-en">Craniotomy</span></div>
+          <div class="su-kpi-treat-item tone-indigo">
+            <div class="su-kpi-treat-head">${badge("craniotomy", "tone-indigo")}<div class="su-kpi-treat-t">ผ่าตัดเปิดกะโหลก<span class="su-kpi-treat-en">Craniotomy</span></div></div>
             <div class="su-kpi-treat-v">${fmt(sum("craniotomy"))}<small>ราย</small></div>
             <div class="su-kpi-split">${splitChips(months, "craniotomy")}</div>
           </div>
-          <div class="su-kpi-treat-item">
-            <div class="su-kpi-treat-t">ผ่าตัดเปิดกะโหลกแบบไม่ปิดกลับ<span class="su-kpi-treat-en">Craniectomy</span></div>
+          <div class="su-kpi-treat-item tone-amethyst">
+            <div class="su-kpi-treat-head">${badge("craniectomy", "tone-amethyst")}<div class="su-kpi-treat-t">ผ่าตัดเปิดกะโหลกแบบไม่ปิดกลับ<span class="su-kpi-treat-en">Craniectomy</span></div></div>
             <div class="su-kpi-treat-v">${fmt(sum("craniectomy"))}<small>ราย</small></div>
             <div class="su-kpi-split">${splitChips(months, "craniectomy")}</div>
           </div>
-          <div class="su-kpi-treat-item gold">
-            <div class="su-kpi-treat-t">ตรวจพิเศษ<span class="su-kpi-treat-en">ยอดรวมรายเวร</span></div>
+          <div class="su-kpi-treat-item gold tone-cyan">
+            <div class="su-kpi-treat-head">${badge("special", "tone-cyan")}<div class="su-kpi-treat-t">ตรวจพิเศษ<span class="su-kpi-treat-en">ยอดรวมรายเวร</span></div></div>
             <div class="su-kpi-treat-v">${fmt(sum("specialTest"))}<small>ราย</small></div>
             <div class="su-kpi-split">${splitChips(months, "specialTest")}</div>
           </div>
-          <div class="su-kpi-treat-item">
-            <div class="su-kpi-treat-t">หัตถการ<span class="su-kpi-treat-en">ยอดรวมรายเวร</span></div>
+          <div class="su-kpi-treat-item tone-emerald">
+            <div class="su-kpi-treat-head">${badge("procedure", "tone-emerald")}<div class="su-kpi-treat-t">หัตถการ<span class="su-kpi-treat-en">ยอดรวมรายเวร</span></div></div>
             <div class="su-kpi-treat-v">${fmt(sum("procedure"))}<small>ราย</small></div>
             <div class="su-kpi-split">${splitChips(months, "procedure")}</div>
           </div>
@@ -450,16 +486,19 @@
 
       <div class="su-kpi-trend">
         <div class="su-kpi-trend-head">
-          <div>
-            <h3>แนวโน้มผู้ป่วยรับใหม่และประเภทผู้ป่วย</h3>
-            <p class="su-kpi-desc">แตะที่เส้นกราฟหรือปุ่มชื่อเส้นเพื่อปล่อยกระแสไฟวิ่งเน้นเฉพาะเส้นนั้น</p>
+          <div class="su-kpi-trend-title">
+            <span class="su-kpi-ico lg tone-goldglow" aria-hidden="true">${icon("trend")}</span>
+            <div>
+              <h3>แนวโน้มผู้ป่วยรับใหม่และประเภทผู้ป่วย</h3>
+              <p class="su-kpi-desc">แตะที่เส้นกราฟหรือปุ่มชื่อเส้นเพื่อปล่อยกระแสไฟวิ่งเน้นเฉพาะเส้นนั้น</p>
+            </div>
           </div>
           <div class="su-kpi-trend-controls">
             <div class="su-kpi-pillrow" id="suMonthBtns">
-              ${months.map((m, i) => `<button type="button" class="su-kpi-mbtn ${i === selectedMonthIdx ? "active" : ""}" data-midx="${i}">${m.label} ${String(m.beYear).slice(-2)}</button>`).join("")}
+              ${months.map((m, i) => `<button type="button" class="su-kpi-mbtn ${i === selectedMonthIdx ? "active" : ""}" data-midx="${i}">${i === selectedMonthIdx ? icon("calendar") : ""}${m.label} ${String(m.beYear).slice(-2)}</button>`).join("")}
             </div>
             <div class="su-kpi-pillrow" id="suLegendBtns">
-              ${SERIES_META.map((s) => `<button type="button" class="su-kpi-lbtn ${energizedKey === s.key ? "active" : ""}" data-key="${s.key}"><span class="dot" style="background:${s.color}"></span>${s.label}</button>`).join("")}
+              ${SERIES_META.map((s) => `<button type="button" class="su-kpi-lbtn ${energizedKey === s.key ? "active" : ""}" data-key="${s.key}" style="--lc:${s.color}"><span class="dot" style="background:${s.color}"></span>${s.label}</button>`).join("")}
             </div>
           </div>
         </div>
@@ -471,29 +510,29 @@
       </div>
 
       <div class="su-kpi-bottom">
-        <div class="su-kpi-panel">
-          <h3>ผลิตภาพการพยาบาลรายเดือน (Staff Mix)</h3>
-          <p class="su-kpi-desc">ค่าเฉลี่ยเฉพาะเวรที่มีผู้ป่วยจริง เทียบเกณฑ์มาตรฐาน 100%</p>
+        <div class="su-kpi-panel su-kpi-prod-panel">
+          ${panelHead("productivity", "tone-plumgold", "ผลิตภาพการพยาบาลรายเดือน (Staff Mix)", "ค่าเฉลี่ยเฉพาะเวรที่มีผู้ป่วยจริง เทียบเกณฑ์มาตรฐาน 100%")}
           <div style="margin-top:12px">${renderProductivityChart(months)}</div>
         </div>
-        <div class="su-kpi-panel">
-          <h3>ความปลอดภัยผู้ป่วยและเหตุการณ์สำคัญ</h3>
-          <p class="su-kpi-desc">ยอดสะสมตั้งแต่ 1 ตุลาคม 2569 ถึง ${latestLabel}</p>
+        <div class="su-kpi-panel su-kpi-safety-panel">
+          ${panelHead("shield", "tone-emerald", "ความปลอดภัยผู้ป่วยและเหตุการณ์สำคัญ", "ยอดสะสมตั้งแต่ 1 ตุลาคม 2569 ถึง " + latestLabel)}
           <div class="su-kpi-safe-grid">
-            <div class="su-kpi-safe-item">
-              <div class="t">แผลกดทับใหม่</div>
-              <div class="v">${fmt(sum("bedsore"))}</div>
+            <div class="su-kpi-safe-item ${safeTone(bedsoreTotal)}">
+              <div class="su-kpi-safe-top">${badge("bedsore", bedsoreTotal === 0 ? "tone-emerald" : "tone-amber", "sm")}<div class="t">แผลกดทับใหม่</div></div>
+              <div class="v">${fmt(bedsoreTotal)}</div>
               <div class="s">ครั้ง · ${months.map((m) => m.label + " " + m.bedsore).join(" · ")}</div>
+              ${bedsoreTotal === 0 ? '<span class="su-kpi-safe-flag ok">' + icon("shield") + 'ไม่พบรายใหม่ (0)</span>' : '<span class="su-kpi-safe-flag watch">เฝ้าระวัง</span>'}
             </div>
-            <div class="su-kpi-safe-item">
-              <div class="t">หกล้ม / ตกเตียง</div>
-              <div class="v">${fmt(sum("falls"))}</div>
-              <div class="s ${sum("falls") === 0 ? "su-kpi-ok" : ""}">${sum("falls") === 0 ? "ไม่พบอุบัติการณ์ (0)" : "ครั้งในรอบปีงบฯ"}</div>
+            <div class="su-kpi-safe-item ${safeTone(fallsTotal)}">
+              <div class="su-kpi-safe-top">${badge("falls", fallsTotal === 0 ? "tone-emerald" : "tone-rose", "sm")}<div class="t">หกล้ม / ตกเตียง</div></div>
+              <div class="v">${fmt(fallsTotal)}</div>
+              <div class="s ${fallsTotal === 0 ? "su-kpi-ok" : ""}">${fallsTotal === 0 ? "ไม่พบอุบัติการณ์ (0)" : "ครั้งในรอบปีงบฯ"}</div>
             </div>
-            <div class="su-kpi-safe-item">
-              <div class="t">สโตรกในโรงพยาบาล</div>
-              <div class="v">${fmt(sum("inHospStroke"))}</div>
+            <div class="su-kpi-safe-item ${inHospTotal === 0 ? "tone-emerald is-safe" : "tone-rose is-watch"}">
+              <div class="su-kpi-safe-top">${badge("instroke", inHospTotal === 0 ? "tone-emerald" : "tone-rose", "sm")}<div class="t">สโตรกในโรงพยาบาล</div></div>
+              <div class="v">${fmt(inHospTotal)}</div>
               <div class="s">ราย · ${months.map((m) => m.label + " " + m.inHospStroke).join(" · ")}</div>
+              ${inHospTotal === 0 ? '<span class="su-kpi-safe-flag ok">' + icon("shield") + 'ไม่พบ (0)</span>' : '<span class="su-kpi-safe-flag watch">เฝ้าระวัง</span>'}
             </div>
           </div>
         </div>
