@@ -112,6 +112,7 @@ function setSource(key, state) {
   const badgeId = { kpi: "kpiSource", staff: "staffSource", news: "newsSource" }[key];
   if (badgeId) {
     const el = $(badgeId);
+    if (!el) { updatePill(); return; }
     el.dataset.kind = state === "live" ? "live" : "sample";
     el.textContent = state === "live" ? "ข้อมูลจริงจาก Firestore · อัปเดตแบบเรียลไทม์" : SAMPLE_LABEL;
   }
@@ -300,6 +301,7 @@ function fmt(v, digits = 0) {
 }
 
 function renderKpi(k) {
+  if (!$("kpiGrid")) return;
   const d = { ...SAMPLE_KPI, ...(k || {}) };
   const cards = [
     { icon: "ct", label: "Door-to-CT (ค่ามัธยฐาน)", value: fmt(num(d.doorToCt)), unit: "นาที", target: `เป้าหมาย ≤ ${fmt(num(d.doorToCtTarget, 25))} นาที`, pass: num(d.doorToCt) <= num(d.doorToCtTarget, 25), pct: Math.min(100, (num(d.doorToCt) / (num(d.doorToCtTarget, 25) * 1.6)) * 100) },

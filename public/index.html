@@ -11,6 +11,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="kpi-dashboard.css" />
+  <link rel="stylesheet" href="orientation-map.css" />
 </head>
 <body>
   <!-- แถบนำทาง -->
@@ -26,6 +28,7 @@
       <nav class="nav-links" id="navLinks" aria-label="เมนูหลัก">
         <a href="#video">วิดีโอแนะนำ</a>
         <a href="#kpi">SMART STROKE</a>
+        <a href="#orientation-map">แผนผังหอผู้ป่วย</a>
         <a href="#team">ทีมบุคลากร</a>
         <a href="#news">ข่าวกิจกรรม</a>
         <a href="#befast">BEFAST</a>
@@ -160,433 +163,142 @@
     <!-- KPI -->
     <section class="section section-alt" id="kpi">
       <div class="container">
-        <div class="section-head">
-          <div>
-            <span class="eyebrow">Live KPI Dashboard</span>
-            <h2>แดชบอร์ด <span class="grad-text">SMART STROKE</span></h2>
-            <p>ตัวชี้วัดคุณภาพการดูแลผู้ป่วยโรคหลอดเลือดสมอง อัปเดตแบบเรียลไทม์จาก Firestore</p>
-          </div>
-          <div class="source-badge" id="kpiSource" data-kind="sample">ข้อมูลตัวอย่าง — รอเชื่อมข้อมูลจริงจาก Firestore</div>
-        </div>
-
-        <div class="kpi-grid" id="kpiGrid"><!-- rendered by app.js --></div>
-
-        <div class="chart-grid">
-          <div class="card chart-card">
-            <div class="card-head">
-              <div><h3>แนวโน้มรายเดือน</h3><p>จำนวนผู้ป่วยรับใหม่ และค่ามัธยฐาน Door-to-Needle</p></div>
-              <div class="legend"><span><i class="lg-bar"></i>ผู้ป่วยรับใหม่ (ราย)</span><span><i class="lg-line"></i>Door-to-Needle (นาที)</span></div>
-            </div>
-            <div class="chart-wrap" id="trendChart"></div>
-          </div>
-          <div class="card target-card">
-            <div class="card-head"><div><h3>ผลเทียบเป้าหมาย</h3><p>ตัวชี้วัดเชิงเวลาและคุณภาพ</p></div></div>
-            <div class="target-list" id="targetList"></div>
-          </div>
-        </div>
+        <div id="suKpiDashboard" class="su-kpi-wrap"></div>
       </div>
     </section>
-    <section class="section">
-  <div class="container">
-<div style="width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; text-align: center;">
-  <iframe 
-    width="676" 
-    height="419" 
-    style="border: 0; max-width: none;" 
-    seamless 
-    frameborder="0" 
-    scrolling="no" 
-    src="https://docs.google.com/spreadsheets/d/e/2PACX-1vQ5YH34hAvN2W5HZ7fIL-XLrfhWiTQC36cSeCXDL3dPsD-mdNBP4oU3Y7_h4KGm5laqnZ1ubls-vjmx/pubchart?oid=1383352475&amp;format=interactive">
-    </iframe>
-  </div>
-</div>
-</section>
-    <!-- ====== เริ่มก้อนกราฟเส้นแนวโน้มผู้ป่วยพร้อมไฟวิ่ง (ชีต3) ====== -->
-<style>
-  .stroke-trend-card {
-    width: 100%;
-    background: rgba(10, 37, 64, 0.88);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    border-radius: 20px;
-    padding: 24px 20px 20px;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
-    border: 1px solid rgba(0, 212, 255, 0.22);
-    color: #F8FAFC;
-    box-sizing: border-box;
-    font-family: 'Prompt', sans-serif;
-  }
-  .stroke-trend-header {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 20px;
-  }
-  .stroke-trend-title {
-    margin: 0;
-    font-size: 20px;
-    font-weight: 700;
-    color: #FFFFFF;
-  }
-  .stroke-trend-sub {
-    margin: 4px 0 0;
-    font-size: 13px;
-    color: rgba(255, 255, 255, 0.65);
-  }
-  .electric-legend {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-  .legend-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 12px;
-    border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    background: rgba(255, 255, 255, 0.06);
-    color: #F8FAFC;
-    font-size: 12.5px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s ease;
-  }
-  .legend-btn .dot {
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-  }
-  .legend-btn.active {
-    background: rgba(255, 255, 255, 0.18);
-    border-color: rgba(255, 255, 255, 0.65);
-    transform: translateY(-1px);
-  }
-  .chart-wrap {
-    position: relative;
-    width: 100%;
-    min-height: 280px;
-  }
-  #electric-chart {
-    width: 100%;
-    height: auto;
-    display: none;
-    overflow: visible;
-  }
-  #chart-status {
-    text-align: center;
-    padding: 70px 16px;
-    color: rgba(255, 255, 255, 0.72);
-    font-size: 14px;
-  }
-  .chart-line-base {
-    fill: none;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    transition: opacity 0.25s ease, stroke-width 0.25s ease;
-  }
-  .chart-line-pulse {
-    fill: none;
-    stroke: #FFFFFF;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-dasharray: 28 240;
-    opacity: 0.75;
-    animation: electricFlow 2.6s linear infinite;
-    pointer-events: none;
-  }
-  .chart-line-group { cursor: pointer; }
-  .chart-line-group.dimmed { opacity: 0.18; }
-  .chart-line-group.energized .chart-line-pulse {
-    opacity: 1;
-    animation-duration: 1.2s;
-  }
-  @keyframes electricFlow {
-    from { stroke-dashoffset: 268; }
-    to { stroke-dashoffset: 0; }
-  }
-  #chart-tooltip {
-    position: absolute;
-    pointer-events: none;
-    opacity: 0;
-    background: rgba(6, 20, 36, 0.94);
-    border: 1px solid rgba(0, 212, 255, 0.45);
-    color: #FFF;
-    padding: 8px 12px;
-    border-radius: 10px;
-    font-size: 12.5px;
-    line-height: 1.45;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
-    transition: opacity 0.15s ease;
-    z-index: 10;
-    white-space: nowrap;
-  }
-</style>
 
-<div class="stroke-trend-card">
-  <div class="stroke-trend-header">
-    <div>
-      <h3 class="stroke-trend-title">แนวโน้มยอดรวมและประเภทผู้ป่วย</h3>
-      <p class="stroke-trend-sub">แตะที่เส้นกราฟหรือปุ่มด้านข้างเพื่อดูเอฟเฟกต์กระแสไฟวิ่ง</p>
-    </div>
-    <div class="electric-legend" id="electric-legend"></div>
-  </div>
-  <div class="chart-wrap" id="chart-wrap">
-    <div id="chart-status">กำลังโหลดข้อมูลจากชีต3...</div>
-    <svg id="electric-chart" viewBox="0 0 820 310" preserveAspectRatio="xMidYMid meet"></svg>
-    <div id="chart-tooltip"></div>
-  </div>
-</div>
+    <!-- ORIENTATION MAP -->
+    <section class="section" id="orientation-map">
+      <div class="container">
+        <div class="su-map-banner">
+          <div class="su-map-logos">
+            <div class="su-map-logo"><img src="assets/logo_web_stroke_unit.webp" alt="โลโก้หอผู้ป่วยโรคหลอดเลือดสมอง" /></div>
+          </div>
+          <div>
+            <div class="su-map-eyebrow">ORIENTATION MAP · STROKE UNIT BRH</div>
+            <h2 class="su-map-title">แผนผังแนะนำหอผู้ป่วยโรคหลอดเลือดสมอง <span class="en">(Orientation Map)</span></h2>
+            <p class="su-map-sub">ชั้น 2 อาคารศูนย์ความเป็นเลิศทางการแพทย์ · โรงพยาบาลบุรีรัมย์</p>
+          </div>
+        </div>
 
-<script>
-  (function () {
-    const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ5YH34hAvN2W5HZ7fIL-XLrfhWiTQC36cSeCXDL3dPsD-mdNBP4oU3Y7_h4KGm5laqnZ1ubls-vjmx/pub?gid=1714530454&single=true&output=csv";
+        <div class="su-map-toolbar">
+          <div class="su-map-tabs" role="tablist" aria-label="เลือกมุมมองข้อมูล">
+            <button type="button" class="su-map-tab" role="tab" aria-selected="true" data-aud="family">สำหรับผู้ป่วยและญาติ</button>
+            <button type="button" class="su-map-tab" role="tab" aria-selected="false" data-aud="staff">สำหรับเจ้าหน้าที่และนักศึกษา</button>
+          </div>
+          <div class="su-map-hint">แตะหมายเลขบนแผนผังหรือการ์ดด้านล่างเพื่อดูรายละเอียดของแต่ละโซน</div>
+        </div>
 
-    const svg = document.getElementById("electric-chart");
-    const statusEl = document.getElementById("chart-status");
-    const legendEl = document.getElementById("electric-legend");
-    const tooltipEl = document.getElementById("chart-tooltip");
-    const wrapEl = document.getElementById("chart-wrap");
+        <div class="su-map-layout">
+          <div class="su-map-card" aria-label="แผนผังหอผู้ป่วย">
+            <div class="su-map-stage">
+              <img class="base" src="assets/orientation/layout_transparent.png" alt="ผังสามมิติหอผู้ป่วยโรคหลอดเลือดสมอง">
+        <svg class="lead" viewBox="0 0 1500 794" aria-hidden="true">
+          <path d="M168 608 L248 548" fill="none" stroke="#A9853E" stroke-width="3.2"/>
+          <path d="M398 688 L468 622" fill="none" stroke="#A9853E" stroke-width="3.2"/>
+        </svg>
+        <button class="pin active" data-zone="1" style="left:51.333%;top:65.239%" aria-label="1 Zone A">1</button>
+        <button class="pin" data-zone="2" style="left:31.333%;top:27.960%" aria-label="2 Zone B">2</button>
+        <button class="pin" data-zone="3" style="left:47.6%;top:39.6%" aria-label="3 เคาน์เตอร์พยาบาล">3</button>
+        <button class="pin" data-zone="4" style="left:64.8%;top:24.6%" aria-label="4 ห้องจัดยา">4</button>
+        <button class="pin" data-zone="5" style="left:76.4%;top:21.6%" aria-label="5 ห้องสนับสนุนฝั่งขวา">5</button>
+        <button class="pin" data-zone="6" style="left:6.200%;top:40.200%" aria-label="6 ห้องแยกโรค 2 เตียง">6</button>
+              <div class="bedno" style="left:58.57%;top:47.98%">A1</div>
+      <div class="bedno" style="left:62.19%;top:51.45%">A2</div>
+      <div class="bedno" style="left:65.96%;top:54.91%">A3</div>
+      <div class="bedno" style="left:69.30%;top:58.20%">A4</div>
+      <div class="bedno" style="left:63.83%;top:63.84%">A5</div>
+      <div class="bedno" style="left:60.29%;top:60.60%">A6</div>
+      <div class="bedno" style="left:56.46%;top:56.93%">A7</div>
+      <div class="bedno" style="left:53.01%;top:53.12%">A8</div>
+      <div class="bedno" style="left:48.41%;top:57.46%">A9</div>
+      <div class="bedno" style="left:51.87%;top:60.79%">A10</div>
+      <div class="bedno" style="left:55.74%;top:64.41%">A11</div>
+      <div class="bedno" style="left:59.23%;top:67.86%">A12</div>
+      <div class="bedno" style="left:53.51%;top:73.45%">A13</div>
+      <div class="bedno" style="left:49.69%;top:70.11%">A14</div>
+      <div class="bedno" style="left:45.84%;top:66.44%">A15</div>
+      <div class="bedno" style="left:42.55%;top:63.22%">A16</div>
+      <div class="bedno" style="left:37.67%;top:67.52%">A17</div>
+      <div class="bedno" style="left:41.21%;top:70.69%">A18</div>
+      <div class="bedno" style="left:44.76%;top:74.47%">A19</div>
+      <div class="bedno" style="left:48.73%;top:78.01%">A20</div>
+      <div class="bedno" style="left:53.03%;top:19.41%">B1</div>
+      <div class="bedno" style="left:49.83%;top:16.59%">B2</div>
+      <div class="bedno" style="left:46.68%;top:13.41%">B3</div>
+      <div class="bedno" style="left:43.47%;top:11.17%">B4</div>
+      <div class="bedno" style="left:37.76%;top:17.56%">B5</div>
+      <div class="bedno" style="left:40.96%;top:20.52%">B6</div>
+      <div class="bedno" style="left:44.11%;top:23.43%">B7</div>
+      <div class="bedno" style="left:47.05%;top:25.65%">B8</div>
+      <div class="bedno" style="left:42.61%;top:29.82%">B9</div>
+      <div class="bedno" style="left:39.45%;top:27.36%">B10</div>
+      <div class="bedno" style="left:36.01%;top:25.04%">B11</div>
+      <div class="bedno" style="left:32.80%;top:21.30%">B12</div>
+      <div class="bedno" style="left:26.05%;top:28.27%">B13</div>
+      <div class="bedno" style="left:29.19%;top:31.61%">B14</div>
+      <div class="bedno" style="left:32.41%;top:33.85%">B15</div>
+      <div class="bedno" style="left:35.31%;top:36.96%">B16</div>
+      <div class="bedno" style="left:30.51%;top:41.34%">B17</div>
+      <div class="bedno" style="left:27.39%;top:38.35%">B18</div>
+      <div class="bedno" style="left:24.31%;top:35.44%">B19</div>
+      <div class="bedno" style="left:21.23%;top:32.22%">B20</div>
+      <div class="bedno" style="left:14.35%;top:39.42%">B21</div>
+      <div class="bedno" style="left:17.39%;top:42.46%">B22</div>
+      <div class="bedno" style="left:20.62%;top:45.64%">B23</div>
+      <div class="bedno" style="left:23.94%;top:48.84%">B24</div>
+      <div class="bedno" style="left:19.59%;top:52.63%">B25</div>
+      <div class="bedno" style="left:16.21%;top:49.47%">B26</div>
+      <div class="room" style="left:28.6%;top:56.8%">ห้อง หน.<small>ห้องหัวหน้า</small></div>
+        <div class="room" style="left:66.8%;top:28.6%">ห้องจัดยา<small>ห้องทำงานเจ้าหน้าที่</small></div>
+        <div class="room" style="left:56.6%;top:40.6%">จุดจอดรถ Emergency<small>เครื่องกระตุกหัวใจ</small></div>
+        <div class="room" style="left:8.4%;top:32.4%">ห้องแยกโรค<small>2 เตียง</small></div>
+        <div class="room" style="left:69.0%;top:18.6%">ห้อง Stock</div>
+        <div class="room" style="left:82.4%;top:23.4%">ห้อง Sterile</div>
+        <div class="room" style="left:67.4%;top:35.4%">ห้องแพทย์</div>
+        <div class="room" style="left:73.6%;top:43.0%">ห้องประชุม</div>
+        <div class="room" style="left:84.6%;top:38.2%">ห้องครัว</div>
+        <img class="mascot" src="assets/orientation/nong_strokee.png" alt="น้องสโตรกี้ต้อนรับที่ทางเข้า" style="left:57.6%;top:0.4%">
+        <div class="ent" style="left:64.6%;top:5.6%">ทางเข้า</div>
+        <div class="out" style="left:11.2%;top:78.5%">ห้องน้ำ<span>ฝั่งซ้ายและหน้าลิฟต์</span></div>
+        <div class="out" style="left:26.5%;top:88.0%">ลิฟต์ขนส่ง</div>
+      <div class="out lift" style="left:73.8%;top:4.2%">ลิฟต์<span>โถงลิฟต์ทางเข้า</span></div>
+      <div class="sink" style="left:49.4%;top:31.6%"><i></i>อ่างล้างมือ</div>
+      <div class="out" style="left:90.6%;top:56.5%">ห้องน้ำ<span>ฝั่งขวา</span></div>
+            </div>
+            <div class="su-map-rules">
+              <h3>ข้อควรทราบสำหรับญาติ</h3>
+              <ul>
+      <li>ติดต่อเคาน์เตอร์พยาบาลก่อนเข้าเยี่ยม</li>
+      <li>พูดคุยเบา ๆ และไม่แตะอุปกรณ์ข้างเตียง</li>
+      <li>งดถ่ายรูป และงดสูบบุหรี่</li>
+      <li>ห้ามชาร์จแบตมือถือข้างเตียง</li>
+      <li>เยี่ยมได้เตียงละ 2 ท่าน และห้ามนำเด็กเข้ามา</li>
+    </ul>
+            </div>
+          </div>
 
-    if (!svg || !statusEl) return;
+          <aside class="su-map-panel" aria-live="polite">
+            <div class="su-map-chips" id="suMapChips"></div>
+            <div class="su-map-phead">
+              <div class="su-map-pnum" id="suMapPnum">1</div>
+              <div>
+                <div class="su-map-pname" id="suMapPname">Zone A</div>
+                <div class="su-map-pth" id="suMapPth">โซนเตียงวิกฤต / เฝ้าระวังใกล้ชิด</div>
+              </div>
+            </div>
+            <span class="su-map-paud" id="suMapPaud">สำหรับผู้ป่วยและญาติ</span>
+            <p class="su-map-pdesc" id="suMapPdesc"></p>
+            <div class="su-map-plist-title" id="suMapPlistTitle">ข้อมูลสำหรับญาติ</div>
+            <ul class="su-map-plist" id="suMapPlist"></ul>
+          </aside>
+        </div>
 
-    const SERIES_CONFIG = [
-      { key: "total", label: "ยอดรวม",   match: ["ยอดรวม", "รวม"], color: "#00D4FF", width: 3.5, fallbackCol: 1 },
-      { key: "t5",    label: "ประเภท 5", match: ["ประเภท5", "ประเภท 5"], color: "#FF3366", width: 2.4, fallbackCol: 2 },
-      { key: "t4",    label: "ประเภท 4", match: ["ประเภท4", "ประเภท 4"], color: "#FFD600", width: 2.4, fallbackCol: 3 },
-      { key: "t3",    label: "ประเภท 3", match: ["ประเภท3", "ประเภท 3"], color: "#B84DFF", width: 2.4, fallbackCol: 4 }
-    ];
+        <div class="su-map-mini" id="suMapMini"></div>
+      </div>
+    </section>
 
-    function parseCSV(text) {
-      const rows = [];
-      let row = [], cell = "", inQuotes = false;
-      for (let i = 0; i < text.length; i++) {
-        const ch = text[i];
-        if (ch === '"') {
-          if (inQuotes && text[i + 1] === '"') { cell += '"'; i++; }
-          else { inQuotes = !inQuotes; }
-        } else if (ch === "," && !inQuotes) {
-          row.push(cell.trim()); cell = "";
-        } else if ((ch === "\n" || ch === "\r") && !inQuotes) {
-          if (ch === "\r" && text[i + 1] === "\n") i++;
-          row.push(cell.trim());
-          if (row.some(c => c !== "")) rows.push(row);
-          row = []; cell = "";
-        } else {
-          cell += ch;
-        }
-      }
-      if (cell !== "" || row.length > 0) { row.push(cell.trim()); rows.push(row); }
-      return rows;
-    }
-
-    function toNum(v) {
-      if (v === undefined || v === null || v === "") return NaN;
-      const cleaned = String(v).replace(/,/g, "").trim();
-      const n = parseFloat(cleaned);
-      return isNaN(n) ? NaN : n;
-    }
-
-    function makeSmoothPath(pts) {
-      if (pts.length === 0) return "";
-      if (pts.length === 1) return `M ${pts[0].x} ${pts[0].y}`;
-      let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
-      for (let i = 0; i < pts.length - 1; i++) {
-        const p0 = pts[i === 0 ? i : i - 1];
-        const p1 = pts[i];
-        const p2 = pts[i + 1];
-        const p3 = pts[i + 2 < pts.length ? i + 2 : i + 1];
-        const cp1x = p1.x + (p2.x - p0.x) / 6;
-        const cp1y = p1.y + (p2.y - p0.y) / 6;
-        const cp2x = p2.x - (p3.x - p1.x) / 6;
-        const cp2y = p2.y - (p3.y - p1.y) / 6;
-        d += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
-      }
-      return d;
-    }
-
-    let activeKey = null;
-    function setEnergized(key) {
-      activeKey = (activeKey === key) ? null : key;
-      document.querySelectorAll(".chart-line-group").forEach(g => {
-        const k = g.dataset.key;
-        g.classList.remove("energized", "dimmed");
-        if (activeKey) {
-          if (k === activeKey) g.classList.add("energized");
-          else g.classList.add("dimmed");
-        }
-      });
-      document.querySelectorAll(".legend-btn").forEach(b => {
-        b.classList.toggle("active", b.dataset.key === activeKey);
-      });
-    }
-
-    fetch(CSV_URL)
-      .then(r => {
-        if (!r.ok) throw new Error("HTTP " + r.status);
-        return r.text();
-      })
-      .then(csvText => {
-        const rows = parseCSV(csvText);
-        if (rows.length < 2) {
-          statusEl.innerHTML = "โหลดได้แต่ไม่มีข้อมูลในชีตครับ";
-          return;
-        }
-
-        let dateCol = 0;
-        const colMap = {};
-        SERIES_CONFIG.forEach(s => { colMap[s.key] = s.fallbackCol; });
-
-        for (let rIdx = 0; rIdx < Math.min(5, rows.length); rIdx++) {
-          rows[rIdx].forEach((cell, cIdx) => {
-            const clean = cell.replace(/\s+/g, "");
-            if (clean.includes("วัน") || clean.includes("เดือน") || clean.includes("ปี")) dateCol = cIdx;
-            SERIES_CONFIG.forEach(s => {
-              if (s.match.some(m => clean.includes(m.replace(/\s+/g, "")))) colMap[s.key] = cIdx;
-            });
-          });
-        }
-
-        const dailyMap = new Map();
-        rows.forEach(r => {
-          const rawDate = (r[dateCol] || "").trim();
-          if (!/\d{1,2}\/\d{1,2}/.test(rawDate)) return;
-          const label = rawDate.replace(/\/20\d{2}$/, "");
-          if (label === "1/1") return;
-
-          const totalVal = toNum(r[colMap.total]);
-          if (isNaN(totalVal) || totalVal <= 0) return;
-
-          if (!dailyMap.has(label)) {
-            dailyMap.set(label, { label, vals: { total: [], t5: [], t4: [], t3: [] } });
-          }
-          const entry = dailyMap.get(label);
-          SERIES_CONFIG.forEach(s => {
-            const v = toNum(r[colMap[s.key]]);
-            if (!isNaN(v)) entry.vals[s.key].push(v);
-          });
-        });
-
-        const data = Array.from(dailyMap.values()).map(d => {
-          const avg = arr => arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : null;
-          return {
-            label: d.label,
-            total: avg(d.vals.total),
-            t5: avg(d.vals.t5),
-            t4: avg(d.vals.t4),
-            t3: avg(d.vals.t3)
-          };
-        });
-
-        if (data.length === 0) {
-          statusEl.style.display = "block";
-          statusEl.textContent = "ไม่พบข้อมูลรายวันที่ตรงเงื่อนไขครับ";
-          return;
-        }
-
-        statusEl.style.display = "none";
-        svg.style.display = "block";
-        svg.innerHTML = "";
-        legendEl.innerHTML = "";
-
-        SERIES_CONFIG.forEach(s => {
-          const btn = document.createElement("button");
-          btn.className = "legend-btn";
-          btn.dataset.key = s.key;
-          btn.innerHTML = `<span class="dot" style="background:${s.color}; box-shadow:0 0 8px ${s.color};"></span>${s.label}`;
-          btn.addEventListener("click", () => setEnergized(s.key));
-          legendEl.appendChild(btn);
-        });
-
-        const W = 820, H = 310;
-        const pad = { top: 20, right: 24, bottom: 54, left: 42 };
-        const innerW = W - pad.left - pad.right;
-        const innerH = H - pad.top - pad.bottom;
-
-        const allVals = data.flatMap(d => SERIES_CONFIG.map(s => d[s.key]).filter(v => v !== null));
-        const maxVal = Math.max(10, Math.ceil(Math.max(...allVals) / 10) * 10);
-
-        const xPos = i => pad.left + (data.length === 1 ? innerW / 2 : (i / (data.length - 1)) * innerW);
-        const yPos = v => pad.top + innerH - (v / maxVal) * innerH;
-
-        const ns = "http://www.w3.org/2000/svg";
-        const el = (tag, attrs = {}) => {
-          const node = document.createElementNS(ns, tag);
-          Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, v));
-          return node;
-        };
-
-        const steps = 5;
-        for (let i = 0; i <= steps; i++) {
-          const v = (maxVal / steps) * i;
-          const y = yPos(v);
-          svg.appendChild(el("line", {
-            x1: pad.left, y1: y, x2: W - pad.right, y2: y,
-            stroke: "rgba(255,255,255,0.10)", "stroke-width": 1
-          }));
-          const txt = el("text", {
-            x: pad.left - 8, y: y + 4,
-            "text-anchor": "end", fill: "rgba(255,255,255,0.55)", "font-size": 11
-          });
-          txt.textContent = v.toFixed(0);
-          svg.appendChild(txt);
-        }
-
-        data.forEach((d, i) => {
-          const x = xPos(i);
-          const showEvery = data.length > 18 ? 2 : 1;
-          if (i % showEvery === 0 || i === data.length - 1) {
-            const t = el("text", {
-              x, y: H - 18,
-              "text-anchor": "end", fill: "rgba(255,255,255,0.65)", "font-size": 10.5,
-              transform: `rotate(-38 ${x} ${H - 18})`
-            });
-            t.textContent = d.label;
-            svg.appendChild(t);
-          }
-        });
-
-        SERIES_CONFIG.forEach(s => {
-          const pts = data.map((d, i) => d[s.key] !== null ? { x: xPos(i), y: yPos(d[s.key]), val: d[s.key], label: d.label } : null).filter(Boolean);
-          const pathD = makeSmoothPath(pts);
-          const group = el("g", { class: "chart-line-group", "data-key": s.key });
-
-          group.appendChild(el("path", { d: pathD, fill: "none", stroke: "transparent", "stroke-width": 20 }));
-          group.appendChild(el("path", {
-            d: pathD, class: "chart-line-base", stroke: s.color, "stroke-width": s.width,
-            style: `filter: drop-shadow(0 0 4px ${s.color}88);`
-          }));
-          group.appendChild(el("path", {
-            d: pathD, class: "chart-line-pulse", "stroke-width": Math.max(2.2, s.width - 0.5)
-          }));
-
-          pts.forEach(p => {
-            const dot = el("circle", { cx: p.x, cy: p.y, r: 3.5, fill: s.color, stroke: "#0A2540", "stroke-width": 1.2 });
-            dot.addEventListener("mouseenter", (e) => {
-              tooltipEl.innerHTML = `<strong>${p.label}</strong><br>${s.label}: <span style="color:${s.color};font-weight:700;">${p.val.toFixed(1)}</span>`;
-              tooltipEl.style.opacity = 1;
-              const rect = wrapEl.getBoundingClientRect();
-              tooltipEl.style.left = Math.min(rect.width - 140, Math.max(8, e.clientX - rect.left + 12)) + "px";
-              tooltipEl.style.top = Math.max(8, e.clientY - rect.top - 42) + "px";
-            });
-            dot.addEventListener("mouseleave", () => { tooltipEl.style.opacity = 0; });
-            group.appendChild(dot);
-          });
-
-          group.addEventListener("click", () => setEnergized(s.key));
-          svg.appendChild(group);
-        });
-      })
-      .catch(err => {
-        statusEl.style.display = "block";
-        statusEl.textContent = "โหลดข้อมูลไม่สำเร็จ: " + err.message;
-      });
-  })();
-</script>
-<!-- ====== จบก้อนกราฟเส้นแนวโน้มผู้ป่วยพร้อมไฟวิ่ง ====== -->
- <!-- TEAM -->
+    <!-- TEAM -->
     <section class="section" id="team">
       <div class="container">
         <div class="section-head">
@@ -917,5 +629,7 @@
   </div>
 
   <script type="module" src="app.js"></script>
+  <script defer src="kpi-dashboard.js"></script>
+  <script defer src="orientation-map.js"></script>
 </body>
 </html>
