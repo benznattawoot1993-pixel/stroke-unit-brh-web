@@ -201,192 +201,17 @@
   </div>
 </div>
 </section>
-    <!-- กล่องกราฟเส้นแนวโน้มผู้ป่วย พร้อมเอฟเฟกต์กระแสไฟวิ่ง -->
-<style>
-  .stroke-trend-card {
-    width: 100%;
-    max-width: 960px;
-    margin: 24px auto;
-    padding: 20px 18px 16px;
-    border-radius: 20px;
-    background: rgba(10, 37, 64, 0.88); /* พื้นหลังน้ำเงินเข้มโปร่งแสงเพื่อให้ไฟวิ่งเด่น */
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    box-shadow: 0 12px 32px rgba(10, 37, 64, 0.18);
-    border: 1px solid rgba(0, 212, 255, 0.22);
-    color: #F8FAFC;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Prompt", sans-serif;
-    box-sizing: border-box;
-    animation: trendFadeUp 0.7s ease-out forwards;
-  }
-
-  @keyframes trendFadeUp {
-    from { opacity: 0; transform: translateY(16px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  .stroke-trend-header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    margin-bottom: 14px;
-  }
-
-  .stroke-trend-title {
-    font-size: 1.05rem;
-    font-weight: 700;
-    margin: 0;
-    color: #FFFFFF;
-    letter-spacing: 0.2px;
-  }
-
-  .stroke-trend-hint {
-    font-size: 0.75rem;
-    color: rgba(255, 255, 255, 0.65);
-    margin: 2px 0 0;
-  }
-
-  .stroke-legend {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  .legend-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 5px 11px;
-    border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    background: rgba(255, 255, 255, 0.06);
-    color: #E2E8F0;
-    font-size: 0.78rem;
-    cursor: pointer;
-    transition: all 0.25s ease;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  .legend-btn .dot {
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    display: inline-block;
-  }
-
-  .legend-btn.active {
-    background: rgba(255, 255, 255, 0.16);
-    border-color: rgba(255, 255, 255, 0.65);
-    color: #FFFFFF;
-    transform: translateY(-1px);
-  }
-
-  .chart-scroll-wrap {
-    width: 100%;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    position: relative;
-  }
-
-  #electric-chart {
-    width: 100%;
-    min-width: 600px;
-    height: 310px;
-    display: block;
-    touch-action: pan-x;
-  }
-
-  .chart-line-group {
-    cursor: pointer;
-    transition: opacity 0.3s ease;
-  }
-
-  .chart-line-base {
-    fill: none;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    transition: stroke-width 0.25s ease, filter 0.25s ease;
-  }
-
-  /* เส้นกระแสไฟสีขาวแกนกลาง */
-  .chart-line-pulse {
-    fill: none;
-    stroke: #FFFFFF;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-dasharray: 55 900;
-    opacity: 0;
-    pointer-events: none;
-    filter: drop-shadow(0 0 6px #FFFFFF);
-  }
-
-  .chart-line-group.energized .chart-line-pulse {
-    opacity: 1;
-    animation: electricFlow 1.8s linear infinite;
-  }
-
-  .chart-line-group.dimmed {
-    opacity: 0.22;
-  }
-
-  @keyframes electricFlow {
-    from { stroke-dashoffset: 955; }
-    to { stroke-dashoffset: 0; }
-  }
-
-  .chart-tooltip {
-    position: absolute;
-    pointer-events: none;
-    background: rgba(15, 23, 42, 0.94);
-    border: 1px solid rgba(0, 212, 255, 0.45);
-    border-radius: 10px;
-    padding: 8px 11px;
-    font-size: 0.78rem;
-    color: #F8FAFC;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
-    opacity: 0;
-    transition: opacity 0.15s ease;
-    white-space: nowrap;
-    z-index: 10;
-  }
-
-  .chart-status {
-    text-align: center;
-    padding: 40px 12px;
-    font-size: 0.85rem;
-    color: rgba(255, 255, 255, 0.7);
-  }
-</style>
-
-<div class="stroke-trend-card">
-  <div class="stroke-trend-header">
-    <div>
-      <h3 class="stroke-trend-title">แนวโน้มยอดรวมและประเภทผู้ป่วย</h3>
-      <p class="stroke-trend-hint">แตะที่เส้นกราฟหรือปุ่มด้านข้างเพื่อดูเอฟเฟกต์กระแสไฟวิ่ง</p>
-    </div>
-    <div class="stroke-legend" id="electric-legend"></div>
-  </div>
-
-  <div class="chart-scroll-wrap" id="chart-wrap">
-    <div class="chart-status" id="chart-status">กำลังโหลดข้อมูลจาก Google Sheets...</div>
-    <svg id="electric-chart" viewBox="0 0 820 310" style="display:none;"></svg>
-    <div class="chart-tooltip" id="chart-tooltip"></div>
-  </div>
-</div>
-
-<script>
+    <script>
 (function () {
   const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ5YH34hAvN2W5HZ7fIL-XLrfhWiTQC36cSeCXDL3dPsD-mdNBP4oU3Y7_h4KGm5laqnZ1ubls-vjmx/pub?gid=1926455881&single=true&output=csv";
 
-  // หากในชีตจริง คอลัมน์อยู่คนละช่อง สามารถแก้เลขด้านล่างได้ (A=0, B=1, C=2, ..., G=6, J=9, K=10, L=11)
-  const DATE_COL = 0; // คอลัมน์ A
+  // คอลัมน์: A=0 (วันที่), G=6 (ยอดรวม), J=9 (ประเภท5), K=10 (ประเภท4), L=11 (ประเภท3)
+  const DATE_COL = 0;
   const SERIES = [
-    { key: "total", label: "ยอดรวม",   colIndex: 6,  color: "#00D4FF", width: 3.5 }, // G
-    { key: "t3",    label: "ประเภท 3", colIndex: 11, color: "#B84DFF", width: 2.3 }, // L
-    { key: "t5",    label: "ประเภท 5", colIndex: 9,  color: "#FF3366", width: 2.3 }, // J
-    { key: "t4",    label: "ประเภท 4", colIndex: 10, color: "#FFD600", width: 2.3 }  // K
+    { key: "total", label: "ยอดรวม",   colIndex: 6,  color: "#00D4FF", width: 3.5 },
+    { key: "t3",    label: "ประเภท 3", colIndex: 11, color: "#B84DFF", width: 2.3 },
+    { key: "t5",    label: "ประเภท 5", colIndex: 9,  color: "#FF3366", width: 2.3 },
+    { key: "t4",    label: "ประเภท 4", colIndex: 10, color: "#FFD600", width: 2.3 }
   ];
 
   const svg = document.getElementById("electric-chart");
@@ -464,23 +289,24 @@
     .then(csvText => {
       const rows = parseCSV(csvText);
       const dailyMap = new Map();
+      let currentDay = "";
 
-      // ไล่ทุกแถวที่มีรูปแบบวันที่ (เช่น 1/12/2026 หรือ 1/12) และจำวันที่ล่าสุดไว้กรณีผสานเซลล์
-      let lastDate = "";
       rows.forEach(r => {
-        const rawDate = (r[DATE_COL] || "").trim();
-        if (/\d{1,2}\/\d{1,2}/.test(rawDate)) {
-          lastDate = rawDate;
+        const rawA = (r[DATE_COL] || "").trim();
+        // รองรับทั้งรูปแบบตัวเลขวัน (1-31) และรูปแบบที่มี / เช่น 1/12/2026
+        if (/^([1-9]|[12]\d|3[01])$/.test(rawA) || /\d{1,2}\/\d{1,2}/.test(rawA)) {
+          currentDay = rawA;
         }
-        if (!lastDate) return;
+        if (!currentDay) return;
 
+        // ตัดแถวสรุปยอดรวมที่ไม่มีข้อมูลเวรหรือยอดรวมเป็น 0 ออก
         const totalVal = toNum(r[6]);
         if (isNaN(totalVal) || totalVal <= 0) return;
 
-        if (!dailyMap.has(lastDate)) {
-          dailyMap.set(lastDate, { label: lastDate, vals: { total: [], t5: [], t4: [], t3: [] } });
+        if (!dailyMap.has(currentDay)) {
+          dailyMap.set(currentDay, { label: currentDay, vals: { total: [], t5: [], t4: [], t3: [] } });
         }
-        const entry = dailyMap.get(lastDate);
+        const entry = dailyMap.get(currentDay);
         SERIES.forEach(s => {
           const val = toNum(r[s.colIndex]);
           if (!isNaN(val)) entry.vals[s.key].push(val);
@@ -490,7 +316,7 @@
       const data = Array.from(dailyMap.values()).map(d => {
         const avg = arr => arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : null;
         return {
-          label: d.label,
+          label: d.label.includes("/") ? d.label.replace(/\/20\d{2}$/, "") : `วันที่ ${d.label}`,
           total: avg(d.vals.total),
           t5: avg(d.vals.t5),
           t4: avg(d.vals.t4),
@@ -498,9 +324,9 @@
         };
       });
 
-      if (data.length <= 1) {
+      if (data.length === 0) {
         statusEl.style.display = "block";
-        statusEl.innerHTML = `พบข้อมูล ${data.length} วัน<br><small>ตัวอย่างแถวแรกที่อ่านได้: ${JSON.stringify(rows.slice(0, 3))}</small>`;
+        statusEl.textContent = "ยังจับคู่คอลัมน์วันที่หรือยอดรวมไม่เจอครับ";
         return;
       }
 
@@ -519,7 +345,7 @@
       });
 
       const W = 820, H = 310;
-      const pad = { top: 20, right: 24, bottom: 52, left: 42 };
+      const pad = { top: 20, right: 24, bottom: 56, left: 42 };
       const innerW = W - pad.left - pad.right;
       const innerH = H - pad.top - pad.bottom;
 
@@ -556,13 +382,12 @@
         const x = xPos(i);
         const showEvery = data.length > 18 ? 2 : 1;
         if (i % showEvery === 0 || i === data.length - 1) {
-          const shortDate = d.label.replace(/\/20\d{2}$/, "");
           const t = el("text", {
-            x, y: H - 18,
-            "text-anchor": "end", fill: "rgba(255,255,255,0.6)", "font-size": 10.5,
-            transform: `rotate(-38 ${x} ${H - 18})`
+            x, y: H - 20,
+            "text-anchor": "end", fill: "rgba(255,255,255,0.65)", "font-size": 10.5,
+            transform: `rotate(-38 ${x} ${H - 20})`
           });
-          t.textContent = shortDate;
+          t.textContent = d.label;
           svg.appendChild(t);
         }
       });
