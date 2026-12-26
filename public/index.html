@@ -201,6 +201,209 @@
   </div>
 </div>
 </section>
+    <!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#492B54" />
+  <meta name="description" content="เว็บไซต์หอผู้ป่วยโรคหลอดเลือดสมอง โรงพยาบาลบุรีรัมย์ — Smart Stroke Unit แดชบอร์ด SMART STROKE ทำเนียบบุคลากร ข่าวกิจกรรม และนวัตกรรม Stroke Code Blue" />
+  <title>หอผู้ป่วยโรคหลอดเลือดสมอง โรงพยาบาลบุรีรัมย์ | Stroke Unit BRH</title>
+  <link rel="icon" href="assets/favicon.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- แถบนำทาง -->
+  <header class="nav" id="top">
+    <div class="container nav-inner">
+      <a class="brand" href="#top" aria-label="กลับขึ้นด้านบน">
+        <span class="brand-emblem" aria-hidden="true"><img class="brand-mascot" src="assets/logo_web_stroke_unit.webp" alt="" width="44" height="49" /></span>
+        <span class="brand-text">
+          <strong>Stroke Unit BRH</strong>
+          <small>หอผู้ป่วยโรคหลอดเลือดสมอง · รพ.บุรีรัมย์</small>
+        </span>
+      </a>
+      <nav class="nav-links" id="navLinks" aria-label="เมนูหลัก">
+        <a href="#video">วิดีโอแนะนำ</a>
+        <a href="#kpi">SMART STROKE</a>
+        <a href="#team">ทีมบุคลากร</a>
+        <a href="#news">ข่าวกิจกรรม</a>
+        <a href="#befast">BEFAST</a>
+        <a href="#innovation">นวัตกรรม</a>
+      </nav>
+      <div class="nav-right">
+        <span class="status-pill" id="statusPill" data-state="connecting" role="status" aria-live="polite">
+          <span class="status-dot"></span><span id="statusText">กำลังเชื่อมต่อ Firestore…</span>
+        </span>
+        <button class="nav-toggle" id="navToggle" aria-label="เปิดเมนู" aria-expanded="false" aria-controls="navLinks">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+    <div class="announce" id="announceBar" hidden>
+      <div class="container announce-inner"><span class="announce-tag">ประกาศ</span><span id="announceText"></span></div>
+    </div>
+  </header>
+<!-- แถบตัวอักษรวิ่งต้อนรับ -->
+  <div class="welcome-marquee" role="region" aria-label="ข้อความต้อนรับ">
+    <div class="marquee-track">
+      <span>✨ ยินดีต้อนรับสู่เว็บไซต์ หอผู้ป่วยโรคหลอดเลือดสมอง โรงพยาบาลบุรีรัมย์ (Stroke Unit BRH) · Smart Stroke Unit · ดูแลด้วยหัวใจ รวดเร็ว ปลอดภัย ได้มาตรฐานระดับสากล ✨</span>
+      <span aria-hidden="true">✨ ยินดีต้อนรับสู่เว็บไซต์ หอผู้ป่วยโรคหลอดเลือดสมอง โรงพยาบาลบุรีรัมย์ (Stroke Unit BRH) · Smart Stroke Unit · ดูแลด้วยหัวใจ รวดเร็ว ปลอดภัย ได้มาตรฐานระดับสากล ✨</span>
+    </div>
+  </div>
+  <main>
+    <!-- HERO -->
+    <section class="hero" id="hero">
+<!-- พื้นหลัง Hero แบบเปลี่ยนได้จากหลังบ้าน -->
+<img id="heroDynamicBg" class="hero-dynamic-bg" src="https://raw.githubusercontent.com/benznattawoot1993-pixel/stroke-unit-brh-web/main/public/assets/IMG_5846.jpeg" alt="ภาพพื้นหลังหอผู้ป่วยโรคหลอดเลือดสมอง" style="display:block; position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center; z-index:0; pointer-events:none;">
+<div class="hero-bg-overlay"></div>
+
+<!-- โลโก้ 3 วงกลม มุมขวาบน -->
+<div class="hero-logos">
+  <img id="heroLogo1" src="" alt="โลโก้ที่ 1" style="display:none;">
+  <img id="heroLogo2" src="" alt="โลโก้ที่ 2" style="display:none;">
+  <img id="heroLogo3" src="" alt="โลโก้ที่ 3" style="display:none;">
+</div>
+     
+      <div class="hero-bg" aria-hidden="true">
+        <span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span>
+        <svg class="hero-wave" viewBox="0 0 1440 160" preserveAspectRatio="none"><path d="M0 90 H420 l30-40 36 80 34-110 40 120 30-50 H760 l24-22 22 44 20-22 H1440" fill="none" stroke="#C9A46E" stroke-opacity=".28" stroke-width="3"/></svg>
+      </div>
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="badge-row">
+            <span class="badge badge-primary"><span class="badge-spark"></span><span id="heroBadgeText">Smart Stroke Unit · 2566–2570</span></span>
+            <span class="badge badge-soft">โรงพยาบาลบุรีรัมย์</span>
+          </div>
+          <h1><span class="nw">หอผู้ป่วย</span><br /><span class="nw">โรคหลอดเลือดสมอง</span><br /><span class="grad-text nw">โรงพยาบาลบุรีรัมย์</span></h1>
+          <p class="hero-lead">ดูแลผู้ป่วยโรคหลอดเลือดสมองแบบครบวงจร ด้วยทีมสหสาขาวิชาชีพ ระบบ Stroke Fast Track และนวัตกรรมดิจิทัล เพื่อให้ผู้ป่วยเข้าถึงการรักษาที่รวดเร็ว ปลอดภัย และได้มาตรฐานระดับสากล</p>
+
+          <div class="hero-cta">
+            <a class="btn btn-primary" href="#video">
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 8.5v7l6-3.5z" fill="currentColor"/></svg>
+              ชมวิดีโอแนะนำ 5 นาที
+            </a>
+            <a class="btn btn-ghost" href="#kpi">
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 19V9m5.3 10V5M14.7 19v-7M20 19V8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              แดชบอร์ด SMART STROKE
+            </a>
+          </div>
+
+          <dl class="hero-stats">
+            <div><dt>47</dt><dd>อัตรากำลังบุคลากร</dd></div>
+            <div><dt>≤ 25</dt><dd>นาที Door-to-CT</dd></div>
+            <div><dt>≤ 60</dt><dd>นาที Door-to-Needle</dd></div>
+            <div><dt>24 ชม.</dt><dd>ดูแลโดยทีมพยาบาลเฉพาะทาง</dd></div>
+          </dl>
+        </div>
+
+        <aside class="hero-panel glass" aria-label="วิสัยทัศน์และค่านิยมองค์กรพยาบาล">
+          <figure class="hero-photo" id="heroPhoto" hidden>
+            <img id="heroPhotoImg" alt="รูปภาพหอผู้ป่วยโรคหลอดเลือดสมอง โรงพยาบาลบุรีรัมย์" />
+          </figure>
+          <div class="panel-head">
+            <span class="panel-kicker">องค์กรพยาบาล โรงพยาบาลบุรีรัมย์</span>
+            <span class="panel-year">พ.ศ. 2566–2570</span>
+          </div>
+          <div class="vision-block">
+            <div class="vision-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="26" height="26"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+            </div>
+            <div>
+              <h2 class="panel-title">วิสัยทัศน์องค์กรพยาบาล 2570</h2>
+              <p class="vision-text" id="visionText">“เป็นองค์กรพยาบาลชั้นเลิศด้านบริการพยาบาลระดับตติยภูมิและเวชศาสตร์การกีฬาในระดับประเทศ”</p>
+              <div class="vision-tags"><span>Excellent Care</span><span>Sports Med</span><span>National Top</span></div>
+            </div>
+          </div>
+          <div class="core-block">
+            <div class="core-label">ค่านิยมหลัก · Core Value</div>
+            <div class="core-value" id="coreValue">SAP nurse P+</div>
+            <div class="core-sub" id="coreSub">World Standard Nursing</div>
+            <div class="core-letters" aria-hidden="true"><span>S</span><span>A</span><span>P</span><span class="nurse">nurse</span><span class="plus">P+</span></div>
+          </div>
+        </aside>
+        <figure class="hero-mascot" aria-label="น้องสุกี้ มาสคอตประจำหอผู้ป่วยโรคหลอดเลือดสมอง">
+          <span class="mascot-bubble">สวัสดีค่ะ ยินดีต้อนรับสู่ Stroke Unit BRH</span>
+          <img src="assets/logo_web_stroke_unit.webp" alt="น้องสุกี้ มาสคอตพยาบาลโบกมือทักทาย" width="577" height="640" />
+        </figure>
+      </div>
+    </section>
+
+    <!-- VIDEO -->
+    <section class="section section-video" id="video">
+      <div class="container">
+        <div class="section-head center">
+          <span class="eyebrow">Ward Presentation</span>
+          <h2>วิดีโอแนะนำหอผู้ป่วย <span class="grad-text">5 นาที</span></h2>
+          <p>แนะนำบริบทหอผู้ป่วย ระบบการดูแลผู้ป่วยโรคหลอดเลือดสมอง และผลงานนวัตกรรมของทีม</p>
+        </div>
+        <div class="video-shell glass">
+          <div class="video-frame" id="videoFrame">
+            <div class="video-placeholder" id="videoPlaceholder">
+              <div class="vp-glow" aria-hidden="true"></div>
+              <div class="vp-play" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="40" height="40"><path d="M8.5 6.5v11l9-5.5z" fill="#fff"/></svg>
+              </div>
+              <h3>วิดีโอแนะนำหอผู้ป่วยโรคหลอดเลือดสมอง</h3>
+              <p>ความยาวประมาณ 5 นาที · เตรียมเผยแพร่สำหรับการตรวจเยี่ยมหน่วยงาน</p>
+              <span class="chip chip-wait" id="videoChip">รอใส่ลิงก์ YouTube ใน ward_config/main</span>
+            </div>
+          </div>
+          <div class="video-meta">
+            <div><strong>Stroke Unit BRH</strong><span>Presentation Video · 5:00</span></div>
+            <div class="video-meta-tags"><span>บริบทหน่วยงาน</span><span>Stroke Fast Track</span><span>นวัตกรรม IT</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- KPI -->
+    <section class="section section-alt" id="kpi">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">Live KPI Dashboard</span>
+            <h2>แดชบอร์ด <span class="grad-text">SMART STROKE</span></h2>
+            <p>ตัวชี้วัดคุณภาพการดูแลผู้ป่วยโรคหลอดเลือดสมอง อัปเดตแบบเรียลไทม์จาก Firestore</p>
+          </div>
+          <div class="source-badge" id="kpiSource" data-kind="sample">ข้อมูลตัวอย่าง — รอเชื่อมข้อมูลจริงจาก Firestore</div>
+        </div>
+
+        <div class="kpi-grid" id="kpiGrid"><!-- rendered by app.js --></div>
+
+        <div class="chart-grid">
+          <div class="card chart-card">
+            <div class="card-head">
+              <div><h3>แนวโน้มรายเดือน</h3><p>จำนวนผู้ป่วยรับใหม่ และค่ามัธยฐาน Door-to-Needle</p></div>
+              <div class="legend"><span><i class="lg-bar"></i>ผู้ป่วยรับใหม่ (ราย)</span><span><i class="lg-line"></i>Door-to-Needle (นาที)</span></div>
+            </div>
+            <div class="chart-wrap" id="trendChart"></div>
+          </div>
+          <div class="card target-card">
+            <div class="card-head"><div><h3>ผลเทียบเป้าหมาย</h3><p>ตัวชี้วัดเชิงเวลาและคุณภาพ</p></div></div>
+            <div class="target-list" id="targetList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="section">
+  <div class="container">
+<div style="width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; text-align: center;">
+  <iframe 
+    width="676" 
+    height="419" 
+    style="border: 0; max-width: none;" 
+    seamless 
+    frameborder="0" 
+    scrolling="no" 
+    src="https://docs.google.com/spreadsheets/d/e/2PACX-1vQ5YH34hAvN2W5HZ7fIL-XLrfhWiTQC36cSeCXDL3dPsD-mdNBP4oU3Y7_h4KGm5laqnZ1ubls-vjmx/pubchart?oid=1383352475&amp;format=interactive">
+    </iframe>
+  </div>
+</div>
+</section>
     <!-- กล่องกราฟเส้นแนวโน้มผู้ป่วย พร้อมเอฟเฟกต์กระแสไฟวิ่ง -->
 <style>
   .stroke-trend-card {
@@ -621,6 +824,339 @@
     });
 })();
 </script>
+ <!-- TEAM -->
+    <section class="section" id="team">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">Our Team</span>
+            <h2>ผังองค์กรและ<span class="grad-text">ทำเนียบบุคลากร</span></h2>
+            <p>โครงสร้างทีมหอผู้ป่วยโรคหลอดเลือดสมอง อัปเดตแบบเรียลไทม์</p>
+          </div>
+          <div class="source-badge" id="staffSource" data-kind="sample">ข้อมูลตัวอย่าง — รอเชื่อมข้อมูลจริงจาก Firestore</div>
+        </div>
+
+
+        <!-- EXECUTIVE LEADERSHIP + WARD ORG CHART (ผังเดียวต่อเนื่อง) -->
+        <div class="org-flow">
+        <div class="exec-hierarchy" id="execLeadership" aria-label="ผู้บริหารโรงพยาบาลบุรีรัมย์">
+          <div class="exec-head">
+            <span class="exec-eyebrow">HOSPITAL EXECUTIVE LEADERSHIP</span>
+            <h3>ผู้บริหาร<span class="exec-gold">โรงพยาบาลบุรีรัมย์</span></h3>
+          </div>
+          <article class="exec-card exec-card-1">
+            <div class="exec-photo"><img src="assets/staff/exec_01_director.webp" alt="นายแพทย์ภูวดล กิตติวัฒนาสาร ผู้อำนวยการโรงพยาบาลบุรีรัมย์" width="640" height="861" loading="lazy" /></div>
+            <div class="exec-info">
+              <span class="exec-order">ผู้บริหารลำดับที่ 1</span>
+              <h4 class="exec-name">นายแพทย์ภูวดล กิตติวัฒนาสาร</h4>
+              <p class="exec-rank">นายแพทย์เชี่ยวชาญ</p>
+              <p class="exec-role">ผู้อำนวยการโรงพยาบาลบุรีรัมย์</p>
+            </div>
+          </article>
+          <div class="exec-connector" aria-hidden="true"><span></span><i></i><span></span></div>
+          <article class="exec-card exec-card-2">
+            <div class="exec-photo"><img src="assets/staff/exec_02_deputy_nursing.webp" alt="นางสาวสุกัญญา ศรีสง่า รองผู้อำนวยการด้านกลุ่มภารกิจด้านการพยาบาล" width="640" height="864" loading="lazy" /></div>
+            <div class="exec-info">
+              <span class="exec-order">ผู้บริหารลำดับที่ 2</span>
+              <h4 class="exec-name">นางสาวสุกัญญา ศรีสง่า</h4>
+              <p class="exec-rank">หัวหน้าพยาบาล <span class="exec-rank-sub">(พยาบาลวิชาชีพเชี่ยวชาญ)</span></p>
+              <p class="exec-role">รองผู้อำนวยการด้านกลุ่มภารกิจด้านการพยาบาล</p>
+            </div>
+          </article>
+          <div class="exec-connector exec-connector-team" aria-hidden="true"><span></span></div>
+          <!-- ระดับที่ 3: หัวหน้าสายอายุรกรรม (ช่องว่างรออัปเดตรายชื่อและรูปภาพ) -->
+          <article class="lead-card lead-empty" aria-label="หัวหน้าสายอายุรกรรม รออัปเดตรายชื่อและรูปภาพ">
+            <div class="lead-frame lead-frame-empty" aria-hidden="true">
+              <svg viewBox="0 0 64 64" width="64" height="64"><circle cx="32" cy="24" r="12" fill="currentColor"/><path d="M10 58c2-13 11-20 22-20s20 7 22 20z" fill="currentColor"/></svg>
+            </div>
+            <div class="lead-cap">
+              <span class="lead-role">หัวหน้าสายอายุรกรรม</span>
+              <span class="lead-wait">รออัปเดตรายชื่อและรูปภาพ</span>
+            </div>
+          </article>
+          <div class="exec-connector exec-connector-team" aria-hidden="true"><span></span></div>
+        </div>
+
+        <div class="card org-card">
+          <div class="card-head org-flow-head"><div><span class="org-flow-team">ทีมหอผู้ป่วยโรคหลอดเลือดสมอง · Stroke Unit BRH</span><h3>ผังโครงสร้างทีม</h3><p>หัวหน้าสายอายุรกรรม → หัวหน้าหอผู้ป่วย → ทีมพยาบาลวิชาชีพ ผู้ช่วยพยาบาล และพนักงานช่วยเหลือคนไข้</p></div></div>
+          <div class="org" id="orgChart"></div>
+        </div>
+        </div>
+
+        <div class="staff-metrics" id="staffMetrics"></div>
+
+        <div class="card directory-card">
+          <div class="dir-toolbar">
+            <div class="tabs" id="roleTabs" role="tablist" aria-label="กรองตามตำแหน่ง">
+              <button class="tab active" data-role="ALL" role="tab" aria-selected="true">ทั้งหมด</button>
+              <button class="tab" data-role="HN" role="tab" aria-selected="false">HN</button>
+              <button class="tab" data-role="RN" role="tab" aria-selected="false">RN</button>
+              <button class="tab" data-role="PN" role="tab" aria-selected="false">PN</button>
+              <button class="tab" data-role="NA" role="tab" aria-selected="false">NA</button>
+            </div>
+            <label class="search">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              <input type="search" id="staffSearch" placeholder="ค้นหาชื่อ ตำแหน่ง หรือหน้าที่…" autocomplete="off" />
+            </label>
+          </div>
+          <div class="table-wrap">
+            <table class="staff-table">
+              <thead><tr><th class="col-no">#</th><th>ชื่อ – สกุล</th><th>ตำแหน่ง</th><th>หน้าที่ / สาขางาน</th></tr></thead>
+              <tbody id="staffBody"></tbody>
+            </table>
+          </div>
+          <div class="dir-foot"><button class="btn-more" id="staffMore" type="button" hidden>แสดงรายชื่อทั้งหมด</button><span id="staffCount"></span></div>
+        </div>
+        <div class="card gallery-card" id="staffGallery">
+          <div class="card-head gallery-head">
+            <div><h3>ภาพทีมบุคลากร <span class="grad-text">Stroke Unit BRH</span></h3><p>ภาพบุคลากรจากผังองค์กรหอผู้ป่วยโรคหลอดเลือดสมอง โรงพยาบาลบุรีรัมย์</p></div>
+            <img class="gallery-mascot" src="assets/mascot/suki_thumb.webp" alt="" aria-hidden="true" loading="lazy" width="441" height="520" />
+          </div>
+          <div class="staff-gallery">
+          <img src="assets/staff/staff_01.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 1" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_02.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 2" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_03.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 3" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_04.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 4" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_05.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 5" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_06.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 6" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_07.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 7" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_08.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 8" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_09.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 9" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_10.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 10" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_12.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 12" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_13.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 13" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_14.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 14" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_15.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 15" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_16.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 16" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_17.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 17" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_18.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 18" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_19.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 19" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_21.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 21" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_22.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 22" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_23.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 23" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_24.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 24" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_25.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 25" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_26.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 26" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_27.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 27" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_28.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 28" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_29.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 29" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_30.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 30" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_31.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 31" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_32.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 32" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_33.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 33" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_34.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 34" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_35.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 35" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_37.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 37" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_38.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 38" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_39.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 39" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_40.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 40" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_41.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 41" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_42.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 42" loading="lazy" width="320" height="430" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- NEWS -->
+    <section class="section section-alt" id="news">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">News &amp; Activities</span>
+            <h2>ข่าวสารและ<span class="grad-text">กิจกรรมของหอผู้ป่วย</span></h2>
+            <p>อัปเดตกิจกรรม ผลงาน และความเคลื่อนไหวของทีม</p>
+          </div>
+          <div class="source-badge" id="newsSource" data-kind="sample">ข้อมูลตัวอย่าง — รอเชื่อมข้อมูลจริงจาก Firestore</div>
+        </div>
+        <div class="news-grid" id="newsGrid"></div>
+      </div>
+    </section>
+
+    <!-- BEFAST -->
+    <section class="section" id="befast">
+      <div class="container">
+        <div class="section-head center">
+          <span class="eyebrow">Stroke Symptom Checker</span>
+          <h2>สัญญาณเตือนโรคหลอดเลือดสมอง <span class="grad-text">BEFAST</span></h2>
+          <p>แตะที่อาการที่พบ เพื่อดูคำแนะนำการปฏิบัติเมื่อสงสัยภาวะหลอดเลือดสมองเฉียบพลัน</p>
+        </div>
+        <div class="befast-grid" id="befastGrid">
+          <button class="befast-card" data-key="B" aria-pressed="false"><span class="bf-letter">B</span><span class="bf-en">Balance</span><span class="bf-th">การทรงตัว</span><span class="bf-desc">เดินเซ เวียนศีรษะ ทรงตัวไม่ได้ทันที</span></button>
+          <button class="befast-card" data-key="E" aria-pressed="false"><span class="bf-letter">E</span><span class="bf-en">Eyes</span><span class="bf-th">การมองเห็น</span><span class="bf-desc">มองเห็นภาพซ้อน ตามัว หรือมองไม่เห็นทันที</span></button>
+          <button class="befast-card" data-key="F" aria-pressed="false"><span class="bf-letter">F</span><span class="bf-en">Face</span><span class="bf-th">ใบหน้า</span><span class="bf-desc">หน้าเบี้ยว มุมปากตก ยิ้มไม่เท่ากัน</span></button>
+          <button class="befast-card" data-key="A" aria-pressed="false"><span class="bf-letter">A</span><span class="bf-en">Arms</span><span class="bf-th">แขนขา</span><span class="bf-desc">แขนหรือขาอ่อนแรง ชาครึ่งซีก ยกไม่ขึ้น</span></button>
+          <button class="befast-card" data-key="S" aria-pressed="false"><span class="bf-letter">S</span><span class="bf-en">Speech</span><span class="bf-th">การพูด</span><span class="bf-desc">พูดไม่ชัด พูดไม่ได้ ฟังไม่เข้าใจทันที</span></button>
+          <button class="befast-card bf-time" data-key="T" aria-pressed="false"><span class="bf-letter">T</span><span class="bf-en">Time</span><span class="bf-th">เวลา</span><span class="bf-desc">รีบไปโรงพยาบาลทันที จดเวลาที่เริ่มมีอาการ</span></button>
+        </div>
+        <div class="befast-alert" id="befastAlert" role="alert" aria-live="assertive" hidden>
+          <div class="ba-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="34" height="34"><path d="M12 3l9.5 17h-19z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9.5v5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17.3" r="1.1" fill="currentColor"/></svg>
+          </div>
+          <div class="ba-body">
+            <h3>สงสัยโรคหลอดเลือดสมองเฉียบพลัน — เข้าสู่ระบบ <span>Stroke Fast Track</span> ทันที</h3>
+            <p id="befastFound"></p>
+            <ul class="ba-steps">
+              <li>โทร <a href="tel:1669">1669</a> หรือนำส่งโรงพยาบาลที่ใกล้ที่สุดทันที ห้ามขับรถมาเอง</li>
+              <li>จดเวลาที่ผู้ป่วยยังเป็นปกติครั้งสุดท้าย (Last seen normal) และเวลาที่เริ่มมีอาการ</li>
+              <li>งดให้อาหาร น้ำ หรือยาใดๆ ทางปาก จนกว่าจะได้รับการประเมินการกลืน</li>
+              <li>แจ้งทีม Stroke Fast Track ของโรงพยาบาล เพื่อเตรียม CT สมองและพิจารณาให้ยาละลายลิ่มเลือด</li>
+            </ul>
+          </div>
+          <a class="ba-call" href="tel:1669"><small>สายด่วนฉุกเฉิน</small><strong>1669</strong></a>
+        </div>
+        <div class="befast-mascot" aria-hidden="true">
+          <img src="assets/mascot/suki_nurse_wave.webp" alt="" loading="lazy" width="376" height="640" />
+          <span>น้องสุกี้เตือน: พบอาการแม้เพียงข้อเดียว รีบโทร <b>1669</b></span>
+        </div>
+        <p class="befast-note" id="befastHint">ยังไม่ได้เลือกอาการ · หากพบอาการผิดปกติแม้เพียงข้อเดียว ให้รีบโทร 1669</p>
+      </div>
+    </section>
+
+    <!-- INNOVATION -->
+    <section class="section section-innovation" id="innovation">
+      <div class="container">
+        <div class="section-head center light">
+          <span class="eyebrow">Ward IT Innovation</span>
+          <h2>นวัตกรรมดิจิทัลของหอผู้ป่วย</h2>
+          <p>พัฒนาโดยทีมพยาบาลหอผู้ป่วยโรคหลอดเลือดสมอง เพื่อความปลอดภัยของผู้ป่วยและการทำงานที่เป็นระบบ</p>
+        </div>
+        <div class="inno-grid">
+          <article class="inno-card inno-main glass-dark">
+            <div class="inno-copy">
+              <span class="inno-tag">แอปพลิเคชันประจำหน่วยงาน</span>
+              <h3>Stroke Code Blue</h3>
+              <p class="inno-sub">CPR LOG · STROKE CODE BLUE</p>
+              <p>แอปช่วยทีมกู้ชีพและบันทึกการช่วยฟื้นคืนชีพแบบเรียลไทม์ พร้อมเมนูยาและหัตถการ บันทึกเวลา CPR อัตโนมัติ ระบบตรวจสอบรถ Emergency และบันทึกทางการพยาบาล</p>
+              <ul class="inno-feats">
+                <li>จับเวลาและบันทึกเหตุการณ์ CPR ตามลำดับเวลา</li>
+                <li>เมนูยา หัตถการ และอุปกรณ์ช่วยชีวิต</li>
+                <li>ตรวจสอบรถ Emergency / Crash cart</li>
+                <li>ส่งออกบันทึก CPR เป็นเอกสาร</li>
+              </ul>
+              <a class="btn btn-light" href="https://cprbr-i6ywrn.flutterflow.app" target="_blank" rel="noopener">
+                เปิดแอป Stroke Code Blue
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </a>
+            </div>
+            <div class="inno-qr">
+              <div class="qr-box"><img src="assets/qr-stroke-code-blue.svg" alt="QR code เปิดแอป Stroke Code Blue" width="168" height="168" /></div>
+              <span>สแกนเพื่อเปิดแอป</span>
+              <small>cprbr-i6ywrn.flutterflow.app</small>
+            </div>
+          </article>
+
+          <article class="inno-card glass-dark">
+            <div class="line-logo" aria-hidden="true">
+              <svg viewBox="0 0 48 48" width="52" height="52"><rect width="48" height="48" rx="14" fill="#06C755"/><path d="M24 11c-8 0-14.5 5.2-14.5 11.6 0 5.7 5.1 10.5 12 11.4.5.1 1.1.3 1.3.7.2.4.1.9 0 1.3l-.2 1.3c-.1.4-.3 1.5 1.3.8 1.6-.7 8.7-5.1 11.9-8.8 2.2-2.4 3.2-4.8 3.2-7.3C38.5 16.2 32 11 24 11z" fill="#fff"/><text x="24" y="26.5" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="7.2" fill="#06C755">LINE</text></svg>
+            </div>
+            <span class="inno-tag">ระบบสื่อสารในหน่วยงาน</span>
+            <h3>LINE Official Account</h3>
+            <p>ช่องทางสื่อสารและแจ้งเตือนของทีมหอผู้ป่วย ใช้กระจายข้อมูล แจ้งเตือนงานประจำ และประสานงาน Stroke Fast Track ได้อย่างรวดเร็ว</p>
+            <ul class="inno-feats">
+              <li>แจ้งเตือนงานตรวจสอบประจำ เช่น เครื่องกระตุกหัวใจ</li>
+              <li>สื่อสารข้อมูลและประกาศภายในทีม</li>
+              <li>เชื่อมโยงข้อมูลกับแอป Stroke Code Blue</li>
+            </ul>
+          </article>
+        </div>
+
+        <!-- DIP COPYRIGHT · Stroke Code Blue -->
+        <div class="dip-cert glass-dark" id="dipCopyright">
+          <div class="dip-info">
+            <span class="dip-badge">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 2.5l2.6 1.9 3.2-.2.9 3.1 2.6 1.9-1.2 3 1.2 3-2.6 1.9-.9 3.1-3.2-.2L12 22l-2.6-1.9-3.2.2-.9-3.1-2.6-1.9 1.2-3-1.2-3 2.6-1.9.9-3.1 3.2.2z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M8.6 12.2l2.3 2.3 4.5-4.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              จดแจ้งลิขสิทธิ์ · กรมทรัพย์สินทางปัญญา
+            </span>
+            <h3 class="dip-title">Stroke Code Blue <span>ได้รับหนังสือแสดงการแจ้งข้อมูลลิขสิทธิ์แล้ว</span></h3>
+            <p class="dip-lead">ผลงานนวัตกรรมของ <b>นายณัฐวุฒิ รังกลิ่น</b> ได้รับการจดแจ้งข้อมูลลิขสิทธิ์ไว้ต่อกรมทรัพย์สินทางปัญญา เมื่อวันที่ 19 ธันวาคม พ.ศ. 2569</p>
+            <dl class="dip-meta">
+              <div class="dip-meta-main"><dt>ทะเบียนข้อมูลเลขที่</dt><dd>ว1.014578</dd></div>
+              <div><dt>คำขอเลขที่</dt><dd>489704</dd></div>
+              <div><dt>ประเภทงาน</dt><dd>วรรณกรรม (โปรแกรมคอมพิวเตอร์)</dd></div>
+              <div><dt>ออกให้ ณ วันที่</dt><dd>22 ธ.ค. 2569</dd></div>
+            </dl>
+            <button class="btn dip-btn" type="button" id="dipOpen" aria-haspopup="dialog" aria-controls="dipModal">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="2.8" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+              ดูหนังสือรับรองฉบับเต็ม
+            </button>
+          </div>
+          <button class="dip-thumb" type="button" data-dip-open aria-label="ดูหนังสือแสดงการแจ้งข้อมูลลิขสิทธิ์ Stroke Code Blue ฉบับเต็ม">
+            <span class="dip-thumb-frame"><img src="assets/dip_copyright_stroke_code_blue.webp" alt="หนังสือแสดงการแจ้งข้อมูลลิขสิทธิ์ Stroke Code Blue ทะเบียนข้อมูลเลขที่ ว1.014578" width="1570" height="2107" loading="lazy" /></span>
+            <span class="dip-thumb-cap">แตะเพื่อขยายดูฉบับเต็ม</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <div class="brand">
+          <span class="brand-emblem" aria-hidden="true"><img class="brand-mascot" src="assets/mascot/suki_thumb.webp" alt="" width="44" height="49" /></span>
+          <span class="brand-text"><strong>Stroke Unit BRH</strong><small>Smart Stroke Unit · 2566–2570</small></span>
+        </div>
+        <p>หอผู้ป่วยโรคหลอดเลือดสมอง โรงพยาบาลบุรีรัมย์<br />กลุ่มการพยาบาล โรงพยาบาลบุรีรัมย์</p>
+      </div>
+      <div>
+        <h4>เมนูลัด</h4>
+        <ul class="footer-links">
+          <li><a href="#video">วิดีโอแนะนำ 5 นาที</a></li>
+          <li><a href="#kpi">แดชบอร์ด SMART STROKE</a></li>
+          <li><a href="#team">ผังองค์กรและทำเนียบบุคลากร</a></li>
+          <li><a href="#news">ข่าวสารและกิจกรรม</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>ติดต่อและฉุกเฉิน</h4>
+        <ul class="footer-links">
+          <li>โรงพยาบาลบุรีรัมย์ จังหวัดบุรีรัมย์</li>
+          <li>เจ็บป่วยฉุกเฉิน โทร <a href="tel:1669">1669</a></li>
+          <li><a href="https://cprbr-i6ywrn.flutterflow.app" target="_blank" rel="noopener">แอป Stroke Code Blue</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>© 2570 หอผู้ป่วยโรคหลอดเลือดสมอง โรงพยาบาลบุรีรัมย์</span>
+      <span>SAP nurse P+ · World Standard Nursing</span>
+      <a class="admin-link" href="/admin">โหมดผู้ดูแลระบบ (Admin)</a>
+    </div>
+  </footer>
+
+
+  <!-- TRIBUTE POPUP -->
+  <div class="tribute-modal" id="tributeModal" role="dialog" aria-modal="true" aria-label="ถวายอาลัย" hidden>
+    <div class="tribute-backdrop" data-tribute-close></div>
+    <div class="tribute-dialog">
+      <button class="tribute-close" type="button" data-tribute-close aria-label="ปิด">×</button>
+      <div class="tribute-frame">
+        <img src="assets/tribute_banner.webp" alt="สถิตในดวงใจตราบนิรันดร์ สมเด็จพระเจ้าลูกเธอ เจ้าฟ้าพัชรกิติยาภา นเรนทิราเทพยวดี กรมหลวงราชสาริณีสิริพัชร มหาวัชรราชธิดา" width="1868" height="876" />
+      </div>
+      <button class="tribute-enter" type="button" data-tribute-close>เข้าสู่เว็บไซต์</button>
+    </div>
+  </div>
+
+  <!-- DIP CERTIFICATE LIGHTBOX -->
+  <div class="dip-modal" id="dipModal" role="dialog" aria-modal="true" aria-labelledby="dipModalTitle" hidden>
+    <div class="dip-modal-backdrop" data-dip-close></div>
+    <div class="dip-modal-dialog">
+      <div class="dip-modal-head">
+        <div>
+          <strong id="dipModalTitle">หนังสือแสดงการแจ้งข้อมูลลิขสิทธิ์ · Stroke Code Blue</strong>
+          <small>ทะเบียนข้อมูลเลขที่ ว1.014578 · คำขอแจ้งข้อมูลเลขที่ 489704 · กรมทรัพย์สินทางปัญญา</small>
+        </div>
+        <button class="dip-modal-close" type="button" data-dip-close aria-label="ปิด">×</button>
+      </div>
+      <div class="dip-modal-body">
+        <img src="assets/dip_copyright_stroke_code_blue.webp" alt="หนังสือแสดงการแจ้งข้อมูลลิขสิทธิ์ Stroke Code Blue ทะเบียนข้อมูลเลขที่ ว1.014578 ออกให้แก่ นายณัฐวุฒิ รังกลิ่น" width="1570" height="2107" />
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
  <!-- TEAM -->
     <section class="section" id="team">
       <div class="container">
