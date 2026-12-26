@@ -201,7 +201,148 @@
   </div>
 </div>
 </section>
-    <script>
+    <!-- กล่องกราฟเส้นแนวโน้มผู้ป่วย พร้อมเอฟเฟกต์กระแสไฟวิ่ง -->
+<style>
+  .stroke-trend-card {
+    width: 100%;
+    max-width: 960px;
+    margin: 24px auto;
+    padding: 20px 18px 16px;
+    border-radius: 20px;
+    background: rgba(10, 37, 64, 0.88);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 12px 32px rgba(10, 37, 64, 0.18);
+    border: 1px solid rgba(0, 212, 255, 0.22);
+    color: #F8FAFC;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Prompt", sans-serif;
+    box-sizing: border-box;
+  }
+  .stroke-trend-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .stroke-trend-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: #FFFFFF;
+  }
+  .stroke-trend-sub {
+    margin: 2px 0 0;
+    font-size: 12.5px;
+    color: rgba(255, 255, 255, 0.65);
+  }
+  .electric-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .legend-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.06);
+    color: #F8FAFC;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .legend-btn .dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+  }
+  .legend-btn.active {
+    background: rgba(255, 255, 255, 0.18);
+    border-color: rgba(255, 255, 255, 0.65);
+    transform: translateY(-1px);
+  }
+  .chart-wrap {
+    position: relative;
+    width: 100%;
+    min-height: 240px;
+  }
+  #electric-chart {
+    width: 100%;
+    height: auto;
+    display: none;
+    overflow: visible;
+  }
+  #chart-status {
+    text-align: center;
+    padding: 60px 16px;
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 13.5px;
+  }
+  .chart-line-base {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: opacity 0.25s ease, stroke-width 0.25s ease;
+  }
+  .chart-line-pulse {
+    fill: none;
+    stroke: #FFFFFF;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 28 240;
+    opacity: 0.75;
+    animation: electricFlow 2.6s linear infinite;
+    pointer-events: none;
+  }
+  .chart-line-group { cursor: pointer; }
+  .chart-line-group.dimmed { opacity: 0.18; }
+  .chart-line-group.energized .chart-line-pulse {
+    opacity: 1;
+    animation-duration: 1.2s;
+  }
+  @keyframes electricFlow {
+    from { stroke-dashoffset: 268; }
+    to { stroke-dashoffset: 0; }
+  }
+  #chart-tooltip {
+    position: absolute;
+    pointer-events: none;
+    opacity: 0;
+    background: rgba(6, 20, 36, 0.94);
+    border: 1px solid rgba(0, 212, 255, 0.45);
+    color: #FFF;
+    padding: 7px 11px;
+    border-radius: 10px;
+    font-size: 12px;
+    line-height: 1.45;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    transition: opacity 0.15s ease;
+    z-index: 10;
+    white-space: nowrap;
+  }
+</style>
+
+<div class="stroke-trend-card">
+  <div class="stroke-trend-header">
+    <div>
+      <h3 class="stroke-trend-title">แนวโน้มยอดรวมและประเภทผู้ป่วย</h3>
+      <p class="stroke-trend-sub">แตะที่เส้นกราฟหรือปุ่มด้านข้างเพื่อดูเอฟเฟกต์กระแสไฟวิ่ง</p>
+    </div>
+    <div class="electric-legend" id="electric-legend"></div>
+  </div>
+  <div class="chart-wrap" id="chart-wrap">
+    <div id="chart-status">กำลังโหลดข้อมูลจาก Google Sheets...</div>
+    <svg id="electric-chart" viewBox="0 0 820 310" preserveAspectRatio="xMidYMid meet"></svg>
+    <div id="chart-tooltip"></div>
+  </div>
+</div>
+
+<script>
 (function () {
   const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ5YH34hAvN2W5HZ7fIL-XLrfhWiTQC36cSeCXDL3dPsD-mdNBP4oU3Y7_h4KGm5laqnZ1ubls-vjmx/pub?gid=1926455881&single=true&output=csv";
 
@@ -293,13 +434,11 @@
 
       rows.forEach(r => {
         const rawA = (r[DATE_COL] || "").trim();
-        // รองรับทั้งรูปแบบตัวเลขวัน (1-31) และรูปแบบที่มี / เช่น 1/12/2026
         if (/^([1-9]|[12]\d|3[01])$/.test(rawA) || /\d{1,2}\/\d{1,2}/.test(rawA)) {
           currentDay = rawA;
         }
         if (!currentDay) return;
 
-        // ตัดแถวสรุปยอดรวมที่ไม่มีข้อมูลเวรหรือยอดรวมเป็น 0 ออก
         const totalVal = toNum(r[6]);
         if (isNaN(totalVal) || totalVal <= 0) return;
 
