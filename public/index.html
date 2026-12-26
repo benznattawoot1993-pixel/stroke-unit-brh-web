@@ -201,6 +201,391 @@
   </div>
 </div>
 </section>
+    <!-- ====== เริ่มก้อนกราฟเส้นแนวโน้มผู้ป่วยพร้อมไฟวิ่ง (ชีต3) ====== -->
+<style>
+  .stroke-trend-card {
+    width: 100%;
+    background: rgba(10, 37, 64, 0.88);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-radius: 20px;
+    padding: 24px 20px 20px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    border: 1px solid rgba(0, 212, 255, 0.22);
+    color: #F8FAFC;
+    box-sizing: border-box;
+    font-family: 'Prompt', sans-serif;
+  }
+  .stroke-trend-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .stroke-trend-title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    color: #FFFFFF;
+  }
+  .stroke-trend-sub {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.65);
+  }
+  .electric-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .legend-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.06);
+    color: #F8FAFC;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .legend-btn .dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+  }
+  .legend-btn.active {
+    background: rgba(255, 255, 255, 0.18);
+    border-color: rgba(255, 255, 255, 0.65);
+    transform: translateY(-1px);
+  }
+  .chart-wrap {
+    position: relative;
+    width: 100%;
+    min-height: 280px;
+  }
+  #electric-chart {
+    width: 100%;
+    height: auto;
+    display: none;
+    overflow: visible;
+  }
+  #chart-status {
+    text-align: center;
+    padding: 70px 16px;
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 14px;
+  }
+  .chart-line-base {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: opacity 0.25s ease, stroke-width 0.25s ease;
+  }
+  .chart-line-pulse {
+    fill: none;
+    stroke: #FFFFFF;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 28 240;
+    opacity: 0.75;
+    animation: electricFlow 2.6s linear infinite;
+    pointer-events: none;
+  }
+  .chart-line-group { cursor: pointer; }
+  .chart-line-group.dimmed { opacity: 0.18; }
+  .chart-line-group.energized .chart-line-pulse {
+    opacity: 1;
+    animation-duration: 1.2s;
+  }
+  @keyframes electricFlow {
+    from { stroke-dashoffset: 268; }
+    to { stroke-dashoffset: 0; }
+  }
+  #chart-tooltip {
+    position: absolute;
+    pointer-events: none;
+    opacity: 0;
+    background: rgba(6, 20, 36, 0.94);
+    border: 1px solid rgba(0, 212, 255, 0.45);
+    color: #FFF;
+    padding: 8px 12px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    line-height: 1.45;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    transition: opacity 0.15s ease;
+    z-index: 10;
+    white-space: nowrap;
+  }
+</style>
+
+<div class="stroke-trend-card">
+  <div class="stroke-trend-header">
+    <div>
+      <h3 class="stroke-trend-title">แนวโน้มยอดรวมและประเภทผู้ป่วย</h3>
+      <p class="stroke-trend-sub">แตะที่เส้นกราฟหรือปุ่มด้านข้างเพื่อดูเอฟเฟกต์กระแสไฟวิ่ง</p>
+    </div>
+    <div class="electric-legend" id="electric-legend"></div>
+  </div>
+  <div class="chart-wrap" id="chart-wrap">
+    <div id="chart-status">กำลังโหลดข้อมูลจากชีต3...</div>
+    <svg id="electric-chart" viewBox="0 0 820 310" preserveAspectRatio="xMidYMid meet"></svg>
+    <div id="chart-tooltip"></div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ5YH34hAvN2W5HZ7fIL-XLrfhWiTQC36cSeCXDL3dPsD-mdNBP4oU3Y7_h4KGm5laqnZ1ubls-vjmx/pub?gid=1714530454&single=true&output=csv";
+
+    const svg = document.getElementById("electric-chart");
+    const statusEl = document.getElementById("chart-status");
+    const legendEl = document.getElementById("electric-legend");
+    const tooltipEl = document.getElementById("chart-tooltip");
+    const wrapEl = document.getElementById("chart-wrap");
+
+    if (!svg || !statusEl) return;
+
+    const SERIES_CONFIG = [
+      { key: "total", label: "ยอดรวม",   match: ["ยอดรวม", "รวม"], color: "#00D4FF", width: 3.5, fallbackCol: 1 },
+      { key: "t5",    label: "ประเภท 5", match: ["ประเภท5", "ประเภท 5"], color: "#FF3366", width: 2.4, fallbackCol: 2 },
+      { key: "t4",    label: "ประเภท 4", match: ["ประเภท4", "ประเภท 4"], color: "#FFD600", width: 2.4, fallbackCol: 3 },
+      { key: "t3",    label: "ประเภท 3", match: ["ประเภท3", "ประเภท 3"], color: "#B84DFF", width: 2.4, fallbackCol: 4 }
+    ];
+
+    function parseCSV(text) {
+      const rows = [];
+      let row = [], cell = "", inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        if (ch === '"') {
+          if (inQuotes && text[i + 1] === '"') { cell += '"'; i++; }
+          else { inQuotes = !inQuotes; }
+        } else if (ch === "," && !inQuotes) {
+          row.push(cell.trim()); cell = "";
+        } else if ((ch === "\n" || ch === "\r") && !inQuotes) {
+          if (ch === "\r" && text[i + 1] === "\n") i++;
+          row.push(cell.trim());
+          if (row.some(c => c !== "")) rows.push(row);
+          row = []; cell = "";
+        } else {
+          cell += ch;
+        }
+      }
+      if (cell !== "" || row.length > 0) { row.push(cell.trim()); rows.push(row); }
+      return rows;
+    }
+
+    function toNum(v) {
+      if (v === undefined || v === null || v === "") return NaN;
+      const cleaned = String(v).replace(/,/g, "").trim();
+      const n = parseFloat(cleaned);
+      return isNaN(n) ? NaN : n;
+    }
+
+    function makeSmoothPath(pts) {
+      if (pts.length === 0) return "";
+      if (pts.length === 1) return `M ${pts[0].x} ${pts[0].y}`;
+      let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const p0 = pts[i === 0 ? i : i - 1];
+        const p1 = pts[i];
+        const p2 = pts[i + 1];
+        const p3 = pts[i + 2 < pts.length ? i + 2 : i + 1];
+        const cp1x = p1.x + (p2.x - p0.x) / 6;
+        const cp1y = p1.y + (p2.y - p0.y) / 6;
+        const cp2x = p2.x - (p3.x - p1.x) / 6;
+        const cp2y = p2.y - (p3.y - p1.y) / 6;
+        d += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+      }
+      return d;
+    }
+
+    let activeKey = null;
+    function setEnergized(key) {
+      activeKey = (activeKey === key) ? null : key;
+      document.querySelectorAll(".chart-line-group").forEach(g => {
+        const k = g.dataset.key;
+        g.classList.remove("energized", "dimmed");
+        if (activeKey) {
+          if (k === activeKey) g.classList.add("energized");
+          else g.classList.add("dimmed");
+        }
+      });
+      document.querySelectorAll(".legend-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.key === activeKey);
+      });
+    }
+
+    fetch(CSV_URL)
+      .then(r => {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.text();
+      })
+      .then(csvText => {
+        const rows = parseCSV(csvText);
+        if (rows.length < 2) {
+          statusEl.innerHTML = "โหลดได้แต่ไม่มีข้อมูลในชีตครับ";
+          return;
+        }
+
+        let dateCol = 0;
+        const colMap = {};
+        SERIES_CONFIG.forEach(s => { colMap[s.key] = s.fallbackCol; });
+
+        for (let rIdx = 0; rIdx < Math.min(5, rows.length); rIdx++) {
+          rows[rIdx].forEach((cell, cIdx) => {
+            const clean = cell.replace(/\s+/g, "");
+            if (clean.includes("วัน") || clean.includes("เดือน") || clean.includes("ปี")) dateCol = cIdx;
+            SERIES_CONFIG.forEach(s => {
+              if (s.match.some(m => clean.includes(m.replace(/\s+/g, "")))) colMap[s.key] = cIdx;
+            });
+          });
+        }
+
+        const dailyMap = new Map();
+        rows.forEach(r => {
+          const rawDate = (r[dateCol] || "").trim();
+          if (!/\d{1,2}\/\d{1,2}/.test(rawDate)) return;
+          const label = rawDate.replace(/\/20\d{2}$/, "");
+          if (label === "1/1") return;
+
+          const totalVal = toNum(r[colMap.total]);
+          if (isNaN(totalVal) || totalVal <= 0) return;
+
+          if (!dailyMap.has(label)) {
+            dailyMap.set(label, { label, vals: { total: [], t5: [], t4: [], t3: [] } });
+          }
+          const entry = dailyMap.get(label);
+          SERIES_CONFIG.forEach(s => {
+            const v = toNum(r[colMap[s.key]]);
+            if (!isNaN(v)) entry.vals[s.key].push(v);
+          });
+        });
+
+        const data = Array.from(dailyMap.values()).map(d => {
+          const avg = arr => arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : null;
+          return {
+            label: d.label,
+            total: avg(d.vals.total),
+            t5: avg(d.vals.t5),
+            t4: avg(d.vals.t4),
+            t3: avg(d.vals.t3)
+          };
+        });
+
+        if (data.length === 0) {
+          statusEl.style.display = "block";
+          statusEl.textContent = "ไม่พบข้อมูลรายวันที่ตรงเงื่อนไขครับ";
+          return;
+        }
+
+        statusEl.style.display = "none";
+        svg.style.display = "block";
+        svg.innerHTML = "";
+        legendEl.innerHTML = "";
+
+        SERIES_CONFIG.forEach(s => {
+          const btn = document.createElement("button");
+          btn.className = "legend-btn";
+          btn.dataset.key = s.key;
+          btn.innerHTML = `<span class="dot" style="background:${s.color}; box-shadow:0 0 8px ${s.color};"></span>${s.label}`;
+          btn.addEventListener("click", () => setEnergized(s.key));
+          legendEl.appendChild(btn);
+        });
+
+        const W = 820, H = 310;
+        const pad = { top: 20, right: 24, bottom: 54, left: 42 };
+        const innerW = W - pad.left - pad.right;
+        const innerH = H - pad.top - pad.bottom;
+
+        const allVals = data.flatMap(d => SERIES_CONFIG.map(s => d[s.key]).filter(v => v !== null));
+        const maxVal = Math.max(10, Math.ceil(Math.max(...allVals) / 10) * 10);
+
+        const xPos = i => pad.left + (data.length === 1 ? innerW / 2 : (i / (data.length - 1)) * innerW);
+        const yPos = v => pad.top + innerH - (v / maxVal) * innerH;
+
+        const ns = "http://www.w3.org/2000/svg";
+        const el = (tag, attrs = {}) => {
+          const node = document.createElementNS(ns, tag);
+          Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, v));
+          return node;
+        };
+
+        const steps = 5;
+        for (let i = 0; i <= steps; i++) {
+          const v = (maxVal / steps) * i;
+          const y = yPos(v);
+          svg.appendChild(el("line", {
+            x1: pad.left, y1: y, x2: W - pad.right, y2: y,
+            stroke: "rgba(255,255,255,0.10)", "stroke-width": 1
+          }));
+          const txt = el("text", {
+            x: pad.left - 8, y: y + 4,
+            "text-anchor": "end", fill: "rgba(255,255,255,0.55)", "font-size": 11
+          });
+          txt.textContent = v.toFixed(0);
+          svg.appendChild(txt);
+        }
+
+        data.forEach((d, i) => {
+          const x = xPos(i);
+          const showEvery = data.length > 18 ? 2 : 1;
+          if (i % showEvery === 0 || i === data.length - 1) {
+            const t = el("text", {
+              x, y: H - 18,
+              "text-anchor": "end", fill: "rgba(255,255,255,0.65)", "font-size": 10.5,
+              transform: `rotate(-38 ${x} ${H - 18})`
+            });
+            t.textContent = d.label;
+            svg.appendChild(t);
+          }
+        });
+
+        SERIES_CONFIG.forEach(s => {
+          const pts = data.map((d, i) => d[s.key] !== null ? { x: xPos(i), y: yPos(d[s.key]), val: d[s.key], label: d.label } : null).filter(Boolean);
+          const pathD = makeSmoothPath(pts);
+          const group = el("g", { class: "chart-line-group", "data-key": s.key });
+
+          group.appendChild(el("path", { d: pathD, fill: "none", stroke: "transparent", "stroke-width": 20 }));
+          group.appendChild(el("path", {
+            d: pathD, class: "chart-line-base", stroke: s.color, "stroke-width": s.width,
+            style: `filter: drop-shadow(0 0 4px ${s.color}88);`
+          }));
+          group.appendChild(el("path", {
+            d: pathD, class: "chart-line-pulse", "stroke-width": Math.max(2.2, s.width - 0.5)
+          }));
+
+          pts.forEach(p => {
+            const dot = el("circle", { cx: p.x, cy: p.y, r: 3.5, fill: s.color, stroke: "#0A2540", "stroke-width": 1.2 });
+            dot.addEventListener("mouseenter", (e) => {
+              tooltipEl.innerHTML = `<strong>${p.label}</strong><br>${s.label}: <span style="color:${s.color};font-weight:700;">${p.val.toFixed(1)}</span>`;
+              tooltipEl.style.opacity = 1;
+              const rect = wrapEl.getBoundingClientRect();
+              tooltipEl.style.left = Math.min(rect.width - 140, Math.max(8, e.clientX - rect.left + 12)) + "px";
+              tooltipEl.style.top = Math.max(8, e.clientY - rect.top - 42) + "px";
+            });
+            dot.addEventListener("mouseleave", () => { tooltipEl.style.opacity = 0; });
+            group.appendChild(dot);
+          });
+
+          group.addEventListener("click", () => setEnergized(s.key));
+          svg.appendChild(group);
+        });
+      })
+      .catch(err => {
+        statusEl.style.display = "block";
+        statusEl.textContent = "โหลดข้อมูลไม่สำเร็จ: " + err.message;
+      });
+  })();
+</script>
+<!-- ====== จบก้อนกราฟเส้นแนวโน้มผู้ป่วยพร้อมไฟวิ่ง ====== -->
  <!-- TEAM -->
     <section class="section" id="team">
       <div class="container">
