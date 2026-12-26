@@ -3,462 +3,954 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#1E3A8A" />
-  <meta name="robots" content="noindex,nofollow" />
-  <title>ระบบจัดการเว็บไซต์ (Admin) | หอผู้ป่วยโรคหลอดเลือดสมอง รพ.บุรีรัมย์</title>
-  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <meta name="theme-color" content="#492B54" />
+  <meta name="description" content="เว็บไซต์หอผู้ป่วยโรคหลอดเลือดสมอง โรงพยาบาลบุรีรัมย์ — Smart Stroke Unit แดชบอร์ด SMART STROKE ทำเนียบบุคลากร ข่าวกิจกรรม และนวัตกรรม Stroke Code Blue" />
+  <title>หอผู้ป่วยโรคหลอดเลือดสมอง โรงพยาบาลบุรีรัมย์ | Stroke Unit BRH</title>
+  <link rel="icon" href="assets/favicon.png" type="image/png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="admin.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- ============ หน้าโหลด ============ -->
-  <div class="boot" id="bootView">
-    <div class="boot-spin" aria-hidden="true"></div>
-    <p>กำลังตรวจสอบสิทธิ์ผู้ดูแลระบบ…</p>
+  <!-- แถบนำทาง -->
+  <header class="nav" id="top">
+    <div class="container nav-inner">
+      <a class="brand" href="#top" aria-label="กลับขึ้นด้านบน">
+        <span class="brand-emblem" aria-hidden="true"><img class="brand-mascot" src="assets/logo_web_stroke_unit.webp" alt="" width="44" height="49" /></span>
+        <span class="brand-text">
+          <strong>Stroke Unit BRH</strong>
+          <small>หอผู้ป่วยโรคหลอดเลือดสมอง · รพ.บุรีรัมย์</small>
+        </span>
+      </a>
+      <nav class="nav-links" id="navLinks" aria-label="เมนูหลัก">
+        <a href="#video">วิดีโอแนะนำ</a>
+        <a href="#kpi">SMART STROKE</a>
+        <a href="#team">ทีมบุคลากร</a>
+        <a href="#news">ข่าวกิจกรรม</a>
+        <a href="#befast">BEFAST</a>
+        <a href="#innovation">นวัตกรรม</a>
+      </nav>
+      <div class="nav-right">
+        <span class="status-pill" id="statusPill" data-state="connecting" role="status" aria-live="polite">
+          <span class="status-dot"></span><span id="statusText">กำลังเชื่อมต่อ Firestore…</span>
+        </span>
+        <button class="nav-toggle" id="navToggle" aria-label="เปิดเมนู" aria-expanded="false" aria-controls="navLinks">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+    <div class="announce" id="announceBar" hidden>
+      <div class="container announce-inner"><span class="announce-tag">ประกาศ</span><span id="announceText"></span></div>
+    </div>
+  </header>
+<!-- แถบตัวอักษรวิ่งต้อนรับ -->
+  <div class="welcome-marquee" role="region" aria-label="ข้อความต้อนรับ">
+    <div class="marquee-track">
+      <span>✨ ยินดีต้อนรับสู่เว็บไซต์ หอผู้ป่วยโรคหลอดเลือดสมอง โรงพยาบาลบุรีรัมย์ (Stroke Unit BRH) · Smart Stroke Unit · ดูแลด้วยหัวใจ รวดเร็ว ปลอดภัย ได้มาตรฐานระดับสากล ✨</span>
+      <span aria-hidden="true">✨ ยินดีต้อนรับสู่เว็บไซต์ หอผู้ป่วยโรคหลอดเลือดสมอง โรงพยาบาลบุรีรัมย์ (Stroke Unit BRH) · Smart Stroke Unit · ดูแลด้วยหัวใจ รวดเร็ว ปลอดภัย ได้มาตรฐานระดับสากล ✨</span>
+    </div>
+  </div>
+  <main>
+    <!-- HERO -->
+    <section class="hero" id="hero">
+<!-- พื้นหลัง Hero แบบเปลี่ยนได้จากหลังบ้าน -->
+<img id="heroDynamicBg" class="hero-dynamic-bg" src="https://raw.githubusercontent.com/benznattawoot1993-pixel/stroke-unit-brh-web/main/public/assets/IMG_5846.jpeg" alt="ภาพพื้นหลังหอผู้ป่วยโรคหลอดเลือดสมอง" style="display:block; position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center; z-index:0; pointer-events:none;">
+<div class="hero-bg-overlay"></div>
+
+<!-- โลโก้ 3 วงกลม มุมขวาบน -->
+<div class="hero-logos">
+  <img id="heroLogo1" src="" alt="โลโก้ที่ 1" style="display:none;">
+  <img id="heroLogo2" src="" alt="โลโก้ที่ 2" style="display:none;">
+  <img id="heroLogo3" src="" alt="โลโก้ที่ 3" style="display:none;">
+</div>
+     
+      <div class="hero-bg" aria-hidden="true">
+        <span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span>
+        <svg class="hero-wave" viewBox="0 0 1440 160" preserveAspectRatio="none"><path d="M0 90 H420 l30-40 36 80 34-110 40 120 30-50 H760 l24-22 22 44 20-22 H1440" fill="none" stroke="#C9A46E" stroke-opacity=".28" stroke-width="3"/></svg>
+      </div>
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="badge-row">
+            <span class="badge badge-primary"><span class="badge-spark"></span><span id="heroBadgeText">Smart Stroke Unit · 2566–2570</span></span>
+            <span class="badge badge-soft">โรงพยาบาลบุรีรัมย์</span>
+          </div>
+          <h1><span class="nw">หอผู้ป่วย</span><br /><span class="nw">โรคหลอดเลือดสมอง</span><br /><span class="grad-text nw">โรงพยาบาลบุรีรัมย์</span></h1>
+          <p class="hero-lead">ดูแลผู้ป่วยโรคหลอดเลือดสมองแบบครบวงจร ด้วยทีมสหสาขาวิชาชีพ ระบบ Stroke Fast Track และนวัตกรรมดิจิทัล เพื่อให้ผู้ป่วยเข้าถึงการรักษาที่รวดเร็ว ปลอดภัย และได้มาตรฐานระดับสากล</p>
+
+          <div class="hero-cta">
+            <a class="btn btn-primary" href="#video">
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 8.5v7l6-3.5z" fill="currentColor"/></svg>
+              ชมวิดีโอแนะนำ 5 นาที
+            </a>
+            <a class="btn btn-ghost" href="#kpi">
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 19V9m5.3 10V5M14.7 19v-7M20 19V8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              แดชบอร์ด SMART STROKE
+            </a>
+          </div>
+
+          <dl class="hero-stats">
+            <div><dt>47</dt><dd>อัตรากำลังบุคลากร</dd></div>
+            <div><dt>≤ 25</dt><dd>นาที Door-to-CT</dd></div>
+            <div><dt>≤ 60</dt><dd>นาที Door-to-Needle</dd></div>
+            <div><dt>24 ชม.</dt><dd>ดูแลโดยทีมพยาบาลเฉพาะทาง</dd></div>
+          </dl>
+        </div>
+
+        <aside class="hero-panel glass" aria-label="วิสัยทัศน์และค่านิยมองค์กรพยาบาล">
+          <figure class="hero-photo" id="heroPhoto" hidden>
+            <img id="heroPhotoImg" alt="รูปภาพหอผู้ป่วยโรคหลอดเลือดสมอง โรงพยาบาลบุรีรัมย์" />
+          </figure>
+          <div class="panel-head">
+            <span class="panel-kicker">องค์กรพยาบาล โรงพยาบาลบุรีรัมย์</span>
+            <span class="panel-year">พ.ศ. 2566–2570</span>
+          </div>
+          <div class="vision-block">
+            <div class="vision-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="26" height="26"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+            </div>
+            <div>
+              <h2 class="panel-title">วิสัยทัศน์องค์กรพยาบาล 2570</h2>
+              <p class="vision-text" id="visionText">“เป็นองค์กรพยาบาลชั้นเลิศด้านบริการพยาบาลระดับตติยภูมิและเวชศาสตร์การกีฬาในระดับประเทศ”</p>
+              <div class="vision-tags"><span>Excellent Care</span><span>Sports Med</span><span>National Top</span></div>
+            </div>
+          </div>
+          <div class="core-block">
+            <div class="core-label">ค่านิยมหลัก · Core Value</div>
+            <div class="core-value" id="coreValue">SAP nurse P+</div>
+            <div class="core-sub" id="coreSub">World Standard Nursing</div>
+            <div class="core-letters" aria-hidden="true"><span>S</span><span>A</span><span>P</span><span class="nurse">nurse</span><span class="plus">P+</span></div>
+          </div>
+        </aside>
+        <figure class="hero-mascot" aria-label="น้องสุกี้ มาสคอตประจำหอผู้ป่วยโรคหลอดเลือดสมอง">
+          <span class="mascot-bubble">สวัสดีค่ะ ยินดีต้อนรับสู่ Stroke Unit BRH</span>
+          <img src="assets/logo_web_stroke_unit.webp" alt="น้องสุกี้ มาสคอตพยาบาลโบกมือทักทาย" width="577" height="640" />
+        </figure>
+      </div>
+    </section>
+
+    <!-- VIDEO -->
+    <section class="section section-video" id="video">
+      <div class="container">
+        <div class="section-head center">
+          <span class="eyebrow">Ward Presentation</span>
+          <h2>วิดีโอแนะนำหอผู้ป่วย <span class="grad-text">5 นาที</span></h2>
+          <p>แนะนำบริบทหอผู้ป่วย ระบบการดูแลผู้ป่วยโรคหลอดเลือดสมอง และผลงานนวัตกรรมของทีม</p>
+        </div>
+        <div class="video-shell glass">
+          <div class="video-frame" id="videoFrame">
+            <div class="video-placeholder" id="videoPlaceholder">
+              <div class="vp-glow" aria-hidden="true"></div>
+              <div class="vp-play" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="40" height="40"><path d="M8.5 6.5v11l9-5.5z" fill="#fff"/></svg>
+              </div>
+              <h3>วิดีโอแนะนำหอผู้ป่วยโรคหลอดเลือดสมอง</h3>
+              <p>ความยาวประมาณ 5 นาที · เตรียมเผยแพร่สำหรับการตรวจเยี่ยมหน่วยงาน</p>
+              <span class="chip chip-wait" id="videoChip">รอใส่ลิงก์ YouTube ใน ward_config/main</span>
+            </div>
+          </div>
+          <div class="video-meta">
+            <div><strong>Stroke Unit BRH</strong><span>Presentation Video · 5:00</span></div>
+            <div class="video-meta-tags"><span>บริบทหน่วยงาน</span><span>Stroke Fast Track</span><span>นวัตกรรม IT</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- KPI -->
+    <section class="section section-alt" id="kpi">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">Live KPI Dashboard</span>
+            <h2>แดชบอร์ด <span class="grad-text">SMART STROKE</span></h2>
+            <p>ตัวชี้วัดคุณภาพการดูแลผู้ป่วยโรคหลอดเลือดสมอง อัปเดตแบบเรียลไทม์จาก Firestore</p>
+          </div>
+          <div class="source-badge" id="kpiSource" data-kind="sample">ข้อมูลตัวอย่าง — รอเชื่อมข้อมูลจริงจาก Firestore</div>
+        </div>
+
+        <div class="kpi-grid" id="kpiGrid"><!-- rendered by app.js --></div>
+
+        <div class="chart-grid">
+          <div class="card chart-card">
+            <div class="card-head">
+              <div><h3>แนวโน้มรายเดือน</h3><p>จำนวนผู้ป่วยรับใหม่ และค่ามัธยฐาน Door-to-Needle</p></div>
+              <div class="legend"><span><i class="lg-bar"></i>ผู้ป่วยรับใหม่ (ราย)</span><span><i class="lg-line"></i>Door-to-Needle (นาที)</span></div>
+            </div>
+            <div class="chart-wrap" id="trendChart"></div>
+          </div>
+          <div class="card target-card">
+            <div class="card-head"><div><h3>ผลเทียบเป้าหมาย</h3><p>ตัวชี้วัดเชิงเวลาและคุณภาพ</p></div></div>
+            <div class="target-list" id="targetList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="section">
+  <div class="container">
+<div style="width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; text-align: center;">
+  <iframe 
+    width="676" 
+    height="419" 
+    style="border: 0; max-width: none;" 
+    seamless 
+    frameborder="0" 
+    scrolling="no" 
+    src="https://docs.google.com/spreadsheets/d/e/2PACX-1vQ5YH34hAvN2W5HZ7fIL-XLrfhWiTQC36cSeCXDL3dPsD-mdNBP4oU3Y7_h4KGm5laqnZ1ubls-vjmx/pubchart?oid=1383352475&amp;format=interactive">
+    </iframe>
+  </div>
+</div>
+</section>
+    <!-- กล่องกราฟเส้นแนวโน้มผู้ป่วย พร้อมเอฟเฟกต์กระแสไฟวิ่ง -->
+<style>
+  .stroke-trend-card {
+    width: 100%;
+    max-width: 960px;
+    margin: 24px auto;
+    padding: 20px 18px 16px;
+    border-radius: 20px;
+    background: rgba(10, 37, 64, 0.88); /* พื้นหลังน้ำเงินเข้มโปร่งแสงเพื่อให้ไฟวิ่งเด่น */
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 12px 32px rgba(10, 37, 64, 0.18);
+    border: 1px solid rgba(0, 212, 255, 0.22);
+    color: #F8FAFC;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Prompt", sans-serif;
+    box-sizing: border-box;
+    animation: trendFadeUp 0.7s ease-out forwards;
+  }
+
+  @keyframes trendFadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .stroke-trend-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .stroke-trend-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin: 0;
+    color: #FFFFFF;
+    letter-spacing: 0.2px;
+  }
+
+  .stroke-trend-hint {
+    font-size: 0.75rem;
+    color: rgba(255, 255, 255, 0.65);
+    margin: 2px 0 0;
+  }
+
+  .stroke-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .legend-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.06);
+    color: #E2E8F0;
+    font-size: 0.78rem;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .legend-btn .dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .legend-btn.active {
+    background: rgba(255, 255, 255, 0.16);
+    border-color: rgba(255, 255, 255, 0.65);
+    color: #FFFFFF;
+    transform: translateY(-1px);
+  }
+
+  .chart-scroll-wrap {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    position: relative;
+  }
+
+  #electric-chart {
+    width: 100%;
+    min-width: 600px;
+    height: 310px;
+    display: block;
+    touch-action: pan-x;
+  }
+
+  .chart-line-group {
+    cursor: pointer;
+    transition: opacity 0.3s ease;
+  }
+
+  .chart-line-base {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: stroke-width 0.25s ease, filter 0.25s ease;
+  }
+
+  /* เส้นกระแสไฟสีขาวแกนกลาง */
+  .chart-line-pulse {
+    fill: none;
+    stroke: #FFFFFF;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 55 900;
+    opacity: 0;
+    pointer-events: none;
+    filter: drop-shadow(0 0 6px #FFFFFF);
+  }
+
+  .chart-line-group.energized .chart-line-pulse {
+    opacity: 1;
+    animation: electricFlow 1.8s linear infinite;
+  }
+
+  .chart-line-group.dimmed {
+    opacity: 0.22;
+  }
+
+  @keyframes electricFlow {
+    from { stroke-dashoffset: 955; }
+    to { stroke-dashoffset: 0; }
+  }
+
+  .chart-tooltip {
+    position: absolute;
+    pointer-events: none;
+    background: rgba(15, 23, 42, 0.94);
+    border: 1px solid rgba(0, 212, 255, 0.45);
+    border-radius: 10px;
+    padding: 8px 11px;
+    font-size: 0.78rem;
+    color: #F8FAFC;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    opacity: 0;
+    transition: opacity 0.15s ease;
+    white-space: nowrap;
+    z-index: 10;
+  }
+
+  .chart-status {
+    text-align: center;
+    padding: 40px 12px;
+    font-size: 0.85rem;
+    color: rgba(255, 255, 255, 0.7);
+  }
+</style>
+
+<div class="stroke-trend-card">
+  <div class="stroke-trend-header">
+    <div>
+      <h3 class="stroke-trend-title">แนวโน้มยอดรวมและประเภทผู้ป่วย</h3>
+      <p class="stroke-trend-hint">แตะที่เส้นกราฟหรือปุ่มด้านข้างเพื่อดูเอฟเฟกต์กระแสไฟวิ่ง</p>
+    </div>
+    <div class="stroke-legend" id="electric-legend"></div>
   </div>
 
-  <!-- ============ หน้าล็อกอิน ============ -->
-  <main class="login" id="loginView" hidden>
-    <div class="login-bg" aria-hidden="true"><span class="orb o1"></span><span class="orb o2"></span></div>
-    <section class="login-card" aria-labelledby="loginTitle">
-      <div class="login-brand">
-        <span class="emblem" id="loginEmblem" aria-hidden="true">
-          <svg viewBox="0 0 48 48" width="56" height="56"><defs><linearGradient id="eg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1E3A8A"/><stop offset="1" stop-color="#4F46E5"/></linearGradient></defs><rect x="2" y="2" width="44" height="44" rx="14" fill="url(#eg)"/><path d="M24 10c-5.2 0-9.4 4-9.4 9 0 2.2.8 4.1 2.2 5.6-.3 1.5-1.2 2.6-2.6 3.4 2 .9 4 .7 5.4-.2.6 2.6 2.3 4.4 4.4 4.4s3.8-1.8 4.4-4.4c1.4.9 3.4 1.1 5.4.2-1.4-.8-2.3-1.9-2.6-3.4 1.4-1.5 2.2-3.4 2.2-5.6 0-5-4.2-9-9.4-9z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M14 36.5h5l2-3.5 2.6 6 2.4-4.5 1.6 2h6.4" fill="none" stroke="#7DD3FC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </span>
-        <span class="login-kicker">STROKE UNIT BRH · ADMIN</span>
-        <h1 id="loginTitle">ระบบจัดการเว็บไซต์</h1>
-        <p class="login-sub">หอผู้ป่วยโรคหลอดเลือดสมอง โรงพยาบาลบุรีรัมย์</p>
+  <div class="chart-scroll-wrap" id="chart-wrap">
+    <div class="chart-status" id="chart-status">กำลังโหลดข้อมูลจาก Google Sheets...</div>
+    <svg id="electric-chart" viewBox="0 0 820 310" style="display:none;"></svg>
+    <div class="chart-tooltip" id="chart-tooltip"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ5YH34hAvN2W5HZ7fIL-XLrfhWiTQC36cSeCXDL3dPsD-mdNBP4oU3Y7_h4KGm5laqnZ1ubls-vjmx/pub?gid=1926455881&single=true&output=csv";
+
+  // คู่สีสำหรับ 4 เส้น (A=วันที่, G=ยอดรวม, J=ประเภท5, K=ประเภท4, L=ประเภท3)
+  const SERIES = [
+    { key: "total", label: "ยอดรวม",   colIndex: 6,  color: "#00D4FF", width: 3.5 },
+    { key: "t3",    label: "ประเภท 3", colIndex: 11, color: "#B84DFF", width: 2.3 },
+    { key: "t5",    label: "ประเภท 5", colIndex: 9,  color: "#FF3366", width: 2.3 },
+    { key: "t4",    label: "ประเภท 4", colIndex: 10, color: "#FFD600", width: 2.3 }
+  ];
+
+  const svg = document.getElementById("electric-chart");
+  const statusEl = document.getElementById("chart-status");
+  const legendEl = document.getElementById("electric-legend");
+  const tooltipEl = document.getElementById("chart-tooltip");
+  const wrapEl = document.getElementById("chart-wrap");
+
+  function parseCSV(text) {
+    const rows = [];
+    let row = [], cell = "", inQuotes = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (ch === '"') {
+        if (inQuotes && text[i + 1] === '"') { cell += '"'; i++; }
+        else { inQuotes = !inQuotes; }
+      } else if (ch === "," && !inQuotes) {
+        row.push(cell.trim()); cell = "";
+      } else if ((ch === "\n" || ch === "\r") && !inQuotes) {
+        if (ch === "\r" && text[i + 1] === "\n") i++;
+        row.push(cell.trim());
+        if (row.some(c => c !== "")) rows.push(row);
+        row = []; cell = "";
+      } else {
+        cell += ch;
+      }
+    }
+    if (cell !== "" || row.length > 0) {
+      row.push(cell.trim());
+      rows.push(row);
+    }
+    return rows;
+  }
+
+  function toNum(v) {
+    if (!v) return NaN;
+    const cleaned = String(v).replace(/,/g, "").trim();
+    const n = parseFloat(cleaned);
+    return isNaN(n) ? NaN : n;
+  }
+
+  function makeSmoothPath(pts) {
+    if (pts.length === 0) return "";
+    if (pts.length === 1) return `M ${pts[0].x} ${pts[0].y}`;
+    let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[i === 0 ? i : i - 1];
+      const p1 = pts[i];
+      const p2 = pts[i + 1];
+      const p3 = pts[i + 2 < pts.length ? i + 2 : i + 1];
+      const cp1x = p1.x + (p2.x - p0.x) / 6;
+      const cp1y = p1.y + (p2.y - p0.y) / 6;
+      const cp2x = p2.x - (p3.x - p1.x) / 6;
+      const cp2y = p2.y - (p3.y - p1.y) / 6;
+      d += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+    }
+    return d;
+  }
+
+  let activeKey = null;
+
+  function setEnergized(key) {
+    activeKey = (activeKey === key) ? null : key;
+    document.querySelectorAll(".chart-line-group").forEach(g => {
+      const k = g.dataset.key;
+      g.classList.remove("energized", "dimmed");
+      if (activeKey) {
+        if (k === activeKey) g.classList.add("energized");
+        else g.classList.add("dimmed");
+      }
+    });
+    document.querySelectorAll(".legend-btn").forEach(b => {
+      b.classList.toggle("active", b.dataset.key === activeKey);
+    });
+  }
+
+  fetch(CSV_URL)
+    .then(r => r.text())
+    .then(csvText => {
+      const rows = parseCSV(csvText);
+      const dailyMap = new Map();
+
+      // จัดกลุ่มตามวันที่ (คอลัมน์ A) และหาค่าเฉลี่ยรายวัน
+      rows.slice(1).forEach(r => {
+        const dateStr = (r[0] || "").trim();
+        if (!dateStr || !/\d/.test(dateStr)) return;
+        const totalVal = toNum(r[6]);
+        if (isNaN(totalVal) || totalVal <= 0) return; // ตัดวันที่ยังไม่มียอด/เป็น 0
+
+        if (!dailyMap.has(dateStr)) {
+          dailyMap.set(dateStr, { label: dateStr, vals: { total: [], t5: [], t4: [], t3: [] } });
+        }
+        const entry = dailyMap.get(dateStr);
+        SERIES.forEach(s => {
+          const val = toNum(r[s.colIndex]);
+          if (!isNaN(val)) entry.vals[s.key].push(val);
+        });
+      });
+
+      const data = Array.from(dailyMap.values()).map(d => {
+        const avg = arr => arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : null;
+        return {
+          label: d.label,
+          total: avg(d.vals.total),
+          t5: avg(d.vals.t5),
+          t4: avg(d.vals.t4),
+          t3: avg(d.vals.t3)
+        };
+      });
+
+      if (data.length === 0) {
+        statusEl.textContent = "ไม่พบข้อมูลตัวเลขในชีตนี้ครับ";
+        return;
+      }
+
+      statusEl.style.display = "none";
+      svg.style.display = "block";
+
+      // สร้างปุ่ม Legend ด้านบน
+      SERIES.forEach(s => {
+        const btn = document.createElement("button");
+        btn.className = "legend-btn";
+        btn.dataset.key = s.key;
+        btn.innerHTML = `<span class="dot" style="background:${s.color}; box-shadow:0 0 8px ${s.color};"></span>${s.label}`;
+        btn.addEventListener("click", () => setEnergized(s.key));
+        legendEl.appendChild(btn);
+      });
+
+      // ขนาดพื้นที่วาด SVG
+      const W = 820, H = 310;
+      const pad = { top: 20, right: 24, bottom: 52, left: 42 };
+      const innerW = W - pad.left - pad.right;
+      const innerH = H - pad.top - pad.bottom;
+
+      const allVals = data.flatMap(d => SERIES.map(s => d[s.key]).filter(v => v !== null));
+      const maxVal = Math.max(10, Math.ceil(Math.max(...allVals) / 10) * 10);
+
+      const xPos = i => pad.left + (data.length === 1 ? innerW / 2 : (i / (data.length - 1)) * innerW);
+      const yPos = v => pad.top + innerH - (v / maxVal) * innerH;
+
+      const ns = "http://www.w3.org/2000/svg";
+      const el = (tag, attrs = {}) => {
+        const node = document.createElementNS(ns, tag);
+        Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, v));
+        return node;
+      };
+
+      // เส้นตารางแนวนอน + ตัวเลขแกน Y
+      const steps = 5;
+      for (let i = 0; i <= steps; i++) {
+        const v = (maxVal / steps) * i;
+        const y = yPos(v);
+        svg.appendChild(el("line", {
+          x1: pad.left, y1: y, x2: W - pad.right, y2: y,
+          stroke: "rgba(255,255,255,0.10)", "stroke-width": 1
+        }));
+        const txt = el("text", {
+          x: pad.left - 8, y: y + 4,
+          "text-anchor": "end", fill: "rgba(255,255,255,0.55)", "font-size": 11
+        });
+        txt.textContent = v.toFixed(0);
+        svg.appendChild(txt);
+      }
+
+      // ป้ายวันที่แกน X
+      data.forEach((d, i) => {
+        const x = xPos(i);
+        const showEvery = data.length > 18 ? 2 : 1;
+        if (i % showEvery === 0 || i === data.length - 1) {
+          const shortDate = d.label.replace(/\/20\d{2}$/, "");
+          const t = el("text", {
+            x, y: H - 18,
+            "text-anchor": "end", fill: "rgba(255,255,255,0.6)", "font-size": 10.5,
+            transform: `rotate(-38 ${x} ${H - 18})`
+          });
+          t.textContent = shortDate;
+          svg.appendChild(t);
+        }
+      });
+
+      // วาดเส้นทั้ง 4 เส้น + เส้นกระแสไฟวิ่ง
+      SERIES.forEach(s => {
+        const pts = data.map((d, i) => d[s.key] !== null ? { x: xPos(i), y: yPos(d[s.key]), val: d[s.key], label: d.label } : null).filter(Boolean);
+        const pathD = makeSmoothPath(pts);
+
+        const group = el("g", { class: "chart-line-group", "data-key": s.key });
+
+        // เส้นใสหนาไว้ช่วยให้ใช้นิ้วแตะง่ายขึ้น
+        group.appendChild(el("path", {
+          d: pathD, fill: "none", stroke: "transparent", "stroke-width": 20
+        }));
+
+        // เส้นหลัก
+        group.appendChild(el("path", {
+          d: pathD,
+          class: "chart-line-base",
+          stroke: s.color,
+          "stroke-width": s.width,
+          style: `filter: drop-shadow(0 0 4px ${s.color}88);`
+        }));
+
+        // เส้นกระแสไฟสีขาวแกนกลาง
+        group.appendChild(el("path", {
+          d: pathD,
+          class: "chart-line-pulse",
+          "stroke-width": Math.max(2.2, s.width - 0.5)
+        }));
+
+        // จุดกลมเล็กๆ บนเส้น
+        pts.forEach(p => {
+          const dot = el("circle", {
+            cx: p.x, cy: p.y, r: 3.5,
+            fill: s.color, stroke: "#0A2540", "stroke-width": 1.2
+          });
+          dot.addEventListener("mouseenter", (e) => {
+            tooltipEl.innerHTML = `<strong>${p.label}</strong><br>${s.label}: <span style="color:${s.color};font-weight:700;">${p.val.toFixed(2)}</span>`;
+            tooltipEl.style.opacity = 1;
+            const rect = wrapEl.getBoundingClientRect();
+            tooltipEl.style.left = Math.min(rect.width - 140, Math.max(8, e.clientX - rect.left + 12)) + "px";
+            tooltipEl.style.top = Math.max(8, e.clientY - rect.top - 42) + "px";
+          });
+          dot.addEventListener("mouseleave", () => { tooltipEl.style.opacity = 0; });
+          group.appendChild(dot);
+        });
+
+        // แตะ/คลิกเพื่อจุดกระแสไฟวิ่ง
+        group.addEventListener("click", () => setEnergized(s.key));
+        svg.appendChild(group);
+      });
+    })
+    .catch(() => {
+      statusEl.textContent = "โหลดข้อมูลไม่สำเร็จ กรุณาตรวจสอบว่าได้เปิดเผยแพร่ชีตเป็น .csv แล้วครับ";
+    });
+})();
+</script>
+ <!-- TEAM -->
+    <section class="section" id="team">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">Our Team</span>
+            <h2>ผังองค์กรและ<span class="grad-text">ทำเนียบบุคลากร</span></h2>
+            <p>โครงสร้างทีมหอผู้ป่วยโรคหลอดเลือดสมอง อัปเดตแบบเรียลไทม์</p>
+          </div>
+          <div class="source-badge" id="staffSource" data-kind="sample">ข้อมูลตัวอย่าง — รอเชื่อมข้อมูลจริงจาก Firestore</div>
+        </div>
+
+
+        <!-- EXECUTIVE LEADERSHIP + WARD ORG CHART (ผังเดียวต่อเนื่อง) -->
+        <div class="org-flow">
+        <div class="exec-hierarchy" id="execLeadership" aria-label="ผู้บริหารโรงพยาบาลบุรีรัมย์">
+          <div class="exec-head">
+            <span class="exec-eyebrow">HOSPITAL EXECUTIVE LEADERSHIP</span>
+            <h3>ผู้บริหาร<span class="exec-gold">โรงพยาบาลบุรีรัมย์</span></h3>
+          </div>
+          <article class="exec-card exec-card-1">
+            <div class="exec-photo"><img src="assets/staff/exec_01_director.webp" alt="นายแพทย์ภูวดล กิตติวัฒนาสาร ผู้อำนวยการโรงพยาบาลบุรีรัมย์" width="640" height="861" loading="lazy" /></div>
+            <div class="exec-info">
+              <span class="exec-order">ผู้บริหารลำดับที่ 1</span>
+              <h4 class="exec-name">นายแพทย์ภูวดล กิตติวัฒนาสาร</h4>
+              <p class="exec-rank">นายแพทย์เชี่ยวชาญ</p>
+              <p class="exec-role">ผู้อำนวยการโรงพยาบาลบุรีรัมย์</p>
+            </div>
+          </article>
+          <div class="exec-connector" aria-hidden="true"><span></span><i></i><span></span></div>
+          <article class="exec-card exec-card-2">
+            <div class="exec-photo"><img src="assets/staff/exec_02_deputy_nursing.webp" alt="นางสาวสุกัญญา ศรีสง่า รองผู้อำนวยการด้านกลุ่มภารกิจด้านการพยาบาล" width="640" height="864" loading="lazy" /></div>
+            <div class="exec-info">
+              <span class="exec-order">ผู้บริหารลำดับที่ 2</span>
+              <h4 class="exec-name">นางสาวสุกัญญา ศรีสง่า</h4>
+              <p class="exec-rank">หัวหน้าพยาบาล <span class="exec-rank-sub">(พยาบาลวิชาชีพเชี่ยวชาญ)</span></p>
+              <p class="exec-role">รองผู้อำนวยการด้านกลุ่มภารกิจด้านการพยาบาล</p>
+            </div>
+          </article>
+          <div class="exec-connector exec-connector-team" aria-hidden="true"><span></span></div>
+          <!-- ระดับที่ 3: หัวหน้าสายอายุรกรรม (ช่องว่างรออัปเดตรายชื่อและรูปภาพ) -->
+          <article class="lead-card lead-empty" aria-label="หัวหน้าสายอายุรกรรม รออัปเดตรายชื่อและรูปภาพ">
+            <div class="lead-frame lead-frame-empty" aria-hidden="true">
+              <svg viewBox="0 0 64 64" width="64" height="64"><circle cx="32" cy="24" r="12" fill="currentColor"/><path d="M10 58c2-13 11-20 22-20s20 7 22 20z" fill="currentColor"/></svg>
+            </div>
+            <div class="lead-cap">
+              <span class="lead-role">หัวหน้าสายอายุรกรรม</span>
+              <span class="lead-wait">รออัปเดตรายชื่อและรูปภาพ</span>
+            </div>
+          </article>
+          <div class="exec-connector exec-connector-team" aria-hidden="true"><span></span></div>
+        </div>
+
+        <div class="card org-card">
+          <div class="card-head org-flow-head"><div><span class="org-flow-team">ทีมหอผู้ป่วยโรคหลอดเลือดสมอง · Stroke Unit BRH</span><h3>ผังโครงสร้างทีม</h3><p>หัวหน้าสายอายุรกรรม → หัวหน้าหอผู้ป่วย → ทีมพยาบาลวิชาชีพ ผู้ช่วยพยาบาล และพนักงานช่วยเหลือคนไข้</p></div></div>
+          <div class="org" id="orgChart"></div>
+        </div>
+        </div>
+
+        <div class="staff-metrics" id="staffMetrics"></div>
+
+        <div class="card directory-card">
+          <div class="dir-toolbar">
+            <div class="tabs" id="roleTabs" role="tablist" aria-label="กรองตามตำแหน่ง">
+              <button class="tab active" data-role="ALL" role="tab" aria-selected="true">ทั้งหมด</button>
+              <button class="tab" data-role="HN" role="tab" aria-selected="false">HN</button>
+              <button class="tab" data-role="RN" role="tab" aria-selected="false">RN</button>
+              <button class="tab" data-role="PN" role="tab" aria-selected="false">PN</button>
+              <button class="tab" data-role="NA" role="tab" aria-selected="false">NA</button>
+            </div>
+            <label class="search">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              <input type="search" id="staffSearch" placeholder="ค้นหาชื่อ ตำแหน่ง หรือหน้าที่…" autocomplete="off" />
+            </label>
+          </div>
+          <div class="table-wrap">
+            <table class="staff-table">
+              <thead><tr><th class="col-no">#</th><th>ชื่อ – สกุล</th><th>ตำแหน่ง</th><th>หน้าที่ / สาขางาน</th></tr></thead>
+              <tbody id="staffBody"></tbody>
+            </table>
+          </div>
+          <div class="dir-foot"><button class="btn-more" id="staffMore" type="button" hidden>แสดงรายชื่อทั้งหมด</button><span id="staffCount"></span></div>
+        </div>
+        <div class="card gallery-card" id="staffGallery">
+          <div class="card-head gallery-head">
+            <div><h3>ภาพทีมบุคลากร <span class="grad-text">Stroke Unit BRH</span></h3><p>ภาพบุคลากรจากผังองค์กรหอผู้ป่วยโรคหลอดเลือดสมอง โรงพยาบาลบุรีรัมย์</p></div>
+            <img class="gallery-mascot" src="assets/mascot/suki_thumb.webp" alt="" aria-hidden="true" loading="lazy" width="441" height="520" />
+          </div>
+          <div class="staff-gallery">
+          <img src="assets/staff/staff_01.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 1" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_02.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 2" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_03.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 3" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_04.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 4" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_05.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 5" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_06.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 6" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_07.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 7" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_08.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 8" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_09.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 9" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_10.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 10" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_12.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 12" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_13.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 13" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_14.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 14" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_15.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 15" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_16.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 16" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_17.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 17" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_18.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 18" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_19.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 19" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_21.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 21" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_22.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 22" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_23.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 23" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_24.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 24" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_25.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 25" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_26.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 26" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_27.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 27" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_28.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 28" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_29.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 29" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_30.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 30" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_31.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 31" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_32.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 32" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_33.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 33" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_34.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 34" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_35.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 35" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_37.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 37" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_38.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 38" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_39.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 39" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_40.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 40" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_41.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 41" loading="lazy" width="320" height="430" />
+          <img src="assets/staff/staff_42.webp" alt="บุคลากรหอผู้ป่วยโรคหลอดเลือดสมอง คนที่ 42" loading="lazy" width="320" height="430" />
+          </div>
+        </div>
       </div>
+    </section>
 
-      <button class="btn btn-google" id="googleBtn" type="button">
-        <svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
-        เข้าสู่ระบบด้วย Google
-      </button>
+    <!-- NEWS -->
+    <section class="section section-alt" id="news">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">News &amp; Activities</span>
+            <h2>ข่าวสารและ<span class="grad-text">กิจกรรมของหอผู้ป่วย</span></h2>
+            <p>อัปเดตกิจกรรม ผลงาน และความเคลื่อนไหวของทีม</p>
+          </div>
+          <div class="source-badge" id="newsSource" data-kind="sample">ข้อมูลตัวอย่าง — รอเชื่อมข้อมูลจริงจาก Firestore</div>
+        </div>
+        <div class="news-grid" id="newsGrid"></div>
+      </div>
+    </section>
 
-      <div class="divider"><span>หรือใช้อีเมลและรหัสผ่าน</span></div>
+    <!-- BEFAST -->
+    <section class="section" id="befast">
+      <div class="container">
+        <div class="section-head center">
+          <span class="eyebrow">Stroke Symptom Checker</span>
+          <h2>สัญญาณเตือนโรคหลอดเลือดสมอง <span class="grad-text">BEFAST</span></h2>
+          <p>แตะที่อาการที่พบ เพื่อดูคำแนะนำการปฏิบัติเมื่อสงสัยภาวะหลอดเลือดสมองเฉียบพลัน</p>
+        </div>
+        <div class="befast-grid" id="befastGrid">
+          <button class="befast-card" data-key="B" aria-pressed="false"><span class="bf-letter">B</span><span class="bf-en">Balance</span><span class="bf-th">การทรงตัว</span><span class="bf-desc">เดินเซ เวียนศีรษะ ทรงตัวไม่ได้ทันที</span></button>
+          <button class="befast-card" data-key="E" aria-pressed="false"><span class="bf-letter">E</span><span class="bf-en">Eyes</span><span class="bf-th">การมองเห็น</span><span class="bf-desc">มองเห็นภาพซ้อน ตามัว หรือมองไม่เห็นทันที</span></button>
+          <button class="befast-card" data-key="F" aria-pressed="false"><span class="bf-letter">F</span><span class="bf-en">Face</span><span class="bf-th">ใบหน้า</span><span class="bf-desc">หน้าเบี้ยว มุมปากตก ยิ้มไม่เท่ากัน</span></button>
+          <button class="befast-card" data-key="A" aria-pressed="false"><span class="bf-letter">A</span><span class="bf-en">Arms</span><span class="bf-th">แขนขา</span><span class="bf-desc">แขนหรือขาอ่อนแรง ชาครึ่งซีก ยกไม่ขึ้น</span></button>
+          <button class="befast-card" data-key="S" aria-pressed="false"><span class="bf-letter">S</span><span class="bf-en">Speech</span><span class="bf-th">การพูด</span><span class="bf-desc">พูดไม่ชัด พูดไม่ได้ ฟังไม่เข้าใจทันที</span></button>
+          <button class="befast-card bf-time" data-key="T" aria-pressed="false"><span class="bf-letter">T</span><span class="bf-en">Time</span><span class="bf-th">เวลา</span><span class="bf-desc">รีบไปโรงพยาบาลทันที จดเวลาที่เริ่มมีอาการ</span></button>
+        </div>
+        <div class="befast-alert" id="befastAlert" role="alert" aria-live="assertive" hidden>
+          <div class="ba-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="34" height="34"><path d="M12 3l9.5 17h-19z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9.5v5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17.3" r="1.1" fill="currentColor"/></svg>
+          </div>
+          <div class="ba-body">
+            <h3>สงสัยโรคหลอดเลือดสมองเฉียบพลัน — เข้าสู่ระบบ <span>Stroke Fast Track</span> ทันที</h3>
+            <p id="befastFound"></p>
+            <ul class="ba-steps">
+              <li>โทร <a href="tel:1669">1669</a> หรือนำส่งโรงพยาบาลที่ใกล้ที่สุดทันที ห้ามขับรถมาเอง</li>
+              <li>จดเวลาที่ผู้ป่วยยังเป็นปกติครั้งสุดท้าย (Last seen normal) และเวลาที่เริ่มมีอาการ</li>
+              <li>งดให้อาหาร น้ำ หรือยาใดๆ ทางปาก จนกว่าจะได้รับการประเมินการกลืน</li>
+              <li>แจ้งทีม Stroke Fast Track ของโรงพยาบาล เพื่อเตรียม CT สมองและพิจารณาให้ยาละลายลิ่มเลือด</li>
+            </ul>
+          </div>
+          <a class="ba-call" href="tel:1669"><small>สายด่วนฉุกเฉิน</small><strong>1669</strong></a>
+        </div>
+        <div class="befast-mascot" aria-hidden="true">
+          <img src="assets/mascot/suki_nurse_wave.webp" alt="" loading="lazy" width="376" height="640" />
+          <span>น้องสุกี้เตือน: พบอาการแม้เพียงข้อเดียว รีบโทร <b>1669</b></span>
+        </div>
+        <p class="befast-note" id="befastHint">ยังไม่ได้เลือกอาการ · หากพบอาการผิดปกติแม้เพียงข้อเดียว ให้รีบโทร 1669</p>
+      </div>
+    </section>
 
-      <form id="loginForm" novalidate>
-        <label class="field">
-          <span>อีเมล</span>
-          <input type="email" id="loginEmail" autocomplete="username" inputmode="email" placeholder="เช่น name@hospital.go.th" required />
-        </label>
-        <label class="field">
-          <span>รหัสผ่าน</span>
-          <span class="pw-wrap">
-            <input type="password" id="loginPassword" autocomplete="current-password" placeholder="รหัสผ่านบัญชี Stroke Code Blue" required />
-            <button type="button" class="pw-toggle" id="pwToggle" aria-label="แสดงรหัสผ่าน">แสดง</button>
-          </span>
-        </label>
-        <p class="login-error" id="loginError" role="alert" hidden></p>
-        <button class="btn btn-primary btn-block" id="loginBtn" type="submit">เข้าสู่ระบบ</button>
-      </form>
+    <!-- INNOVATION -->
+    <section class="section section-innovation" id="innovation">
+      <div class="container">
+        <div class="section-head center light">
+          <span class="eyebrow">Ward IT Innovation</span>
+          <h2>นวัตกรรมดิจิทัลของหอผู้ป่วย</h2>
+          <p>พัฒนาโดยทีมพยาบาลหอผู้ป่วยโรคหลอดเลือดสมอง เพื่อความปลอดภัยของผู้ป่วยและการทำงานที่เป็นระบบ</p>
+        </div>
+        <div class="inno-grid">
+          <article class="inno-card inno-main glass-dark">
+            <div class="inno-copy">
+              <span class="inno-tag">แอปพลิเคชันประจำหน่วยงาน</span>
+              <h3>Stroke Code Blue</h3>
+              <p class="inno-sub">CPR LOG · STROKE CODE BLUE</p>
+              <p>แอปช่วยทีมกู้ชีพและบันทึกการช่วยฟื้นคืนชีพแบบเรียลไทม์ พร้อมเมนูยาและหัตถการ บันทึกเวลา CPR อัตโนมัติ ระบบตรวจสอบรถ Emergency และบันทึกทางการพยาบาล</p>
+              <ul class="inno-feats">
+                <li>จับเวลาและบันทึกเหตุการณ์ CPR ตามลำดับเวลา</li>
+                <li>เมนูยา หัตถการ และอุปกรณ์ช่วยชีวิต</li>
+                <li>ตรวจสอบรถ Emergency / Crash cart</li>
+                <li>ส่งออกบันทึก CPR เป็นเอกสาร</li>
+              </ul>
+              <a class="btn btn-light" href="https://cprbr-i6ywrn.flutterflow.app" target="_blank" rel="noopener">
+                เปิดแอป Stroke Code Blue
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </a>
+            </div>
+            <div class="inno-qr">
+              <div class="qr-box"><img src="assets/qr-stroke-code-blue.svg" alt="QR code เปิดแอป Stroke Code Blue" width="168" height="168" /></div>
+              <span>สแกนเพื่อเปิดแอป</span>
+              <small>cprbr-i6ywrn.flutterflow.app</small>
+            </div>
+          </article>
 
-      <p class="login-note">
-        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
-        ใช้บัญชีเดียวกับแอป <b>Stroke Code Blue</b>
-      </p>
-      <a class="login-back" href="/">← กลับไปหน้าเว็บไซต์</a>
+          <article class="inno-card glass-dark">
+            <div class="line-logo" aria-hidden="true">
+              <svg viewBox="0 0 48 48" width="52" height="52"><rect width="48" height="48" rx="14" fill="#06C755"/><path d="M24 11c-8 0-14.5 5.2-14.5 11.6 0 5.7 5.1 10.5 12 11.4.5.1 1.1.3 1.3.7.2.4.1.9 0 1.3l-.2 1.3c-.1.4-.3 1.5 1.3.8 1.6-.7 8.7-5.1 11.9-8.8 2.2-2.4 3.2-4.8 3.2-7.3C38.5 16.2 32 11 24 11z" fill="#fff"/><text x="24" y="26.5" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="7.2" fill="#06C755">LINE</text></svg>
+            </div>
+            <span class="inno-tag">ระบบสื่อสารในหน่วยงาน</span>
+            <h3>LINE Official Account</h3>
+            <p>ช่องทางสื่อสารและแจ้งเตือนของทีมหอผู้ป่วย ใช้กระจายข้อมูล แจ้งเตือนงานประจำ และประสานงาน Stroke Fast Track ได้อย่างรวดเร็ว</p>
+            <ul class="inno-feats">
+              <li>แจ้งเตือนงานตรวจสอบประจำ เช่น เครื่องกระตุกหัวใจ</li>
+              <li>สื่อสารข้อมูลและประกาศภายในทีม</li>
+              <li>เชื่อมโยงข้อมูลกับแอป Stroke Code Blue</li>
+            </ul>
+          </article>
+        </div>
+
+        <!-- DIP COPYRIGHT · Stroke Code Blue -->
+        <div class="dip-cert glass-dark" id="dipCopyright">
+          <div class="dip-info">
+            <span class="dip-badge">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 2.5l2.6 1.9 3.2-.2.9 3.1 2.6 1.9-1.2 3 1.2 3-2.6 1.9-.9 3.1-3.2-.2L12 22l-2.6-1.9-3.2.2-.9-3.1-2.6-1.9 1.2-3-1.2-3 2.6-1.9.9-3.1 3.2.2z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M8.6 12.2l2.3 2.3 4.5-4.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              จดแจ้งลิขสิทธิ์ · กรมทรัพย์สินทางปัญญา
+            </span>
+            <h3 class="dip-title">Stroke Code Blue <span>ได้รับหนังสือแสดงการแจ้งข้อมูลลิขสิทธิ์แล้ว</span></h3>
+            <p class="dip-lead">ผลงานนวัตกรรมของ <b>นายณัฐวุฒิ รังกลิ่น</b> ได้รับการจดแจ้งข้อมูลลิขสิทธิ์ไว้ต่อกรมทรัพย์สินทางปัญญา เมื่อวันที่ 19 ธันวาคม พ.ศ. 2569</p>
+            <dl class="dip-meta">
+              <div class="dip-meta-main"><dt>ทะเบียนข้อมูลเลขที่</dt><dd>ว1.014578</dd></div>
+              <div><dt>คำขอเลขที่</dt><dd>489704</dd></div>
+              <div><dt>ประเภทงาน</dt><dd>วรรณกรรม (โปรแกรมคอมพิวเตอร์)</dd></div>
+              <div><dt>ออกให้ ณ วันที่</dt><dd>22 ธ.ค. 2569</dd></div>
+            </dl>
+            <button class="btn dip-btn" type="button" id="dipOpen" aria-haspopup="dialog" aria-controls="dipModal">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="2.8" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+              ดูหนังสือรับรองฉบับเต็ม
+            </button>
+          </div>
+          <button class="dip-thumb" type="button" data-dip-open aria-label="ดูหนังสือแสดงการแจ้งข้อมูลลิขสิทธิ์ Stroke Code Blue ฉบับเต็ม">
+            <span class="dip-thumb-frame"><img src="assets/dip_copyright_stroke_code_blue.webp" alt="หนังสือแสดงการแจ้งข้อมูลลิขสิทธิ์ Stroke Code Blue ทะเบียนข้อมูลเลขที่ ว1.014578" width="1570" height="2107" loading="lazy" /></span>
+            <span class="dip-thumb-cap">แตะเพื่อขยายดูฉบับเต็ม</span>
+          </button>
+        </div>
+      </div>
     </section>
   </main>
 
-  <!-- ============ หน้า Admin ============ -->
-  <div class="admin" id="adminView" hidden>
-    <div class="preview-banner" id="previewBanner" hidden>
-      <b>โหมดตัวอย่างหน้าจอ</b> · แสดงข้อมูลตัวอย่างสำหรับตรวจดีไซน์เท่านั้น ไม่มีการบันทึกลง Firestore
-    </div>
-
-    <header class="topbar">
-      <div class="topbar-left">
-        <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="เปิดเมนู" aria-expanded="false">
-          <span></span><span></span><span></span>
-        </button>
-        <span class="emblem sm" id="topEmblem" aria-hidden="true">
-          <svg viewBox="0 0 48 48" width="40" height="40"><defs><linearGradient id="eg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1E3A8A"/><stop offset="1" stop-color="#4F46E5"/></linearGradient></defs><rect x="2" y="2" width="44" height="44" rx="14" fill="url(#eg2)"/><path d="M24 10c-5.2 0-9.4 4-9.4 9 0 2.2.8 4.1 2.2 5.6-.3 1.5-1.2 2.6-2.6 3.4 2 .9 4 .7 5.4-.2.6 2.6 2.3 4.4 4.4 4.4s3.8-1.8 4.4-4.4c1.4.9 3.4 1.1 5.4.2-1.4-.8-2.3-1.9-2.6-3.4 1.4-1.5 2.2-3.4 2.2-5.6 0-5-4.2-9-9.4-9z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M14 36.5h5l2-3.5 2.6 6 2.4-4.5 1.6 2h6.4" fill="none" stroke="#7DD3FC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </span>
-        <div class="topbar-title">
-          <strong>ระบบจัดการเว็บไซต์</strong>
-          <small>หอผู้ป่วยโรคหลอดเลือดสมอง · รพ.บุรีรัมย์</small>
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <div class="brand">
+          <span class="brand-emblem" aria-hidden="true"><img class="brand-mascot" src="assets/mascot/suki_thumb.webp" alt="" width="44" height="49" /></span>
+          <span class="brand-text"><strong>Stroke Unit BRH</strong><small>Smart Stroke Unit · 2566–2570</small></span>
         </div>
+        <p>หอผู้ป่วยโรคหลอดเลือดสมอง โรงพยาบาลบุรีรัมย์<br />กลุ่มการพยาบาล โรงพยาบาลบุรีรัมย์</p>
       </div>
-      <div class="topbar-right">
-        <span class="live-pill" id="livePill" data-state="connecting"><i></i><span id="livePillText">กำลังเชื่อมต่อ…</span></span>
-        <a class="btn btn-soft" href="/" target="_blank" rel="noopener">เปิดดูหน้าเว็บจริง ↗</a>
-        <div class="user-chip" id="userChip">
-          <span class="user-avatar" id="userAvatar">ผ</span>
-          <span class="user-meta"><b id="userName">ผู้ดูแลระบบ</b><small id="userEmail"></small></span>
-        </div>
-        <button class="btn btn-ghost" id="signOutBtn" type="button">ออกจากระบบ</button>
+      <div>
+        <h4>เมนูลัด</h4>
+        <ul class="footer-links">
+          <li><a href="#video">วิดีโอแนะนำ 5 นาที</a></li>
+          <li><a href="#kpi">แดชบอร์ด SMART STROKE</a></li>
+          <li><a href="#team">ผังองค์กรและทำเนียบบุคลากร</a></li>
+          <li><a href="#news">ข่าวสารและกิจกรรม</a></li>
+        </ul>
       </div>
-    </header>
+      <div>
+        <h4>ติดต่อและฉุกเฉิน</h4>
+        <ul class="footer-links">
+          <li>โรงพยาบาลบุรีรัมย์ จังหวัดบุรีรัมย์</li>
+          <li>เจ็บป่วยฉุกเฉิน โทร <a href="tel:1669">1669</a></li>
+          <li><a href="https://cprbr-i6ywrn.flutterflow.app" target="_blank" rel="noopener">แอป Stroke Code Blue</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>© 2570 หอผู้ป่วยโรคหลอดเลือดสมอง โรงพยาบาลบุรีรัมย์</span>
+      <span>SAP nurse P+ · World Standard Nursing</span>
+      <a class="admin-link" href="/admin">โหมดผู้ดูแลระบบ (Admin)</a>
+    </div>
+  </footer>
 
-    <div class="layout">
-      <aside class="sidebar" id="sidebar" aria-label="เมนูจัดการ">
-        <nav class="side-nav" role="tablist" aria-orientation="vertical">
-          <button class="side-item active" type="button" role="tab" data-tab="brand" aria-selected="true">
-            <span class="si-ic"><svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="9.5" r="1.4" fill="currentColor"/><circle cx="14.8" cy="9" r="1.4" fill="currentColor"/><circle cx="15.5" cy="14.5" r="1.4" fill="currentColor"/><path d="M12 20.5c-1.6 0-2-1.4-1-2.3.9-.8.2-2-1-2H7" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span>
-            <span class="si-tx"><b>แบรนด์และธีมสี</b><small>โลโก้ · รูปหน้าแรก · สีเว็บ</small></span>
-          </button>
-          <button class="side-item" type="button" role="tab" data-tab="kpi" aria-selected="false">
-            <span class="si-ic"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 19V9m5.3 10V5M14.7 19v-7M20 19V8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
-            <span class="si-tx"><b>แดชบอร์ด KPI</b><small>SMART STROKE</small></span>
-          </button>
-          <button class="side-item" type="button" role="tab" data-tab="staff" aria-selected="false">
-            <span class="si-ic"><svg viewBox="0 0 24 24" width="22" height="22"><circle cx="9" cy="8.5" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="16.5" cy="9.5" r="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M16 14.2c2.3.1 4 1.7 4.5 4.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>
-            <span class="si-tx"><b>บุคลากร &amp; ผังองค์กร</b><small id="sideStaffCount">ทำเนียบ 47 อัตรา</small></span>
-          </button>
-          <button class="side-item" type="button" role="tab" data-tab="news" aria-selected="false">
-            <span class="si-ic"><svg viewBox="0 0 24 24" width="22" height="22"><rect x="4" y="4.5" width="16" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 9h8M8 12.5h8M8 16h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
-            <span class="si-tx"><b>ข่าวกิจกรรม</b><small id="sideNewsCount">ข่าวและรูปกิจกรรม</small></span>
-          </button>
-          <button class="side-item" type="button" role="tab" data-tab="setup" aria-selected="false">
-            <span class="si-ic"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3M6 6l2.1 2.1M15.9 15.9L18 18M6 18l2.1-2.1M15.9 8.1L18 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></span>
-            <span class="si-tx"><b>เครื่องมือเริ่มต้น</b><small>นำเข้าข้อมูลตัวอย่าง</small></span>
-          </button>
-        </nav>
-        <div class="side-card">
-          <b>เคล็ดลับ</b>
-          <p>ทุกอย่างที่กดบันทึกในหน้านี้จะขึ้นหน้าเว็บจริงทันทีแบบเรียลไทม์</p>
-        </div>
-      </aside>
-      <div class="side-backdrop" id="sideBackdrop" hidden></div>
 
-      <main class="content">
-        <!-- ========== TAB 1: BRAND ========== -->
-        <section class="tab-panel" id="tab-brand" role="tabpanel">
-          <div class="page-head">
-            <div>
-              <span class="eyebrow">BRAND &amp; THEME</span>
-              <h2>แบรนด์และธีมสี</h2>
-              <p>เปลี่ยนโลโก้ รูปหน้าแรก โทนสี และข้อความหน้าแรกได้เองโดยไม่ต้องแก้โค้ด</p>
-            </div>
-            <div class="page-actions">
-              <span class="dirty-tag" id="brandDirty" hidden>มีการแก้ไขที่ยังไม่บันทึก</span>
-              <button class="btn btn-primary" id="brandSave" type="button">บันทึกและเผยแพร่</button>
-            </div>
-          </div>
-
-          <div class="grid-2">
-            <!-- โลโก้ -->
-            <article class="card upload-card">
-              <div class="card-head">
-                <span class="ch-ic">🏷️</span>
-                <div><h3>โลโก้หอผู้ป่วย / สัญลักษณ์</h3><p>แสดงที่แถบเมนูด้านบน ท้ายเว็บ และไอคอนแท็บเบราว์เซอร์</p></div>
-              </div>
-              <div class="upload-body">
-                <div class="logo-previews" id="logoDrop">
-                  <div class="lp-item"><span class="lp-box square" id="logoPrevSquare"><span class="lp-empty">ยังไม่มี<br />โลโก้</span></span><small>สี่เหลี่ยมมุมมน</small></div>
-                  <div class="lp-item"><span class="lp-box circle" id="logoPrevCircle"><span class="lp-empty">—</span></span><small>วงกลม</small></div>
-                </div>
-                <div class="upload-actions">
-                  <label class="btn btn-primary file-btn">
-                    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 16V5m0 0l-4 4m4-4l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 15.5V18a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-2.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-                    เลือกรูปจากคลังภาพ
-                    <input type="file" accept="image/*" id="logoFile" hidden />
-                  </label>
-                  <button class="btn btn-danger-soft" id="logoRemove" type="button">ลบโลโก้</button>
-                  <div class="url-row">
-                    <input type="url" id="logoUrl" placeholder="หรือวางลิงก์รูป https://…" inputmode="url" />
-                    <button class="btn btn-soft" id="logoUrlApply" type="button">ใช้ลิงก์</button>
-                  </div>
-                  <p class="hint">แนะนำไฟล์ PNG พื้นหลังโปร่งใส · ระบบย่อขนาดให้อัตโนมัติ</p>
-                </div>
-              </div>
-            </article>
-
-            <!-- รูปหน้าแรก -->
-            <article class="card upload-card">
-              <div class="card-head">
-                <span class="ch-ic">🖼️</span>
-                <div><h3>รูปแบนเนอร์หน้าแรก (Hero Image)</h3><p>แสดงในการ์ดวิสัยทัศน์ด้านขวาของหน้าแรก</p></div>
-              </div>
-              <div class="hero-preview" id="heroDrop">
-                <img id="heroPrevImg" alt="" hidden />
-                <div class="hp-empty" id="heroPrevEmpty">
-                  <svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="9" cy="10" r="1.8" fill="currentColor"/><path d="M5 17l4.5-4.5 3 3 3-3L19 17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
-                  <span>ยังไม่มีรูปแบนเนอร์ · อัตราส่วน 16:9</span>
-                </div>
-              </div>
-              <div class="upload-actions row">
-                <label class="btn btn-primary file-btn">
-                  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 16V5m0 0l-4 4m4-4l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 15.5V18a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-2.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-                  เลือกรูปจากคลังภาพ
-                  <input type="file" accept="image/*" id="heroFile" hidden />
-                </label>
-                <button class="btn btn-danger-soft" id="heroRemove" type="button">ลบรูป</button>
-              </div>
-              <div class="url-row">
-                <input type="url" id="heroUrl" placeholder="หรือวางลิงก์รูป https://…" inputmode="url" />
-                <button class="btn btn-soft" id="heroUrlApply" type="button">ใช้ลิงก์</button>
-              </div>
-            </article>
-          </div>
-
-          <!-- ธีมสี -->
-          <article class="card">
-            <div class="card-head">
-              <span class="ch-ic">🎨</span>
-              <div><h3>เลือกชุดธีมสีสำเร็จรูป</h3><p>แตะการ์ดเพื่อดูตัวอย่างสีทันที แล้วกด “บันทึกและเผยแพร่”</p></div>
-            </div>
-            <div class="preset-grid" id="presetGrid" role="radiogroup" aria-label="ชุดธีมสี"></div>
-
-            <div class="custom-colors">
-              <div class="cc-head">
-                <div><h4>จิ้มสีเอง (Custom)</h4><p>แตะวงกลมสีเพื่อเลือกสีที่ต้องการ</p></div>
-                <button class="btn btn-soft" id="colorReset" type="button">↺ คืนค่าสีเริ่มต้น</button>
-              </div>
-              <div class="cc-grid">
-                <label class="cc-item"><input type="color" id="primaryColor" value="#1E3A8A" /><span class="cc-tx"><b>สีหลัก</b><small>หัวข้อ · ปุ่ม · แถบเน้น</small><code id="primaryHex">#1E3A8A</code></span></label>
-                <label class="cc-item"><input type="color" id="secondaryColor" value="#0284C7" /><span class="cc-tx"><b>สีรอง</b><small>ไล่สี · ไอคอน · กราฟ</small><code id="secondaryHex">#0284C7</code></span></label>
-                <label class="cc-item"><input type="color" id="accentColor" value="#4F46E5" /><span class="cc-tx"><b>สีเน้น</b><small>ไล่สีปุ่ม · เส้นกราฟ</small><code id="accentHex">#4F46E5</code></span></label>
-                <div class="cc-strip" aria-label="แถบตัวอย่างสี">
-                  <span class="strip-label">ตัวอย่าง</span>
-                  <span class="strip-bar" id="stripBar"></span>
-                  <span class="strip-btn" id="stripBtn">ปุ่มตัวอย่าง</span>
-                </div>
-              </div>
-            </div>
-          </article>
-
-          <!-- ข้อความหน้าแรก -->
-          <article class="card">
-            <div class="card-head">
-              <span class="ch-ic">✍️</span>
-              <div><h3>ข้อความหน้าแรก &amp; วิดีโอ 5 นาที</h3><p>เว้นว่างไว้ = ใช้ข้อความเดิมของเว็บไซต์</p></div>
-            </div>
-            <div class="form-grid">
-              <label class="field"><span>ชื่อหน่วยงาน (แสดงข้างโลโก้)</span><input type="text" id="unitName" placeholder="Stroke Unit BRH" /></label>
-              <label class="field"><span>ป้ายหัวข้อหน้าแรก</span><input type="text" id="heroBadge" placeholder="Smart Stroke Unit · 2566–2570" /></label>
-              <label class="field span-2"><span>วิสัยทัศน์องค์กรพยาบาล 2570</span><textarea id="vision" rows="2" placeholder="เป็นองค์กรพยาบาลชั้นเลิศด้านบริการพยาบาลระดับตติยภูมิและเวชศาสตร์การกีฬาในระดับประเทศ"></textarea></label>
-              <label class="field"><span>ค่านิยมหลัก</span><input type="text" id="coreValue" placeholder="SAP nurse P+" /></label>
-              <label class="field"><span>คำอธิบายค่านิยม</span><input type="text" id="coreValueSub" placeholder="World Standard Nursing" /></label>
-              <label class="field span-2"><span>ลิงก์วิดีโอ YouTube 5 นาที</span>
-                <input type="url" id="youtubeUrl" placeholder="https://www.youtube.com/watch?v=…" inputmode="url" />
-                <small class="field-note" id="youtubeNote">รองรับลิงก์ youtube.com, youtu.be และ YouTube Shorts</small>
-              </label>
-              <label class="field span-2"><span>ข้อความประกาศด่วน (แถบประกาศใต้เมนู)</span><input type="text" id="announcement" placeholder="เช่น ขอเชิญร่วมกิจกรรมสัปดาห์รณรงค์โรคหลอดเลือดสมอง…" /></label>
-            </div>
-          <article class="card" id="tributeCard">
-            <div class="card-head">
-              <span class="ch-ic">🕯️</span>
-              <div><h3>Popup ถวายอาลัย</h3><p>แสดงภาพถวายอาลัยเมื่อผู้เข้าชมเปิดเว็บไซต์ (ครั้งแรกของแต่ละ session) · ค่าเริ่มต้นคือเปิด</p></div>
-            </div>
-            <div class="form-grid">
-              <label class="field check-field span-2"><span>เปิดใช้งาน Popup ถวายอาลัย</span><span class="switch"><input type="checkbox" id="tributePopupEnabled" checked /><i></i></span></label>
-            </div>
-            <p class="hint" id="tributeStateNote">บันทึกพร้อมปุ่ม "บันทึกและเผยแพร่" ของแท็บนี้</p>
-          </article>
-
-            <div class="card-foot">
-              <span class="dirty-tag" id="brandDirty2" hidden>มีการแก้ไขที่ยังไม่บันทึก</span>
-              <button class="btn btn-primary" id="brandSave2" type="button">บันทึกและเผยแพร่</button>
-            </div>
-          </article>
-        </section>
-
-        <!-- ========== TAB 2: KPI ========== -->
-        <section class="tab-panel" id="tab-kpi" role="tabpanel" hidden>
-          <div class="page-head">
-            <div>
-              <span class="eyebrow">SMART STROKE DASHBOARD</span>
-              <h2>แดชบอร์ด KPI</h2>
-              <p>กรอกตัวเลขแล้วกดบันทึก หน้าเว็บจริงจะอัปเดตทันที</p>
-            </div>
-            <div class="page-actions">
-              <span class="dirty-tag" id="kpiDirty" hidden>มีการแก้ไขที่ยังไม่บันทึก</span>
-              <button class="btn btn-primary" id="kpiSave" type="button">บันทึก KPI</button>
-            </div>
-          </div>
-
-          <article class="card">
-            <div class="card-head"><span class="ch-ic">📊</span><div><h3>ตัวชี้วัดหลัก</h3><p>ระบบจะเทียบกับเป้าหมายและแสดง “ผ่านเกณฑ์ / ต้องติดตาม” ให้อัตโนมัติ</p></div></div>
-            <div class="kpi-form" id="kpiForm">
-              <div class="kf-row"><div class="kf-name"><b>Door-to-CT</b><small>ค่ามัธยฐาน · ยิ่งน้อยยิ่งดี</small></div><label class="field"><span>ผลงาน (นาที)</span><input type="number" step="any" inputmode="decimal" data-kpi="doorToCt" /></label><label class="field"><span>เป้าหมาย ≤ (นาที)</span><input type="number" step="any" inputmode="decimal" data-kpi="doorToCtTarget" /></label><span class="kf-status" data-kf="ct"></span></div>
-              <div class="kf-row"><div class="kf-name"><b>Door-to-Needle</b><small>ค่ามัธยฐาน · ยิ่งน้อยยิ่งดี</small></div><label class="field"><span>ผลงาน (นาที)</span><input type="number" step="any" inputmode="decimal" data-kpi="doorToNeedle" /></label><label class="field"><span>เป้าหมาย ≤ (นาที)</span><input type="number" step="any" inputmode="decimal" data-kpi="doorToNeedleTarget" /></label><span class="kf-status" data-kf="dn"></span></div>
-              <div class="kf-row"><div class="kf-name"><b>อัตราได้รับยา rt-PA</b><small>ยิ่งมากยิ่งดี</small></div><label class="field"><span>ผลงาน (%)</span><input type="number" step="any" inputmode="decimal" data-kpi="rtpaRate" /></label><label class="field"><span>เป้าหมาย ≥ (%)</span><input type="number" step="any" inputmode="decimal" data-kpi="rtpaTarget" /></label><span class="kf-status" data-kf="rtpa"></span></div>
-              <div class="kf-row"><div class="kf-name"><b>จำนวนผู้ป่วยรับใหม่</b><small>ข้อมูลสะสม</small></div><label class="field"><span>จำนวน (ราย)</span><input type="number" step="1" inputmode="numeric" data-kpi="admissions" /></label><label class="field"><span>ช่วงเวลาที่รายงาน</span><input type="text" data-kpi="admissionsPeriod" placeholder="ปีงบประมาณ 2569" /></label><span class="kf-status neutral">ข้อมูลสะสม</span></div>
-              <div class="kf-row"><div class="kf-name"><b>ความพึงพอใจผู้ป่วยและญาติ</b><small>ยิ่งมากยิ่งดี</small></div><label class="field"><span>ผลงาน (%)</span><input type="number" step="any" inputmode="decimal" data-kpi="satisfaction" /></label><label class="field"><span>เป้าหมาย ≥ (%)</span><input type="number" step="any" inputmode="decimal" data-kpi="satisfactionTarget" /></label><span class="kf-status" data-kf="sat"></span></div>
-              <div class="kf-row"><div class="kf-name"><b>เข้าถึง Stroke Fast Track</b><small>ยิ่งมากยิ่งดี</small></div><label class="field"><span>ผลงาน (%)</span><input type="number" step="any" inputmode="decimal" data-kpi="fastTrackRate" /></label><label class="field"><span>เป้าหมาย ≥ (%)</span><input type="number" step="any" inputmode="decimal" data-kpi="fastTrackTarget" /></label><span class="kf-status" data-kf="ft"></span></div>
-            </div>
-          </article>
-
-          <article class="card">
-            <div class="card-head"><span class="ch-ic">📈</span><div><h3>กราฟแนวโน้มรายเดือน</h3><p>แท่ง = จำนวนผู้ป่วยรับใหม่ · เส้น = Door-to-Needle (นาที)</p></div></div>
-            <div class="month-table" id="monthTable"></div>
-            <div class="month-actions">
-              <button class="btn btn-soft" id="monthAdd" type="button">+ เพิ่มเดือน</button>
-              <span class="hint">แนะนำ 6 เดือนล่าสุด · เลื่อนลำดับจากบนลงล่างตามที่แสดงบนกราฟ</span>
-            </div>
-            <div class="card-foot">
-              <button class="btn btn-primary" id="kpiSave2" type="button">บันทึก KPI</button>
-            </div>
-          </article>
-        </section>
-
-        <!-- ========== TAB 3: STAFF ========== -->
-        <section class="tab-panel" id="tab-staff" role="tabpanel" hidden>
-          <div class="page-head">
-            <div>
-              <span class="eyebrow">TEAM &amp; ORGANIZATION</span>
-              <h2>บุคลากร &amp; ผังองค์กร</h2>
-              <p>เพิ่ม แก้ไข หรือลบรายชื่อ · ผังองค์กรบนหน้าเว็บจัดตามกลุ่มและหน้าที่พิเศษอัตโนมัติ</p>
-            </div>
-            <div class="page-actions">
-              <button class="btn btn-primary" id="staffAdd" type="button">+ เพิ่มบุคลากร</button>
-            </div>
-          </div>
-          <div class="mini-metrics" id="staffMini"></div>
-          <article class="card">
-            <div class="list-toolbar">
-              <div class="seg" id="staffRoleSeg" role="tablist">
-                <button class="seg-btn active" type="button" data-role="ALL">ทั้งหมด</button>
-                <button class="seg-btn" type="button" data-role="HN">HN</button>
-                <button class="seg-btn" type="button" data-role="RN">RN</button>
-                <button class="seg-btn" type="button" data-role="PN">PN</button>
-                <button class="seg-btn" type="button" data-role="NA">NA</button>
-              </div>
-              <label class="search"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 16l4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input type="search" id="staffSearch" placeholder="ค้นหาชื่อ ตำแหน่ง หรือหน้าที่…" /></label>
-            </div>
-            <div class="data-list" id="staffList"></div>
-          </article>
-        </section>
-
-        <!-- ========== TAB 4: NEWS ========== -->
-        <section class="tab-panel" id="tab-news" role="tabpanel" hidden>
-          <div class="page-head">
-            <div>
-              <span class="eyebrow">NEWS &amp; ACTIVITIES</span>
-              <h2>ข่าวกิจกรรม</h2>
-              <p>เพิ่มข่าวพร้อมรูปกิจกรรมจากคลังภาพ iPad · เรียงจากวันที่ล่าสุดอัตโนมัติ</p>
-            </div>
-            <div class="page-actions">
-              <button class="btn btn-primary" id="newsAdd" type="button">+ เพิ่มข่าวใหม่</button>
-            </div>
-          </div>
-          <div class="news-admin-grid" id="newsList"></div>
-        </section>
-
-        <!-- ========== TAB 5: SETUP ========== -->
-        <section class="tab-panel" id="tab-setup" role="tabpanel" hidden>
-          <div class="page-head">
-            <div>
-              <span class="eyebrow">QUICK SETUP</span>
-              <h2>เครื่องมือเริ่มต้น</h2>
-              <p>นำเข้าข้อมูลตัวอย่างลง Firestore เพื่อเริ่มแก้ไขได้ทันทีโดยไม่ต้องเริ่มจากหน้าว่าง</p>
-            </div>
-          </div>
-          <div class="setup-status" id="setupStatus"></div>
-          <article class="card seed-card">
-            <div class="seed-left">
-              <span class="ch-ic big">🚀</span>
-              <div>
-                <h3>นำเข้าข้อมูลตัวอย่างทั้งหมดลง Firestore</h3>
-                <p>สร้างข้อมูลตั้งต้นให้ครบ 4 ส่วน: แบรนด์และธีมสี · แดชบอร์ด KPI · บุคลากร 47 อัตรา · ข่าวกิจกรรม 3 ข่าว</p>
-                <ul class="seed-list">
-                  <li>ส่วนที่<b>มีข้อมูลอยู่แล้วจะไม่ถูกเขียนทับ</b> ข้อมูลที่แก้ไว้จึงปลอดภัย</li>
-                  <li>หลังนำเข้า สามารถแก้ชื่อ อัปโหลดรูป และเปลี่ยนสีได้จากแท็บต่างๆ</li>
-                </ul>
-              </div>
-            </div>
-            <button class="btn btn-primary btn-lg" id="seedBtn" type="button">นำเข้าข้อมูลตัวอย่างทั้งหมดลง Firestore</button>
-          </article>
-          <article class="card">
-            <div class="card-head"><span class="ch-ic">🔐</span><div><h3>ความปลอดภัย</h3><p>หน้านี้เข้าได้เฉพาะผู้ที่เข้าสู่ระบบด้วยบัญชี Stroke Code Blue เท่านั้น</p></div></div>
-            <p class="hint">คำแนะนำ: ก่อนเปิดใช้จริง ควรตั้งกฎ Firestore ให้เขียนข้อมูล <code>ward_*</code> ได้เฉพาะผู้ใช้ที่เข้าสู่ระบบแล้ว</p>
-          </article>
-        </section>
-      </main>
+  <!-- TRIBUTE POPUP -->
+  <div class="tribute-modal" id="tributeModal" role="dialog" aria-modal="true" aria-label="ถวายอาลัย" hidden>
+    <div class="tribute-backdrop" data-tribute-close></div>
+    <div class="tribute-dialog">
+      <button class="tribute-close" type="button" data-tribute-close aria-label="ปิด">×</button>
+      <div class="tribute-frame">
+        <img src="assets/tribute_banner.webp" alt="สถิตในดวงใจตราบนิรันดร์ สมเด็จพระเจ้าลูกเธอ เจ้าฟ้าพัชรกิติยาภา นเรนทิราเทพยวดี กรมหลวงราชสาริณีสิริพัชร มหาวัชรราชธิดา" width="1868" height="876" />
+      </div>
+      <button class="tribute-enter" type="button" data-tribute-close>เข้าสู่เว็บไซต์</button>
     </div>
   </div>
 
-  <!-- ============ Modal บุคลากร ============ -->
-  <div class="modal" id="staffModal" hidden role="dialog" aria-modal="true" aria-labelledby="staffModalTitle">
-    <div class="modal-card">
-      <div class="modal-head"><h3 id="staffModalTitle">เพิ่มบุคลากร</h3><button class="icon-btn" type="button" data-close="staffModal" aria-label="ปิด">✕</button></div>
-      <form id="staffForm" class="modal-body" novalidate>
-        <div class="avatar-upload">
-          <span class="au-prev" id="staffPhotoPrev"><span>รูป</span></span>
-          <div class="au-actions">
-            <label class="btn btn-soft file-btn">เลือกรูปโปรไฟล์<input type="file" accept="image/*" id="staffPhotoFile" hidden /></label>
-            <button class="btn btn-danger-soft" id="staffPhotoRemove" type="button">ลบรูป</button>
-          </div>
+  <!-- DIP CERTIFICATE LIGHTBOX -->
+  <div class="dip-modal" id="dipModal" role="dialog" aria-modal="true" aria-labelledby="dipModalTitle" hidden>
+    <div class="dip-modal-backdrop" data-dip-close></div>
+    <div class="dip-modal-dialog">
+      <div class="dip-modal-head">
+        <div>
+          <strong id="dipModalTitle">หนังสือแสดงการแจ้งข้อมูลลิขสิทธิ์ · Stroke Code Blue</strong>
+          <small>ทะเบียนข้อมูลเลขที่ ว1.014578 · คำขอแจ้งข้อมูลเลขที่ 489704 · กรมทรัพย์สินทางปัญญา</small>
         </div>
-        <div class="form-grid">
-          <label class="field span-2"><span>ชื่อ-สกุล *</span><input type="text" id="staffName" required placeholder="เช่น น.ส.วิไลพร คำจันทร์วงศ์" /></label>
-          <label class="field"><span>ตำแหน่ง</span><input type="text" id="staffPosition" placeholder="เช่น พยาบาลวิชาชีพชำนาญการ" /></label>
-          <label class="field"><span>กลุ่ม *</span>
-            <select id="staffRole">
-              <option value="HN">HN · หัวหน้าหอผู้ป่วย</option>
-              <option value="RN" selected>RN · พยาบาลวิชาชีพ</option>
-              <option value="PN">PN · ผู้ช่วยพยาบาล</option>
-              <option value="NA">NA · พนักงานช่วยเหลือคนไข้</option>
-            </select>
-          </label>
-          <label class="field span-2"><span>ความเชี่ยวชาญ / หน้าที่พิเศษ</span><input type="text" id="staffDuty" placeholder="เช่น Stroke Coordinator (ผู้ประสานงานโรคหลอดเลือดสมอง)" /><small class="field-note">หากมีคำว่า “ผู้ประสานงาน” หรือ “IT &amp; นวัตกรรม” จะแสดงในผังองค์กรช่องนั้น</small></label>
-          <label class="field"><span>ลำดับแสดงผล</span><input type="number" id="staffOrder" inputmode="numeric" step="1" placeholder="1" /></label>
-          <label class="field check-field"><span>แสดงบนหน้าเว็บ</span><span class="switch"><input type="checkbox" id="staffActive" checked /><i></i></span></label>
-        </div>
-      </form>
-      <div class="modal-foot"><button class="btn btn-ghost" type="button" data-close="staffModal">ยกเลิก</button><button class="btn btn-primary" id="staffSave" type="button">บันทึกบุคลากร</button></div>
+        <button class="dip-modal-close" type="button" data-dip-close aria-label="ปิด">×</button>
+      </div>
+      <div class="dip-modal-body">
+        <img src="assets/dip_copyright_stroke_code_blue.webp" alt="หนังสือแสดงการแจ้งข้อมูลลิขสิทธิ์ Stroke Code Blue ทะเบียนข้อมูลเลขที่ ว1.014578 ออกให้แก่ นายณัฐวุฒิ รังกลิ่น" width="1570" height="2107" />
+      </div>
     </div>
   </div>
 
-  <!-- ============ Modal ข่าว ============ -->
-  <div class="modal" id="newsModal" hidden role="dialog" aria-modal="true" aria-labelledby="newsModalTitle">
-    <div class="modal-card wide">
-      <div class="modal-head"><h3 id="newsModalTitle">เพิ่มข่าวใหม่</h3><button class="icon-btn" type="button" data-close="newsModal" aria-label="ปิด">✕</button></div>
-      <form id="newsForm" class="modal-body" novalidate>
-        <div class="news-upload">
-          <div class="nu-prev" id="newsImgPrev"><span>รูปกิจกรรม 16:9</span></div>
-          <div class="au-actions">
-            <label class="btn btn-soft file-btn">เลือกรูปกิจกรรมจากคลังภาพ<input type="file" accept="image/*" id="newsImgFile" hidden /></label>
-            <button class="btn btn-danger-soft" id="newsImgRemove" type="button">ลบรูป</button>
-          </div>
-        </div>
-        <div class="form-grid">
-          <label class="field span-2"><span>หัวข้อข่าว *</span><input type="text" id="newsTitle" required /></label>
-          <label class="field"><span>หมวดหมู่</span><input type="text" id="newsCategory" list="newsCats" placeholder="ข่าวกิจกรรม" /><datalist id="newsCats"><option value="พัฒนาคุณภาพ"></option><option value="สุขศึกษา"></option><option value="นวัตกรรม"></option><option value="อบรมวิชาการ"></option><option value="กิจกรรมหอผู้ป่วย"></option></datalist></label>
-          <label class="field"><span>วันที่</span><input type="date" id="newsDate" /></label>
-          <label class="field span-2"><span>เนื้อหาย่อ</span><textarea id="newsSummary" rows="3"></textarea></label>
-          <label class="field span-2"><span>ลิงก์อ่านรายละเอียด (ถ้ามี)</span><input type="url" id="newsLink" inputmode="url" placeholder="https://…" /></label>
-          <label class="field check-field"><span>เผยแพร่บนหน้าเว็บ</span><span class="switch"><input type="checkbox" id="newsPublished" checked /><i></i></span></label>
-        </div>
-      </form>
-      <div class="modal-foot"><button class="btn btn-ghost" type="button" data-close="newsModal">ยกเลิก</button><button class="btn btn-primary" id="newsSave" type="button">บันทึกข่าว</button></div>
-    </div>
-  </div>
-
-  <!-- ============ ยืนยัน ============ -->
-  <div class="modal" id="confirmModal" hidden role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">
-    <div class="modal-card small">
-      <div class="modal-body confirm-body"><h3 id="confirmTitle">ยืนยันการลบ</h3><p id="confirmText"></p></div>
-      <div class="modal-foot"><button class="btn btn-ghost" type="button" data-close="confirmModal">ยกเลิก</button><button class="btn btn-danger" id="confirmOk" type="button">ลบ</button></div>
-    </div>
-  </div>
-
-  <div class="toasts" id="toasts" aria-live="polite"></div>
-  <div class="busy" id="busy" hidden><div class="boot-spin"></div><span id="busyText">กำลังบันทึก…</span></div>
-<!-- กล่องจัดการรูปภาพหน้าแรก (Hero) -->
-<section class="admin-card" style="background:#fff; padding:20px; border-radius:12px; margin:24px auto; max-width:900px; box-shadow:0 2px 10px rgba(0,0,0,0.08);">
-  <h3 style="margin-top:0; color:#492B54;">🖼️ จัดการรูปภาพส่วนบน (Hero & โลโก้)</h3>
-  <p style="font-size:0.9rem; color:#666;">วางลิงก์รูปภาพ (URL) แล้วกดบันทึก หน้าเว็บหลักจะเปลี่ยนทันทีโดยไม่ต้องแก้โค้ด</p>
-
-  <label style="display:block; margin-top:12px; font-weight:600;">ภาพพื้นหลังตึก / แบนเนอร์</label>
-  <input id="adminHeroBg" type="url" placeholder="https://..." style="width:100%; padding:10px; border:1px solid #ccc; border-radius:8px; margin-top:4px;">
-
-  <label style="display:block; margin-top:12px; font-weight:600;">โลโก้ที่ 1 (วงซ้าย)</label>
-  <input id="adminHeroLogo1" type="url" placeholder="https://..." style="width:100%; padding:10px; border:1px solid #ccc; border-radius:8px; margin-top:4px;">
-
-  <label style="display:block; margin-top:12px; font-weight:600;">โลโก้ที่ 2 (วงกลาง)</label>
-  <input id="adminHeroLogo2" type="url" placeholder="https://..." style="width:100%; padding:10px; border:1px solid #ccc; border-radius:8px; margin-top:4px;">
-
-  <label style="display:block; margin-top:12px; font-weight:600;">โลโก้ที่ 3 (วงขวา)</label>
-  <input id="adminHeroLogo3" type="url" placeholder="https://..." style="width:100%; padding:10px; border:1px solid #ccc; border-radius:8px; margin-top:4px;">
-
-  <button id="saveHeroImagesBtn" type="button" style="margin-top:16px; background:#492B54; color:#F8E6C3; border:none; padding:12px 24px; border-radius:8px; font-weight:600; cursor:pointer;">
-    💾 บันทึกรูปภาพหน้าแรก
-  </button>
-  <span id="heroSaveStatus" style="margin-left:12px; font-size:0.9rem; color:green;"></span>
-</section>
-  <script type="module" src="admin.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
