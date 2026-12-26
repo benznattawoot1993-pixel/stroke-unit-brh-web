@@ -141,6 +141,13 @@
       if (!el) return;
       var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+      // เนื้อหาที่โหลดทีหลัง (รูป/ข้อมูล) อาจทำให้ตำแหน่งเลื่อน จึงตรวจซ้ำและปรับให้ตรงหัวข้อ
+      [900, 1800, 2800].forEach(function (ms) {
+        setTimeout(function () {
+          var top = el.getBoundingClientRect().top;
+          if (Math.abs(top - 96) > 24 && top > -20) el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+        }, ms);
+      });
     }
     root.querySelectorAll(".stk-act").forEach(function (btn) {
       btn.addEventListener("click", function () {
