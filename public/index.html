@@ -380,12 +380,13 @@
 (function () {
   const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ5YH34hAvN2W5HZ7fIL-XLrfhWiTQC36cSeCXDL3dPsD-mdNBP4oU3Y7_h4KGm5laqnZ1ubls-vjmx/pub?gid=1926455881&single=true&output=csv";
 
-  // คู่สีสำหรับ 4 เส้น (A=วันที่, G=ยอดรวม, J=ประเภท5, K=ประเภท4, L=ประเภท3)
+  // หากในชีตจริง คอลัมน์อยู่คนละช่อง สามารถแก้เลขด้านล่างได้ (A=0, B=1, C=2, ..., G=6, J=9, K=10, L=11)
+  const DATE_COL = 0; // คอลัมน์ A
   const SERIES = [
-    { key: "total", label: "ยอดรวม",   colIndex: 6,  color: "#00D4FF", width: 3.5 },
-    { key: "t3",    label: "ประเภท 3", colIndex: 11, color: "#B84DFF", width: 2.3 },
-    { key: "t5",    label: "ประเภท 5", colIndex: 9,  color: "#FF3366", width: 2.3 },
-    { key: "t4",    label: "ประเภท 4", colIndex: 10, color: "#FFD600", width: 2.3 }
+    { key: "total", label: "ยอดรวม",   colIndex: 6,  color: "#00D4FF", width: 3.5 }, // G
+    { key: "t3",    label: "ประเภท 3", colIndex: 11, color: "#B84DFF", width: 2.3 }, // L
+    { key: "t5",    label: "ประเภท 5", colIndex: 9,  color: "#FF3366", width: 2.3 }, // J
+    { key: "t4",    label: "ประเภท 4", colIndex: 10, color: "#FFD600", width: 2.3 }  // K
   ];
 
   const svg = document.getElementById("electric-chart");
@@ -413,10 +414,7 @@
         cell += ch;
       }
     }
-    if (cell !== "" || row.length > 0) {
-      row.push(cell.trim());
-      rows.push(row);
-    }
+    if (cell !== "" || row.length > 0) { row.push(cell.trim()); rows.push(row); }
     return rows;
   }
 
@@ -446,7 +444,6 @@
   }
 
   let activeKey = null;
-
   function setEnergized(key) {
     activeKey = (activeKey === key) ? null : key;
     document.querySelectorAll(".chart-line-group").forEach(g => {
@@ -468,17 +465,22 @@
       const rows = parseCSV(csvText);
       const dailyMap = new Map();
 
-      // จัดกลุ่มตามวันที่ (คอลัมน์ A) และหาค่าเฉลี่ยรายวัน
-      rows.slice(1).forEach(r => {
-        const dateStr = (r[0] || "").trim();
-        if (!dateStr || !/\d/.test(dateStr)) return;
-        const totalVal = toNum(r[6]);
-        if (isNaN(totalVal) || totalVal <= 0) return; // ตัดวันที่ยังไม่มียอด/เป็น 0
-
-        if (!dailyMap.has(dateStr)) {
-          dailyMap.set(dateStr, { label: dateStr, vals: { total: [], t5: [], t4: [], t3: [] } });
+      // ไล่ทุกแถวที่มีรูปแบบวันที่ (เช่น 1/12/2026 หรือ 1/12) และจำวันที่ล่าสุดไว้กรณีผสานเซลล์
+      let lastDate = "";
+      rows.forEach(r => {
+        const rawDate = (r[DATE_COL] || "").trim();
+        if (/\d{1,2}\/\d{1,2}/.test(rawDate)) {
+          lastDate = rawDate;
         }
-        const entry = dailyMap.get(dateStr);
+        if (!lastDate) return;
+
+        const totalVal = toNum(r[6]);
+        if (isNaN(totalVal) || totalVal <= 0) return;
+
+        if (!dailyMap.has(lastDate)) {
+          dailyMap.set(lastDate, { label: lastDate, vals: { total: [], t5: [], t4: [], t3: [] } });
+        }
+        const entry = dailyMap.get(lastDate);
         SERIES.forEach(s => {
           const val = toNum(r[s.colIndex]);
           if (!isNaN(val)) entry.vals[s.key].push(val);
@@ -496,15 +498,17 @@
         };
       });
 
-      if (data.length === 0) {
-        statusEl.textContent = "ไม่พบข้อมูลตัวเลขในชีตนี้ครับ";
+      if (data.length <= 1) {
+        statusEl.style.display = "block";
+        statusEl.innerHTML = `พบข้อมูล ${data.length} วัน<br><small>ตัวอย่างแถวแรกที่อ่านได้: ${JSON.stringify(rows.slice(0, 3))}</small>`;
         return;
       }
 
       statusEl.style.display = "none";
       svg.style.display = "block";
+      svg.innerHTML = "";
+      legendEl.innerHTML = "";
 
-      // สร้างปุ่ม Legend ด้านบน
       SERIES.forEach(s => {
         const btn = document.createElement("button");
         btn.className = "legend-btn";
@@ -514,7 +518,6 @@
         legendEl.appendChild(btn);
       });
 
-      // ขนาดพื้นที่วาด SVG
       const W = 820, H = 310;
       const pad = { top: 20, right: 24, bottom: 52, left: 42 };
       const innerW = W - pad.left - pad.right;
@@ -533,7 +536,6 @@
         return node;
       };
 
-      // เส้นตารางแนวนอน + ตัวเลขแกน Y
       const steps = 5;
       for (let i = 0; i <= steps; i++) {
         const v = (maxVal / steps) * i;
@@ -550,7 +552,6 @@
         svg.appendChild(txt);
       }
 
-      // ป้ายวันที่แกน X
       data.forEach((d, i) => {
         const x = xPos(i);
         const showEvery = data.length > 18 ? 2 : 1;
@@ -566,40 +567,22 @@
         }
       });
 
-      // วาดเส้นทั้ง 4 เส้น + เส้นกระแสไฟวิ่ง
       SERIES.forEach(s => {
         const pts = data.map((d, i) => d[s.key] !== null ? { x: xPos(i), y: yPos(d[s.key]), val: d[s.key], label: d.label } : null).filter(Boolean);
         const pathD = makeSmoothPath(pts);
-
         const group = el("g", { class: "chart-line-group", "data-key": s.key });
 
-        // เส้นใสหนาไว้ช่วยให้ใช้นิ้วแตะง่ายขึ้น
+        group.appendChild(el("path", { d: pathD, fill: "none", stroke: "transparent", "stroke-width": 20 }));
         group.appendChild(el("path", {
-          d: pathD, fill: "none", stroke: "transparent", "stroke-width": 20
-        }));
-
-        // เส้นหลัก
-        group.appendChild(el("path", {
-          d: pathD,
-          class: "chart-line-base",
-          stroke: s.color,
-          "stroke-width": s.width,
+          d: pathD, class: "chart-line-base", stroke: s.color, "stroke-width": s.width,
           style: `filter: drop-shadow(0 0 4px ${s.color}88);`
         }));
-
-        // เส้นกระแสไฟสีขาวแกนกลาง
         group.appendChild(el("path", {
-          d: pathD,
-          class: "chart-line-pulse",
-          "stroke-width": Math.max(2.2, s.width - 0.5)
+          d: pathD, class: "chart-line-pulse", "stroke-width": Math.max(2.2, s.width - 0.5)
         }));
 
-        // จุดกลมเล็กๆ บนเส้น
         pts.forEach(p => {
-          const dot = el("circle", {
-            cx: p.x, cy: p.y, r: 3.5,
-            fill: s.color, stroke: "#0A2540", "stroke-width": 1.2
-          });
+          const dot = el("circle", { cx: p.x, cy: p.y, r: 3.5, fill: s.color, stroke: "#0A2540", "stroke-width": 1.2 });
           dot.addEventListener("mouseenter", (e) => {
             tooltipEl.innerHTML = `<strong>${p.label}</strong><br>${s.label}: <span style="color:${s.color};font-weight:700;">${p.val.toFixed(2)}</span>`;
             tooltipEl.style.opacity = 1;
@@ -611,7 +594,6 @@
           group.appendChild(dot);
         });
 
-        // แตะ/คลิกเพื่อจุดกระแสไฟวิ่ง
         group.addEventListener("click", () => setEnergized(s.key));
         svg.appendChild(group);
       });
