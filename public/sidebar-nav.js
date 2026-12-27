@@ -13,6 +13,7 @@
     "assignment-map": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M8 8h3v3H8zM13 8h3v3h-3zM8 13h3v3H8zM13 13h3v3h-3z"/></svg>',
     "number-book": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5"/><path d="M9 7.5h7M9 11h5"/></svg>',
     feedback: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3.5 2.6 5.3 5.9.9-4.2 4.1 1 5.8L12 16.9l-5.3 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg>',
+    documents: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h7l4 4V20a.5.5 0 0 1-.5.5h-10A.5.5 0 0 1 7 20z"/><path d="M14 3.5V8h4"/><path d="M9.5 12h5M9.5 15.5h5"/></svg>',
     admin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>',
     chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 6-6 6 6 6"/></svg>'
   };
@@ -23,6 +24,7 @@
     { id: "staff", label: "บุคลากร", sub: "ทำเนียบทีม · ผังองค์กร", hash: "#staff" },
     { id: "news", label: "ภาพกิจกรรม & สุขศึกษา", sub: "ภาพสดจากกลุ่ม LINE", hash: "#news" },
     { id: "innovations", label: "นวัตกรรม", sub: "Stroke Code Blue · LINE OA", hash: "#innovations" },
+    { id: "documents", label: "คลังเอกสาร", sub: "แนวทางปฏิบัติ · แบบประเมิน PDF", hash: "#documents" },
     { id: "number-book", label: "สมุดนัมเบอร์", sub: "บันทึกยอดประจำเวร", hash: "#number-book" },
     { id: "assignment-map", label: "ผังพยาบาลประจำล็อก", sub: "Assignment L1–L7 · เจ้าหน้าที่", hash: "#assignment-map" },
     { id: "feedback", label: "ประเมินความพึงพอใจ", sub: "ให้คะแนน · ข้อเสนอแนะ", hash: "#feedback" }
@@ -35,6 +37,7 @@
     staff: "staff", team: "staff",
     news: "news",
     innovations: "innovations", innovation: "innovations",
+    documents: "documents",
     "number-book": "number-book", numberbook: "number-book",
     "assignment-map": "assignment-map",
     feedback: "feedback"
@@ -46,6 +49,7 @@
     team: "staff",
     news: "news",
     innovation: "innovations",
+    documents: "documents",
     "number-book": "number-book",
     "assignment-map": "assignment-map",
     feedback: "feedback"
