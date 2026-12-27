@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs>
+    <path id="ntArc" d="M22 66 A38 38 0 0 0 98 66"/>
+  </defs>
+  <circle cx="60" cy="60" r="56" fill="rgba(255,255,255,.35)" stroke="#4338A0" stroke-width="3.4"/>
+  <circle cx="60" cy="60" r="50.5" fill="none" stroke="#4338A0" stroke-width="1.3"/>
+  <circle cx="60" cy="60" r="41" fill="none" stroke="#4338A0" stroke-width=".8" stroke-dasharray="1.6 2.4"/>
+  <!-- crescent -->
+  <path d="M66 22 A24 24 0 1 0 66 70 A19 19 0 1 1 66 22 Z" fill="#4338A0" transform="translate(-4 0)"/>
+  <!-- stars -->
+  <path d="M78 26 l1.6 4.2 4.2 1.6 -4.2 1.6 -1.6 4.2 -1.6 -4.2 -4.2 -1.6 4.2 -1.6z" fill="#4338A0"/>
+  <path d="M86 44 l1.1 2.8 2.8 1.1 -2.8 1.1 -1.1 2.8 -1.1 -2.8 -2.8 -1.1 2.8 -1.1z" fill="#4338A0"/>
+  <circle cx="74" cy="50" r="1.5" fill="#4338A0"/>
+  <circle cx="88" cy="33" r="1.2" fill="#4338A0"/>
+  <text font-family="'Prompt','Noto Sans Thai',sans-serif" font-weight="700" font-size="15" fill="#4338A0" letter-spacing="1"><textPath href="#ntArc" startOffset="50%" text-anchor="middle">เวรดึก</textPath></text>
+  <circle cx="24" cy="60" r="1.8" fill="#4338A0"/>
+  <circle cx="96" cy="60" r="1.8" fill="#4338A0"/>
+</svg>

@@ -17,15 +17,54 @@
   var LINE_SVG = '<svg viewBox="0 0 24 24" width="12" height="12"><path d="M12 4.5C7.3 4.5 3.5 7.5 3.5 11.2c0 3.3 3 6.1 7 6.6.3 0 .6.2.7.4.1.2.1.5 0 .8l-.1.7c0 .2-.2.9.8.5.9-.4 5-2.9 6.8-5 1.3-1.4 1.8-2.8 1.8-4.2C20.5 7.5 16.7 4.5 12 4.5z" fill="#fff"/></svg>';
 
   /* ยอดเวรเช้า 27 ธ.ค. 2569 ที่ตรวจสอบแล้ว — ใช้แสดงระหว่างที่บอท LINE ยังไม่ได้อัปเดต */
-  var FALLBACK = {
-    isoDate: "2026-12-27", shift: "เช้า", total: 49, ett: 19, cat5: 22, cat4: 6, cat3: 21,
-    t2: 3, hf: 1, hfNote: "", up: 0, flu: 0, covid: 0, staffRelative: 0, monk: 0, foreign: 0,
-    pendingDischarge: "", displayName: "", pictureUrl: "", timestamp: "", fallback: true
-  };
+  function seed(o) {
+    o.displayName = o.displayName || "";
+    o.pictureUrl = o.pictureUrl || "";
+    o.timestamp = o.timestamp || "";
+    o.fallback = true;
+    o.seed = true;
+    o.rawText = o.rawText || "";
+    return o;
+  }
+  /* ยอดเวรจริงที่ตรวจสอบแล้ว: 27 ธ.ค. 2569 และ 23–24 ต.ค. 2569 — แถวจริงจากชีตของวัน+เวรเดียวกันจะแทนที่รายการเหล่านี้ */
+  var SEEDS = [
+    seed({ isoDate: "2026-12-27", shift: "เช้า", total: 49, ett: 19, cat5: 22, cat4: 6, cat3: 21,
+      t2: 3, hf: 1, hfNote: "", up: 0, flu: 0, covid: 0, staffRelative: 0, monk: 0, foreign: 0,
+      pendingDischarge: "", pendingAdmit: "" }),
+    seed({ isoDate: "2026-10-24", shift: "เช้า", total: 40, ett: 8, cat5: 8, cat4: 7, cat3: 25,
+      t2: 0, hf: 3, hfNote: "B10, A05, A06", up: 0, flu: 0, covid: null, staffRelative: 0, monk: 0, foreign: 1, foreignNote: "B18",
+      pendingDischarge: "ยังไม่รวมจำหน่ายประมาณ 5 คน", pendingAdmit: "รอรับใหม่ 1 คน" }),
+    seed({ isoDate: "2026-10-24", shift: "ดึก", total: 34, ett: 6, cat5: 7, cat4: 7, cat3: 20,
+      t2: 0, hf: 3, hfNote: "B10, A05, A06", up: 0, flu: 0, covid: null, staffRelative: 0, monk: 1, monkNote: "B1", foreign: 1, foreignNote: "B18",
+      pendingDischarge: "", pendingAdmit: "" }),
+    seed({ isoDate: "2026-10-23", shift: "บ่าย", total: 32, ett: 8, cat5: 0, cat4: 4, cat3: 20,
+      t2: 0, hf: 2, hfNote: "B10, A6", up: 0, flu: 0, covid: null, staffRelative: 0, monk: 1, monkNote: "B1", foreign: 1, foreignNote: "B18",
+      pendingDischarge: "", pendingAdmit: "รอรับใหม่ 1 คน" }),
+    seed({ isoDate: "2026-10-23", shift: "เช้า", total: 30, ett: 7, cat5: 9, cat4: 4, cat3: 26,
+      t2: 0, hf: 0, hfNote: "", up: 0, flu: 0, covid: null, staffRelative: 0, monk: 1, monkNote: "B1", foreign: 1, foreignNote: "B18",
+      pendingDischarge: "รอจำหน่ายประมาณ 8 คน", pendingAdmit: "" }),
+    seed({ isoDate: "2026-10-23", shift: "ดึก", total: 37, ett: 7, cat5: 9, cat4: 4, cat3: 24,
+      t2: 1, t2Note: "A4", hf: 1, hfNote: "A02", up: 0, flu: 0, covid: null, staffRelative: 0, monk: 1, monkNote: "B1", foreign: 1, foreignNote: "B18",
+      pendingDischarge: "", pendingAdmit: "" })
+  ];
+
+  /* รูปโปรไฟล์ LINE จริงของผู้ส่งยอด — เก็บเป็นไฟล์ใน assets/nb (ไม่ใช่พาธของหน้าตัวอย่าง) */
+  SEEDS.push(
+    seed({ isoDate: "2026-12-26", shift: "บ่าย", total: 43, ett: 16, cat5: 18, cat4: 3, cat3: 22,
+      t2: 1, t2Note: "A7", hf: 1, hfNote: "A20", up: 0, flu: 0, covid: 0, staffRelative: 0, monk: 0, foreign: 0,
+      pendingDischarge: "", pendingAdmit: "", displayName: "N🌻", pictureUrl: "assets/nb/nan_avatar.jpg",
+      timestamp: "22:59 น.", stampText: "22:59 น.", realAvatar: true }),
+    seed({ isoDate: "2026-12-27", shift: "ดึก", total: 44, ett: 16, cat5: 18, cat4: 5, cat3: 21,
+      t2: 2, t2Note: "A7, A12", hf: 1, hfNote: "A20", up: 0, flu: 0, covid: 0, staffRelative: 0, monk: 0, foreign: 0,
+      pendingDischarge: "", pendingAdmit: "", displayName: "NUT✨", pictureUrl: "assets/nb/nut_avatar.jpg",
+      timestamp: "07:05 น.", stampText: "07:05 น.", realAvatar: true })
+  );
+  var FALLBACK = SEEDS[0];
 
   var state = {
-    records: [FALLBACK], live: false, status: "",
-    open: false, selected: null, viewYear: 2026, viewMonth: 11
+    records: SEEDS.slice(), live: false, status: "",
+    open: false, selected: null, viewYear: 2026, viewMonth: 11,
+    meetings: [], meetingIso: ""
   };
   var root = null;
 
@@ -112,12 +151,101 @@
       up: num(it.up), flu: num(it.flu), covid: num(it.covid),
       staffRelative: num(it.staffRelative), monk: num(it.monk), foreign: num(it.foreign != null ? it.foreign : it.foreigner),
       pendingDischarge: String(it.pendingDischarge == null ? "" : it.pendingDischarge).trim(),
+      pendingAdmit: String(it.pendingAdmit == null ? "" : it.pendingAdmit).trim(),
+      monkNote: String(it.monkNote || "").trim(),
+      foreignNote: String(it.foreignNote || "").trim(),
+      t2Note: String(it.t2Note || "").trim(),
+      cannula: num(it.cannula),
+      mask: num(it.mask),
       displayName: String(it.displayName || it.senderName || "").trim(),
       pictureUrl: String(it.pictureUrl || it.senderPicture || "").trim(),
       timestamp: it.timestamp || it.sentAt || "",
       rawText: String(it.rawText || ""),
       fallback: false
     };
+  }
+
+  function noteFromRaw(raw, label) {
+    var re = new RegExp(label + "\s*[:=]?\s*\d+(?:\.\d+)?\s*\(([^)]*)\)", "i");
+    var m = String(raw || "").match(re);
+    return m ? m[1].trim() : "";
+  }
+  function enrichFromRaw(r) {
+    var raw = r.rawText || "";
+    if (!raw) return r;
+    if (!r.monkNote) r.monkNote = noteFromRaw(raw, "พระภิกษุ");
+    if (!r.foreignNote) r.foreignNote = noteFromRaw(raw, "ต่างชาติ");
+    if (!r.t2Note) r.t2Note = noteFromRaw(raw, "2T");
+    if (!r.pendingAdmit) {
+      var pa = raw.match(/รอรับใหม่\s*[:=]?\s*([^\n]*)/);
+      if (pa) r.pendingAdmit = ("รอรับใหม่ " + pa[1]).replace(/\s+/g, " ").trim();
+    }
+    if (!r.pendingDischarge) {
+      var pd = raw.match(/(ยังไม่รวมจำหน่าย|รอจำหน่าย)\s*[:=]?\s*([^\n]*)/);
+      if (pd) r.pendingDischarge = (pd[1] + " " + pd[2]).replace(/\s+/g, " ").trim();
+    }
+    if (!r.hfNote) {
+      var hf = raw.match(/HF\s*[:=]?\s*([^\n]*)/i);
+      if (hf) {
+        var rest = hf[1].trim();
+        var lead = rest.match(/^\d+(?:\.\d+)?\s*\(([^)]*)\)/);
+        if (lead) r.hfNote = lead[1].trim();
+        else if (!/^\d/.test(rest)) {
+          var beds = rest.match(/[A-Za-z]\s*\d+/g) || [];
+          if (beds.length) {
+            r.hfNote = beds.map(function (x) { return x.replace(/\s+/g, "").toUpperCase(); }).join(", ");
+            if (r.hf == null) r.hf = beds.length;
+          }
+        }
+      }
+    }
+    if (r.cannula == null) {
+      var cn = raw.match(/(?:O2\s*)?(?:cannula|canula|แคนนูลา)\s*[:=]?\s*(\d+)/i);
+      if (cn) r.cannula = Number(cn[1]);
+    }
+    if (r.mask == null) {
+      var mk = raw.match(/(?:O2\s*)?mask(?:\s*with\s*bag)?\s*[:=]?\s*(\d+)/i);
+      if (mk) r.mask = Number(mk[1]);
+    }
+    return r;
+  }
+
+  function mergeRecords(live) {
+    var map = {};
+    SEEDS.forEach(function (r) { map[keyOf(r)] = r; });
+    live.forEach(function (r) {
+      var prev = map[keyOf(r)];
+      var next = enrichFromRaw(r);
+      if (prev) {
+        if (!next.pictureUrl && prev.pictureUrl) next.pictureUrl = prev.pictureUrl;
+        if (!next.displayName && prev.displayName) next.displayName = prev.displayName;
+        if (!next.stampText && prev.stampText) next.stampText = prev.stampText;
+      }
+      map[keyOf(r)] = next;
+    });
+    return Object.keys(map).map(function (k) { return map[k]; });
+  }
+
+  function normalizeMeeting(it) {
+    var iso = normIso(it.isoDate || it.date);
+    if (!iso) return null;
+    return {
+      isoDate: iso,
+      time: String(it.time || "").trim(),
+      title: String(it.title || "").trim(),
+      location: String(it.location || "").trim(),
+      type: String(it.type || "ประชุม").trim(),
+      imageUrl: String(it.imageUrl || "").trim(),
+      senderName: String(it.senderName || it.displayName || "").trim()
+    };
+  }
+  function meetingsOn(iso) {
+    return state.meetings.filter(function (m) { return m.isoDate === iso; });
+  }
+  function meetingsInMonth() {
+    var prefix = state.viewYear + "-" + String(state.viewMonth + 1).padStart(2, "0");
+    return state.meetings.filter(function (m) { return m.isoDate.indexOf(prefix) === 0; })
+      .sort(function (a, b) { return a.isoDate < b.isoDate ? -1 : a.isoDate > b.isoDate ? 1 : 0; });
   }
 
   function sorted() {
@@ -138,7 +266,7 @@
   function avatarHtml(rec, cls) {
     var name = rec && rec.displayName ? rec.displayName : "";
     var initial = name ? esc(name.trim().charAt(0)) : "👤";
-    var img = rec && rec.pictureUrl && /^https:\/\//.test(rec.pictureUrl)
+    var img = rec && rec.pictureUrl && /^(https:\/\/|assets\/nb\/(nut_avatar|sky_avatar|nan_avatar)\.jpg$)/.test(rec.pictureUrl)
       ? '<img src="' + esc(rec.pictureUrl) + '" alt="" referrerpolicy="no-referrer" loading="lazy" onerror="this.remove()" />'
       : "";
     return '<span class="nb-av ' + (cls || "") + '"><span>' + initial + "</span>" + img + "</span>";
@@ -216,6 +344,8 @@
         var iso = y + "-" + String(m + 1).padStart(2, "0") + "-" + String(day).padStart(2, "0");
         if (iso === selIso) cls += " sel";
         if (iso > today) cls += " future";
+        var pins = meetingsOn(iso);
+        var pin = pins.length ? '<button type="button" class="nb-pin" data-nb="meeting" data-iso="' + iso + '" aria-label="ดูตารางประชุมวันที่ ' + esc(thaiShort(iso)) + '">📌</button>' : "";
         var slots = SHIFTS.map(function (s) {
           var rec = findRec(iso, s.key);
           if (rec) {
@@ -224,7 +354,7 @@
           }
           return '<span class="nb-slot"><small>' + s.label + '</small>' + (iso > today ? "" : '<span class="nb-empty"></span>') + "</span>";
         }).join("");
-        html += '<div class="' + cls + '"><span class="n">' + day + "</span>" + (iso === today ? '<span class="nb-today">วันนี้</span>' : "") + '<div class="nb-slots">' + slots + "</div></div>";
+        html += '<div class="' + cls + '"><span class="n">' + day + "</span>" + pin + (iso === today ? '<span class="nb-today">วันนี้</span>' : "") + '<div class="nb-slots">' + slots + "</div></div>";
       }
       html += "</div>";
     }
@@ -248,12 +378,43 @@
       "</div>" +
       '<div class="nb-monthnav"><button type="button" data-nb="prev-month" aria-label="เดือนก่อน">‹</button><b>' + TH_MONTHS[state.viewMonth] + " " + (state.viewYear + 543) + '</b><button type="button" data-nb="next-month" aria-label="เดือนถัดไป">›</button></div>' +
       "</div>" +
-      '<div class="nb-cal"><div class="nb-wd"><div class="sun">อา</div><div>จ</div><div>อ</div><div>พ</div><div>พฤ</div><div>ศ</div><div class="sat">ส</div></div>' + renderCalendar() + "</div>" +
+      '<div class="nb-cal"><div class="nb-wd"><div class="sun d0">อา</div><div class="d1">จ</div><div class="d2">อ</div><div class="d3">พ</div><div class="d4">พฤ</div><div class="d5">ศ</div><div class="sat d6">ส</div></div>' + renderCalendar() + "</div>" +
       '<div class="nb-legend">☀️ เช้า · 🌇 บ่าย · 🌙 ดึก · แตะรูปวงกลมเพื่อเปิดดูยอดเวรนั้น</div>' +
-      '<div class="nb-note">รูปวงกลม = รูปโปรไฟล์ LINE ผู้ส่ง · วงเส้นประ = ยังไม่ส่งยอด</div>' +
+      '<div class="nb-note">รูปวงกลม = รูปโปรไฟล์ LINE ผู้ส่ง · วงเส้นประ = ยังไม่ส่งยอด · 📌 = มีตารางประชุม/ตารางเวร</div>' +
+      meetingStripHtml() +
       card +
       '<div class="nb-pgnum">— สารบัญ —</div>' +
     "</div>";
+  }
+
+
+  function iconImg(name, alt) {
+    return '<img class="nb-ico" src="assets/nb/icon_' + name + '.svg" alt="' + esc(alt) + '" />';
+  }
+  function bedTag(note) {
+    return note ? '<span class="hn">(' + esc(note) + ")</span>" : "";
+  }
+  function meetingCard(m) {
+    var img = m.imageUrl && /^https:\/\//.test(m.imageUrl)
+      ? '<a class="nb-meet-img" href="' + esc(m.imageUrl) + '" target="_blank" rel="noopener"><img src="' + esc(m.imageUrl) + '" alt="' + esc(m.title || m.type) + '" loading="lazy" /></a>'
+      : "";
+    return '<div class="nb-meet"><div class="mh"><b>' + esc(thaiShort(m.isoDate)) + "</b>" +
+      (m.time ? '<span class="mt">' + esc(m.time) + "</span>" : "") +
+      '<span class="mk">' + esc(m.type || "ประชุม") + "</span></div>" +
+      "<div class=" + '"tt">' + esc(m.title || m.type || "ตาราง") + "</div>" +
+      (m.location ? '<div class="ml">📍 ' + esc(m.location) + "</div>" : "") +
+      img + "</div>";
+  }
+  function meetingStripHtml() {
+    var monthItems = meetingsInMonth();
+    var focus = state.meetingIso;
+    var shown = focus ? meetingsOn(focus) : monthItems;
+    var head = '<button type="button" class="nb-meetstrip" data-nb="meet-month">📌 ตารางประชุม / ตารางเวรเดือนนี้' +
+      '<span>' + (monthItems.length ? monthItems.length + " รายการ" : "ยังไม่มีรายการ") + "</span></button>";
+    if (!shown.length) {
+      return head + (focus || monthItems.length === 0 ? '<div class="nb-meetempty">ยังไม่มีตารางประชุมหรือตารางเวรในเดือนนี้</div>' : "");
+    }
+    return head + '<div class="nb-meetlist">' + shown.map(meetingCard).join("") + "</div>";
   }
 
   /* ---------------- right page ---------------- */
@@ -274,9 +435,30 @@
 
   function bx(label, v, unit, cls, note) {
     var zero = v === 0 ? " z" : "";
-    return '<div class="nb-bx ' + (cls || "") + zero + '"><small>' + label + "</small><b>" + show(v) + (v != null && unit ? "<em>" + unit + "</em>" : "") + "</b>" + (note ? '<span class="hn">' + esc(note) + "</span>" : "") + "</div>";
+    return '<div class="nb-bx ' + (cls || "") + zero + '"><small>' + label + "</small><b>" + show(v) + (v != null && unit ? "<em>" + unit + "</em>" : "") + "</b>" + (note ? '<span class="hn">(' + esc(String(note).replace(/^\(|\)$/g, "")) + ")</span>" : "") + "</div>";
   }
 
+
+  function oxygenTiles(r) {
+    var tiles = [];
+    if (r.cannula != null && r.cannula > 0) {
+      tiles.push('<div class="nb-dev sm">' + iconImg("cannula", "สายออกซิเจน Cannula") + "<div><small>Cannula · สายออกซิเจน</small><b>" + r.cannula + "<em>ราย</em></b></div></div>");
+    }
+    if (r.mask != null && r.mask > 0) {
+      tiles.push('<div class="nb-dev sm">' + iconImg("mask", "หน้ากากออกซิเจน Mask") + "<div><small>Mask · หน้ากากออกซิเจน</small><b>" + r.mask + "<em>ราย</em></b></div></div>");
+    }
+    return tiles.length ? '<div class="nb-resp extra">' + tiles.join("") + "</div>" : "";
+  }
+
+  function shiftStampSrc(k) {
+    return k === "เช้า" ? "assets/nb/stamp_morning.svg" : k === "บ่าย" ? "assets/nb/stamp_afternoon.svg" : "assets/nb/stamp_night.svg";
+  }
+  function cornerCrests() {
+    var src = "assets/logos/logo_3_stroke_unit_glass.png";
+    return ["tl", "tr", "bl", "br"].map(function (c) {
+      return '<img class="nb-crest ' + c + '" src="' + src + '" alt="" aria-hidden="true">';
+    }).join("");
+  }
   function renderRight() {
     var r = state.selected;
     if (!r) {
@@ -288,16 +470,17 @@
     var w = function (v) { return sum ? ((v || 0) / sum * 100).toFixed(1) : 0; };
     var dc = r.pendingDischarge ? r.pendingDischarge : "(ตามบันทึกเวร)";
     var senderName = r.displayName || (r.fallback ? "รอซิงก์ชื่อผู้ส่งจาก LINE" : "ไม่ระบุชื่อผู้ส่ง");
-    var stamp = r.timestamp ? thaiTimestamp(r.timestamp) : (r.fallback ? "ตามข้อความในกลุ่ม LINE" : "–");
-    return '<div class="nb-rp">' +
+    var stamp = r.stampText ? r.stampText : (r.timestamp ? thaiTimestamp(r.timestamp) : (r.fallback ? "ตามข้อความในกลุ่ม LINE" : "–"));
+    return '<div class="nb-rp nb-dow-' + weekday(r.isoDate) + '">' + cornerCrests() +
       '<div class="nb-stamp ' + si.cls + '"><div class="e">' + si.emo + "</div>" +
         "<div><h3>ยอดเวร" + si.key + '</h3><div class="d">' + esc(thaiFull(r.isoDate)) + "</div></div>" +
         (keyOf(r) === keyOf(latest()) ? '<div class="nb-badge">✦ ล่าสุด</div>' : "") +
+        '<div class="nb-rubber ' + si.cls + '" aria-hidden="true"><img src="' + shiftStampSrc(si.key) + '" alt="ตราประทับเวร' + si.key + '"></div>' +
       "</div>" +
       '<div class="nb-hero">' +
         '<div class="nb-hb main"><small>🛏️ คงพยาบาล</small><b>' + show(r.total) + "<em>คน</em></b></div>" +
         '<div class="nb-hb ett"><small>ใส่ท่อช่วยหายใจ</small><b>ETT = ' + show(r.ett) + "<em>ราย</em></b></div>" +
-        '<div class="nb-hb dc"><small>รอจำหน่าย</small><span class="t">' + esc(dc) + "</span></div>" +
+        '<div class="nb-hb dc"><small>รอจำหน่าย</small><span class="t">' + esc(dc) + "</span>" + (r.pendingAdmit ? '<span class="pa">' + esc(r.pendingAdmit) + "</span>" : "") + "</div>" +
       "</div>" +
       '<div class="nb-sec s2"><h4><i>📊</i>ระดับความรุนแรง (ประเภทผู้ป่วย)</h4>' +
         '<div class="nb-row nb-r3">' + bx("ประเภท 5", r.cat5, "ราย", "t5") + bx("ประเภท 4", r.cat4, "ราย", "t4") + bx("ประเภท 3", r.cat3, "ราย", "t3") + "</div>" +
@@ -305,11 +488,17 @@
         '<div class="nb-bl"><span><i style="background:#C9607F"></i>ประเภท 5 · ' + pct(r.cat5) + '%</span><span><i style="background:#E2A64B"></i>ประเภท 4 · ' + pct(r.cat4) + '%</span><span><i style="background:#5FAE8B"></i>ประเภท 3 · ' + pct(r.cat3) + "%</span></div>" +
         validationHtml(r) +
       "</div>" +
-      '<div class="nb-sec s3"><h4><i>💗</i>เคสพิเศษ &amp; เฝ้าระวัง</h4><div class="nb-row nb-r5">' +
-        bx("2T", r.t2, "เคส") + bx("HF", r.hf, "เคส", "", r.hfNote) + bx("UP", r.up, "") + bx("Flu", r.flu, "") + bx("Covid", r.covid, "") +
-      "</div></div>" +
+      '<div class="nb-sec s3"><h4><i>💗</i>เคสพิเศษ &amp; เฝ้าระวัง · อุปกรณ์ช่วยหายใจ</h4>' +
+        '<div class="nb-resp">' +
+          '<div class="nb-dev' + (r.ett === 0 ? " z" : "") + '">' + iconImg("vent", "เครื่องช่วยหายใจ") + '<div><small>ETT · เครื่องช่วยหายใจ</small><b>' + show(r.ett) + "<em>ราย</em></b></div></div>" +
+          '<div class="nb-dev' + (r.hf === 0 ? " z" : "") + '">' + iconImg("hf", "เครื่อง High-Flow") + '<div><small>HF · เครื่อง High-Flow</small><b>' + show(r.hf) + "<em>เคส</em></b>" + (r.hfNote ? '<span class="hn">' + esc(r.hfNote) + "</span>" : "") + "</div></div>" +
+        "</div>" +
+        oxygenTiles(r) +
+        '<div class="nb-row nb-r4">' +
+          bx("2T", r.t2, "เคส", "", r.t2Note) + bx("UP", r.up, "") + bx("Flu", r.flu, "") + bx("Covid", r.covid, "") +
+        "</div></div>" +
       '<div class="nb-sec s4"><h4><i>🌼</i>กลุ่มผู้ป่วยเฉพาะ</h4><div class="nb-row nb-r3">' +
-        bx("ญาติเจ้าหน้าที่", r.staffRelative, "") + bx("พระภิกษุ", r.monk, "") + bx("ต่างชาติ", r.foreign, "") +
+        bx("ญาติเจ้าหน้าที่", r.staffRelative, "") + bx("พระภิกษุ", r.monk, "", "", r.monkNote) + bx("ต่างชาติ", r.foreign, "", "", r.foreignNote) +
       "</div></div>" +
       '<div class="nb-sign"><div class="ava">' + avatar(r) + '<span class="ln">' + LINE_SVG + "</span></div>" +
         '<div class="info"><small>ผู้บันทึกยอด · รูปโปรไฟล์ LINE ผู้ส่ง</small><b>' + esc(senderName) + "</b>" +
@@ -326,7 +515,7 @@
     return SHIFTS.map(function (s) {
       var on = r && r.shift === s.key ? " on" : "";
       var has = r && findRec(r.isoDate, s.key);
-      return '<button type="button" class="nb-tab ' + s.cls + on + '" data-nb="tab" data-shift="' + s.key + '" aria-pressed="' + (on ? "true" : "false") + '"><span class="e">' + s.emo + "</span>" + s.key + (has ? "" : "<small>ยังไม่ส่ง</small>") + "</button>";
+      return '<button type="button" class="nb-tab ' + s.cls + on + '" data-nb="tab" data-shift="' + s.key + '" aria-pressed="' + (on ? "true" : "false") + '"><span class="e nb-tabstamp"><img src="' + shiftStampSrc(s.key) + '" alt=""></span>' + s.key + (has ? "" : "<small>ยังไม่ส่ง</small>") + "</button>";
     }).join("");
   }
 
@@ -437,6 +626,13 @@
     else if (act === "latest") { if (list.length) select(list[0]); }
     else if (act === "prev-month") { state.viewMonth--; if (state.viewMonth < 0) { state.viewMonth = 11; state.viewYear--; } render(); }
     else if (act === "next-month") { state.viewMonth++; if (state.viewMonth > 11) { state.viewMonth = 0; state.viewYear++; } render(); }
+    else if (act === "meeting") {
+      state.meetingIso = btn.getAttribute("data-iso") || "";
+      var mp = isoParts(state.meetingIso);
+      if (mp) { state.viewYear = mp.y; state.viewMonth = mp.m; }
+      render();
+    }
+    else if (act === "meet-month") { state.meetingIso = ""; render(); }
     else if (act === "copy") {
       if (!state.selected) return;
       copyText(censusText(state.selected)).then(function () { toast("คัดลอกข้อความยอดเวรแล้ว ✓"); }, function () { toast("คัดลอกไม่สำเร็จ"); });
@@ -453,14 +649,15 @@
         var seen = {};
         recs = recs.filter(function (r) { var k = keyOf(r); if (seen[k]) return false; seen[k] = 1; return true; });
         var prevKey = keyOf(state.selected);
+        var meetings = data && Array.isArray(data.meetings) ? data.meetings.map(normalizeMeeting).filter(Boolean) : [];
+        state.meetings = meetings;
+        state.records = mergeRecords(recs);
         if (recs.length) {
-          state.records = recs;
           state.live = true;
           state.status = "";
         } else {
-          state.records = [FALLBACK];
           state.live = false;
-          state.status = "รออัปเดตโค้ดบอท LINE เพื่อซิงก์ยอดเวรใหม่อัตโนมัติ";
+          state.status = "แสดงยอดเวรที่ตรวจสอบแล้ว · รออัปเดตโค้ดบอท LINE เพื่อซิงก์ยอดเวรใหม่อัตโนมัติ";
         }
         var keep = null;
         for (var i = 0; i < state.records.length; i++) if (keyOf(state.records[i]) === prevKey) keep = state.records[i];
@@ -470,8 +667,8 @@
       })
       .catch(function () {
         if (!state.live) {
-          state.records = [FALLBACK];
-          state.status = "รออัปเดตโค้ดบอท LINE เพื่อซิงก์ยอดเวรใหม่อัตโนมัติ";
+          state.records = mergeRecords([]);
+          state.status = "แสดงยอดเวรที่ตรวจสอบแล้ว · รออัปเดตโค้ดบอท LINE เพื่อซิงก์ยอดเวรใหม่อัตโนมัติ";
           if (!state.selected) state.selected = FALLBACK;
         }
         render();
