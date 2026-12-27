@@ -1273,3 +1273,68 @@ body.dip-open{overflow:hidden}
   .hero-video-wrap{ background-image:url("assets/hero-hospital-poster.webp"); }
 }
 
+
+/* ---------- Footer: ติดต่อเรา (Siriraj-style, Royal Purple & Gold) ---------- */
+.footer.fc{
+  background:
+    radial-gradient(70% 90% at 100% 0%, rgba(122,78,168,.16), transparent 60%),
+    linear-gradient(180deg,#181326,#141020);
+  color:#C8C3D8;
+  padding:72px 0 0;
+  border-top:1px solid rgba(226,184,92,.22);
+}
+.fc-inner{display:flex;flex-direction:column;align-items:flex-start}
+.fc-title{
+  margin:0;
+  font-family:var(--font-head);
+  font-size:clamp(28px,3vw,36px);
+  font-weight:700;
+  line-height:1.25;
+  color:#fff;
+  letter-spacing:.005em;
+}
+.fc-bar{display:block;width:42px;height:3px;margin:14px 0 30px;border-radius:2px;background:#E2B85C}
+.fc-body{display:grid;gap:6px;font-size:17px;line-height:1.85;color:#C8C3D8}
+.fc-body p{margin:0}
+.fc-phone{display:flex;align-items:center;gap:12px;margin-top:10px !important;font-size:19px;color:#D6D1E4}
+.fc-phone svg{flex:0 0 auto;color:#C8C3D8}
+.fc-phone a{color:inherit;transition:color .2s}
+.fc-phone a:hover{color:#E2B85C}
+.fc-social{display:flex;flex-wrap:wrap;gap:14px;margin-top:30px}
+.fc-ico{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:46px;height:46px;border-radius:50%;
+  background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.06);
+  color:#fff;
+  transition:background .22s ease,color .22s ease,border-color .22s ease,transform .22s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.fc-ico svg{display:block}
+.fc-ico:hover,.fc-ico:focus-visible{
+  background:#E2B85C;border-color:#E2B85C;color:#1A1326;transform:translateY(-2px);
+}
+.fc-ico:focus-visible{outline:2px solid #F1C978;outline-offset:3px}
+.footer.fc .footer-bottom.fc-bottom{
+  position:relative;
+  display:flex;justify-content:center;align-items:center;
+  margin-top:56px;padding:26px 0 30px;
+  border-top:1px solid rgba(255,255,255,.09);
+  text-align:center;
+}
+.fc-copy{margin:0;font-size:15px;line-height:1.7;color:#B9B3CC}
+.footer.fc .footer-bottom .admin-link{
+  position:absolute;right:0;top:50%;transform:translateY(-50%);
+  opacity:.38;font-size:12.5px;
+}
+.footer.fc .footer-bottom .admin-link:hover,.footer.fc .footer-bottom .admin-link:focus-visible{opacity:.9}
+@media (max-width:640px){
+  .footer.fc{padding:56px 0 0}
+  .fc-bar{margin:12px 0 24px}
+  .fc-body{font-size:16px;line-height:1.8}
+  .fc-phone{font-size:17.5px;gap:10px}
+  .fc-social{gap:12px;margin-top:26px}
+  .footer.fc .footer-bottom.fc-bottom{flex-direction:column;gap:10px;margin-top:44px;padding:22px 0 120px}
+  .fc-copy{font-size:14px}
+  .footer.fc .footer-bottom .admin-link{position:static;transform:none}
+}

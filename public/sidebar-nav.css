@@ -860,3 +860,15 @@ body.sb-on #heroPhoto .sb-show-cap{ display:none !important; }
 @media (prefers-reduced-motion: reduce){
   body.sb-on #heroPhoto .sb-frame-video{ display:none !important; }
 }
+
+
+/* Footer ติดต่อเรา: keep deep purple-charcoal surface + subtle divider in sidebar mode */
+body.sb-on .footer.fc{
+  background:
+    radial-gradient(70% 90% at 100% 0%, rgba(122,78,168,.16), transparent 60%),
+    linear-gradient(180deg,#181326,#141020);
+  border-top:1px solid rgba(226,184,92,.22);
+}
+body.sb-on .footer.fc .footer-bottom{ border-top-color: rgba(255,255,255,.09); }
+/* sidebar-nav.js swaps the hidden slot for its own copyright line; show the contact-footer copyright instead */
+body.sb-on .footer.fc .footer-bottom .sb-copy{ display:none !important; }
