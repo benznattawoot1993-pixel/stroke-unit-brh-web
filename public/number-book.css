@@ -691,3 +691,85 @@ html.nr-lock{overflow:hidden}
 #number-book.nb-dark .nb-slot small{color:#8F89A8}
 #number-book.nb-dark .nb-note{color:#8F89A8}
 #number-book.nb-dark .nb-stamp .d{color:#B7B0CC}
+
+/* =========================================================
+   v=nb6: ตารางเวรจริง มกราคม 2570 · หลายเดือน · กลุ่มบุคลากร · Refer · ประชุม
+   ========================================================= */
+body[data-sb-view="number-book"] #strokeeAssistant{display:none !important}
+.nr-real{font-family:"Prompt",sans-serif;font-size:12px;font-weight:600;color:#047857;background:#D1FAE5;border:1px solid #6EE7B7;border-radius:999px;padding:5px 12px;white-space:nowrap}
+.nb-dark .nr-real{color:#6EE7B7;background:rgba(52,211,153,.12);border-color:rgba(52,211,153,.45)}
+.nr-monthnav button:disabled{opacity:.35;cursor:default}
+.nr-mpills,.nr-cats,.nr-mtabs{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.nr-mpills{margin-top:10px}
+.nr-cats{margin-top:8px}
+.nr-pill{display:inline-flex;align-items:center;gap:6px;font-family:"Prompt",sans-serif;font-size:12.5px;font-weight:500;color:#4A3E5C;background:#fff;border:1px solid #E0D0B4;border-radius:999px;padding:5px 12px;min-height:32px;cursor:pointer;white-space:nowrap}
+.nr-pill.on{background:linear-gradient(135deg,#F8E3B4,#F1C978 60%,#DDB15A);border-color:#DDB15A;color:#4A2F04;font-weight:600}
+.nr-pill.real:not(.on){border-color:#34d399}
+.nr-pill.today{margin-left:auto}
+.nr-pill.today .nr-livedot{width:8px;height:8px}
+.nb-dark .nr-pill{color:#DCD6EE;background:#262B42;border-color:#3C4263}
+.nb-dark .nr-pill.on{background:linear-gradient(135deg,#E9C77A,#D9AC55 60%,#C79A45);border-color:#D9AC55;color:#2A1D05}
+.nb-dark .nr-pill.real:not(.on){border-color:rgba(52,211,153,.6)}
+.nr-mgroup{position:sticky;top:-6px;z-index:1;font-family:"Prompt",sans-serif;font-size:11.5px;font-weight:600;color:#8A6A2E;background:#FBF6EE;padding:5px 8px;border-radius:8px;margin:4px 0 2px}
+.nb-dark .nr-mgroup{color:#E8CC8A;background:#2A2F48}
+
+.c-mt{background:#FDF0D5;color:#8A5A00;border-color:#E8C27A}
+.c-fl{background:#E0F2FE;color:#0369A1;border-color:#BAE6FD}
+.c-lv{background:#E8F5E9;color:#2E7D32;border-color:#C8E6C9}
+.c-ref{background:#CCFBF1;color:#0F766E;border-color:#5EEAD4}
+.nb-dark .c-mt{background:rgba(234,179,8,.16);color:#FDE68A;border-color:rgba(234,179,8,.4)}
+.nb-dark .c-fl{background:rgba(56,189,248,.16);color:#7DD3FC;border-color:rgba(56,189,248,.38)}
+.nb-dark .c-lv{background:rgba(74,222,128,.14);color:#86EFAC;border-color:rgba(74,222,128,.32)}
+.nb-dark .c-ref{background:rgba(20,184,166,.18);color:#5EEAD4;border-color:rgba(45,212,191,.5)}
+
+.nr-badge.duo{height:auto;min-height:44px;font-size:14px;padding:3px 3px 2px;gap:2px}
+.nr-badge .sub2{font-size:12px;line-height:1;border-radius:6px;padding:2px 6px;border:1px solid transparent}
+.nr-mdot{position:absolute;top:8px;right:8px;width:8px;height:8px;border-radius:50%;background:#E0B04A;box-shadow:0 0 0 2px rgba(224,176,74,.25)}
+.nr-mdot.shift{right:24px}
+.nr-mdot.inline{position:relative;top:0;right:0;display:inline-block}
+.nr-day:has(.nr-rday) .nr-badge{margin-bottom:0}
+.nr-rday{position:static;margin-bottom:auto;font-family:"Prompt",sans-serif;font-size:9.5px;font-weight:700;line-height:1;color:#0F766E;background:#CCFBF1;border:1px solid #5EEAD4;border-radius:5px;padding:2px 3px}
+.nb-dark .nr-rday{color:#99F6E4;background:#0F3B3D;border-color:#2DD4BF}
+
+.nr-ref{flex:0 0 auto;font-family:"Prompt",sans-serif;font-size:10.5px;font-weight:700;color:#fff;background:linear-gradient(135deg,#0D9488,#0891B2);border-radius:7px;padding:2px 6px;white-space:nowrap;line-height:1.3}
+.nr-subcat{font-family:"Prompt",sans-serif;font-size:11px;font-weight:600;color:#8B7F9C;padding:6px 12px 0}
+.nr-subcat + .nr-grid{padding-top:3px}
+.nb-dark .nr-subcat{color:#A9A3C2}
+.nr-sec.spec .nr-sec-h{background:linear-gradient(90deg,#FDF3DC,#FFFBF2)}
+.nb-dark .nr-sec.spec .nr-sec-h{background:linear-gradient(90deg,rgba(234,179,8,.12),rgba(234,179,8,.03))}
+
+.nr-meet{margin-top:8px;border-radius:14px;padding:9px 13px;background:linear-gradient(135deg,#FFF6DF,#FBEAC2);border:1.5px solid #D9AC55;color:#4A3510;font-size:13px;line-height:1.45}
+.nr-meet-h{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.nr-meet-h b{font-family:"Prompt",sans-serif;font-size:13px;color:#8A5A00}
+.nr-meet-t{font-family:"Prompt",sans-serif;font-weight:600;font-size:14.5px;margin:2px 0}
+.nr-meet-r{display:flex;gap:6px}
+.nr-link{border:0;background:transparent;font-family:"Prompt",sans-serif;font-size:12px;color:#8A5A00;text-decoration:underline;cursor:pointer;padding:2px 0}
+.nb-dark .nr-meet{background:linear-gradient(135deg,#3A2E17,#262014);border-color:#B8903F;color:#F3E6C8}
+.nb-dark .nr-meet-h b,.nb-dark .nr-link{color:#F1C978}
+.nb-dark .nr-meet-t{color:#FFF3D6}
+
+.nr-refstrip{margin-top:8px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 12px;border-radius:14px;background:#F0FDFA;border:1.5px solid #5EEAD4;font-size:13px;color:#134E4A}
+.nr-refstrip b{font-family:"Prompt",sans-serif;font-size:13px}
+.nr-refstrip .none{opacity:.7}
+.nr-refitem{display:inline-flex;align-items:center;gap:6px;border:1px solid #99F6E4;background:#fff;color:inherit;border-radius:10px;padding:3px 9px 3px 4px;font-family:inherit;font-size:13px;cursor:pointer}
+.nb-dark .nr-refstrip{background:rgba(20,184,166,.10);border-color:rgba(45,212,191,.45);color:#CCFBF1}
+.nb-dark .nr-refitem{background:#16303A;border-color:rgba(45,212,191,.4)}
+
+.nr-mtabs{padding:8px 16px;border-bottom:1px solid #EBDFC9}
+.nr-mtabs .nr-cats{margin:0 0 0 auto}
+.nb-dark .nr-mtabs{border-bottom-color:#313754}
+.nr-pages .nr-pill{font-size:12px;padding:4px 10px}
+.nr-mstack{display:flex;flex-direction:column;align-items:center;gap:2px}
+.nr-mref{font-family:"Prompt",sans-serif;font-size:9px;font-weight:700;color:#fff;background:#0D9488;border-radius:4px;padding:0 3px}
+.nr-table tr.nr-tcat th,.nr-table tr.nr-tcat td{background:#F6EEDD;color:#8A6A2E;font-family:"Prompt",sans-serif;font-size:12px}
+.nr-modalhost.nb-dark .nr-table tr.nr-tcat th,.nr-modalhost.nb-dark .nr-table tr.nr-tcat td{background:#2A2F48;color:#E8CC8A}
+.nr-modalhost.nb-dark .nr-table td{color:#E6E1F2}
+.nr-mlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;padding:12px 16px}
+.nr-mitem{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.nr-mitem .nr-meet{margin:0;width:100%;flex:1;box-sizing:border-box}
+@media (max-width: 560px){
+  .nr-real{order:5;flex-basis:100%;text-align:center}
+  .nr-pill{font-size:11.5px;padding:4px 9px}
+}
+
+.nr-nc .nr-ref{font-size:10px;padding:2px 4px}
