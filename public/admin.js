@@ -95,7 +95,7 @@ function sampleStaff() {
     { name: "นายณัฐวุฒิ รังกลิ่น", role: "RN", position: "พยาบาลวิชาชีพปฏิบัติการ", duty: "งาน IT & นวัตกรรม — แอป Stroke Code Blue & LINE OA", branch: "it", order: 12 },
     { name: "น.ส.นุชฎา ยมไธสง", role: "RN", position: "พยาบาลวิชาชีพ", duty: "พยาบาลประจำหอผู้ป่วย", branch: "rn", order: 13 },
     { name: "น.ส.สุพัตรา กระแสจันทร์", role: "RN", position: "พยาบาลวิชาชีพปฏิบัติการ", duty: "พยาบาลประจำหอผู้ป่วย", branch: "rn", order: 14 },
-    { name: "น.ส.สุภัทรา หอมทวล", role: "RN", position: "พยาบาลวิชาชีพปฏิบัติการ", duty: "พยาบาลประจำหอผู้ป่วย", branch: "rn", order: 15 },
+    { name: "น.ส.สุภัทรา หอมหวล", role: "RN", position: "พยาบาลวิชาชีพปฏิบัติการ", duty: "พยาบาลประจำหอผู้ป่วย", branch: "rn", order: 15 },
     { name: "นายภานุมาส ประสานรัมย์", role: "RN", position: "พยาบาลวิชาชีพ", duty: "พยาบาลประจำหอผู้ป่วย", branch: "rn", order: 16 },
     { name: "น.ส.คาราวดี นิธิมงคล", role: "RN", position: "พยาบาลวิชาชีพ", duty: "พยาบาลประจำหอผู้ป่วย", branch: "rn", order: 17 },
     { name: "น.ส.ศิริญญา จันทร์บุบผา", role: "RN", position: "พยาบาลวิชาชีพ", duty: "พยาบาลประจำหอผู้ป่วย", branch: "rn", order: 18 },
@@ -103,7 +103,7 @@ function sampleStaff() {
     { name: "น.ส.เบญจวรรณ จินันทูยา", role: "RN", position: "พยาบาลวิชาชีพ", duty: "พยาบาลประจำหอผู้ป่วย", branch: "rn", order: 20 },
     { name: "นายโยธารักษ์ ปรือปรัง", role: "RN", position: "พยาบาลวิชาชีพ", duty: "พยาบาลประจำหอผู้ป่วย", branch: "rn", order: 21 },
     { name: "น.ส.สร้อยสุดา เจริญคุณ", role: "RN", position: "พยาบาลวิชาชีพ", duty: "พยาบาลประจำหอผู้ป่วย", branch: "rn", order: 22 },
-    { name: "น.ส.สินินนาด พงษ์บรรเทา", role: "RN", position: "พยาบาลวิชาชีพ", duty: "พยาบาลประจำหอผู้ป่วย", branch: "rn", order: 23 },
+    { name: "น.ส.สินินนาถ พงษ์บรรเทา", role: "RN", position: "พยาบาลวิชาชีพ", duty: "พยาบาลประจำหอผู้ป่วย", branch: "rn", order: 23 },
     { name: "น.ส.รัชฎาภรณ์ สิมสาร", role: "RN", position: "พยาบาลวิชาชีพ", duty: "พยาบาลประจำหอผู้ป่วย", branch: "rn", order: 24 },
     { name: "น.ส.ณัฐมล โพธินาแค", role: "RN", position: "พยาบาลวิชาชีพ", duty: "พยาบาลประจำหอผู้ป่วย", branch: "rn", order: 25 },
     { name: "น.ส.พรสินี เการัมย์", role: "RN", position: "พยาบาลวิชาชีพ", duty: "พยาบาลประจำหอผู้ป่วย", branch: "rn", order: 26 },
@@ -118,8 +118,19 @@ function sampleStaff() {
     { name: "น.ส.นันติญา อัฐแป", role: "RN", position: "พยาบาลวิชาชีพ", duty: "พยาบาลประจำหอผู้ป่วย", branch: "rn", order: 35 },
     { name: "น.ส.วิชุดา กองทอง", role: "RN", position: "พยาบาลวิชาชีพ", duty: "พยาบาลประจำหอผู้ป่วย", branch: "rn", order: 36 },
   ];
-  for (let i = 1; i <= 4; i++) list.push({ name: "ผู้ช่วยพยาบาล (อัตราที่ " + i + ")", role: "PN", position: "ผู้ช่วยพยาบาล", duty: "ผู้ช่วยพยาบาลประจำหอผู้ป่วย", branch: "pn", order: 100 + i, placeholder: true });
-  for (let i = 1; i <= 5; i++) list.push({ name: "พนักงานช่วยเหลือคนไข้ (อัตราที่ " + i + ")", role: "NA", position: "พนักงานช่วยเหลือคนไข้", duty: "พนักงานช่วยเหลือคนไข้ประจำหอผู้ป่วย", branch: "na", order: 200 + i, placeholder: true });
+  list.push({ name: "นางสุขเกษม ชัยกระสัง", role: "PN", position: "ผู้ช่วยพยาบาล", duty: "ผู้ช่วยพยาบาลประจำหอผู้ป่วย", branch: "pn", order: 101 });
+  list.push({ name: "น.ส.นงเยาว์ อรัญ", role: "PN", position: "ผู้ช่วยพยาบาล", duty: "ผู้ช่วยพยาบาลประจำหอผู้ป่วย", branch: "pn", order: 102 });
+  list.push({ name: "น.ส.ปราณี แชกรัมย์", role: "PN", position: "ผู้ช่วยพยาบาล", duty: "ผู้ช่วยพยาบาลประจำหอผู้ป่วย", branch: "pn", order: 103 });
+  list.push({ name: "น.ส.อรัญญา สมบัติ", role: "PN", position: "ผู้ช่วยพยาบาล", duty: "ผู้ช่วยพยาบาลประจำหอผู้ป่วย", branch: "pn", order: 104 });
+  list.push({ name: "น.ส.กาญจนา เสนารินทร์", role: "PN", position: "ผู้ช่วยพยาบาล", duty: "ผู้ช่วยพยาบาลประจำหอผู้ป่วย", branch: "pn", order: 105 });
+  list.push({ name: "น.ส.จุฑารัตน์ ภูมิกาศ", role: "PN", position: "ผู้ช่วยพยาบาล", duty: "ผู้ช่วยพยาบาลประจำหอผู้ป่วย", branch: "pn", order: 106 });
+  list.push({ name: "น.ส.สุนันธิณี โคตุลามา", role: "PN", position: "ผู้ช่วยพยาบาล", duty: "ผู้ช่วยพยาบาลประจำหอผู้ป่วย", branch: "pn", order: 107 });
+  list.push({ name: "น.ส.พรรณิภา พวงจันทร์", role: "PN", position: "ผู้ช่วยพยาบาล", duty: "ผู้ช่วยพยาบาลประจำหอผู้ป่วย", branch: "pn", order: 108 });
+  list.push({ name: "น.ส.กนกวรรณ นาครินทร์", role: "NA", position: "พนักงานช่วยเหลือคนไข้", duty: "พนักงานช่วยเหลือคนไข้ประจำหอผู้ป่วย", branch: "na", order: 201 });
+  list.push({ name: "น.ส.วารุณี เพ็ญสุริยะ", role: "NA", position: "พนักงานช่วยเหลือคนไข้", duty: "พนักงานช่วยเหลือคนไข้ประจำหอผู้ป่วย", branch: "na", order: 202 });
+  list.push({ name: "นายประทีป ทัศนะ", role: "NA", position: "พนักงานช่วยเหลือคนไข้", duty: "พนักงานช่วยเหลือคนไข้ประจำหอผู้ป่วย", branch: "na", order: 203 });
+  list.push({ name: "นายรัตนนคร พิมพ์เสนา", role: "NA", position: "พนักงานช่วยเหลือคนไข้", duty: "พนักงานช่วยเหลือคนไข้ประจำหอผู้ป่วย", branch: "na", order: 204 });
+  list.push({ name: "น.ส.จิตรวิภา ด่านนอก", role: "NA", position: "พนักงานช่วยเหลือคนไข้", duty: "พนักงานช่วยเหลือคนไข้ประจำหอผู้ป่วย", branch: "na", order: 205 });
   return list;
 }
 
@@ -948,7 +959,7 @@ function setupSeed() {
         const batch = writeBatch(db);
         sampleStaff().forEach((s, i) => batch.set(doc(collection(db, "ward_staff")), { ...s, photoUrl: "", active: true, seededAt: serverTimestamp(), order: s.order ?? i }));
         await batch.commit();
-        done.push("บุคลากร 45 อัตรา");
+        done.push("บุคลากร 49 อัตรา");
       } else skipped.push("บุคลากร");
       if (newsSnap.empty) {
         const batch = writeBatch(db);

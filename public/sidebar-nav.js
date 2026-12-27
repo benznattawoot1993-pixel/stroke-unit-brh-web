@@ -136,7 +136,7 @@
     if (!video || document.getElementById("sbExplore")) return;
     var cards = [
       { id: "kpi", title: "ตัวชี้วัด & แผนที่วอร์ด", desc: "แดชบอร์ด SMART STROKE แบบเรียลไทม์ และแผนผังแนะนำหอผู้ป่วยสำหรับผู้ป่วยและญาติ", badge: '<span class="sb-live-dot"></span>อัปเดตสด' },
-      { id: "staff", title: "บุคลากร", desc: "ทำเนียบทีมสหสาขาวิชาชีพและผังองค์กรของหอผู้ป่วยโรคหลอดเลือดสมอง", badge: '<span data-sb-count="staff">45 อัตรา</span>' },
+      { id: "staff", title: "บุคลากร", desc: "ทำเนียบทีมสหสาขาวิชาชีพและผังองค์กรของหอผู้ป่วยโรคหลอดเลือดสมอง", badge: '<span data-sb-count="staff">49 อัตรา</span>' },
       { id: "news", title: "ภาพกิจกรรม & สุขศึกษา", desc: "ภาพกิจกรรมจากกลุ่ม LINE ของหอผู้ป่วย งานจับสลากปีใหม่ และกิจกรรมให้ความรู้ผู้ป่วยและญาติ", badge: '<span class="sb-live-dot"></span><span data-sb-count="news">ภาพกิจกรรม</span>' },
       { id: "innovations", title: "นวัตกรรม", desc: "Stroke Code Blue และ LINE OA น้องสโตรกี้ ผลงานนวัตกรรมดิจิทัลของทีมพยาบาล", badge: "Stroke Code Blue" },
       { id: "feedback", title: "ประเมินความพึงพอใจ", desc: "ร่วมให้คะแนนและข้อเสนอแนะ เพื่อพัฒนาการบริการและเว็บไซต์ของหอผู้ป่วย", badge: "★ ให้คะแนน" }
@@ -515,7 +515,7 @@
     var staffEl = document.querySelector('[data-sb-count="staff"]');
     if (staffEl) {
       var m = document.querySelectorAll("#staffGallery img").length;
-      // keep 45 อัตรา text (official roster count) — do not override with gallery image count
+      // keep 49 อัตรา text (official roster count) — do not override with gallery image count
     }
   }
 

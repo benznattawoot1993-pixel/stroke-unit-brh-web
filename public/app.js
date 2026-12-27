@@ -57,6 +57,8 @@ const ROLE_INFO = {
   NA: { th: "พนักงานช่วยเหลือคนไข้", ref: 5 },
 };
 
+// ทำเนียบบุคลากรตั้งต้น: รายชื่อจริง 49 คนจากตารางเวร มกราคม 2570
+// พยาบาลวิชาชีพ 36 (รวมหัวหน้าหอผู้ป่วย) · ผู้ช่วยพยาบาล (PN) 8 · พนักงานช่วยเหลือคนไข้ (NA) 5
 function sampleStaff() {
   const list = [
     { name: "น.ส.วิไลพร คำจันทร์วงศ์", role: "HN", position: "พยาบาลวิชาชีพชำนาญการพิเศษ", duty: "หัวหน้าหอผู้ป่วย", branch: "hn", order: 1 },
@@ -73,7 +75,7 @@ function sampleStaff() {
     { name: "นายณัฐวุฒิ รังกลิ่น", role: "RN", position: "พยาบาลวิชาชีพปฏิบัติการ", duty: "งาน IT & นวัตกรรม — แอป Stroke Code Blue & LINE OA", branch: "it", order: 12 },
     { name: "น.ส.นุชฎา ยมไธสง", role: "RN", position: "พยาบาลวิชาชีพ", duty: "พยาบาลประจำหอผู้ป่วย", branch: "rn", order: 13 },
     { name: "น.ส.สุพัตรา กระแสจันทร์", role: "RN", position: "พยาบาลวิชาชีพปฏิบัติการ", duty: "พยาบาลประจำหอผู้ป่วย", branch: "rn", order: 14 },
-    { name: "น.ส.สุภัทรา หอมทวล", role: "RN", position: "พยาบาลวิชาชีพปฏิบัติการ", duty: "พยาบาลประจำหอผู้ป่วย", branch: "rn", order: 15 },
+    { name: "น.ส.สุภัทรา หอมหวล", role: "RN", position: "พยาบาลวิชาชีพปฏิบัติการ", duty: "พยาบาลประจำหอผู้ป่วย", branch: "rn", order: 15 },
     { name: "นายภานุมาส ประสานรัมย์", role: "RN", position: "พยาบาลวิชาชีพ", duty: "พยาบาลประจำหอผู้ป่วย", branch: "rn", order: 16 },
     { name: "น.ส.คาราวดี นิธิมงคล", role: "RN", position: "พยาบาลวิชาชีพ", duty: "พยาบาลประจำหอผู้ป่วย", branch: "rn", order: 17 },
     { name: "น.ส.ศิริญญา จันทร์บุบผา", role: "RN", position: "พยาบาลวิชาชีพ", duty: "พยาบาลประจำหอผู้ป่วย", branch: "rn", order: 18 },
@@ -81,7 +83,7 @@ function sampleStaff() {
     { name: "น.ส.เบญจวรรณ จินันทูยา", role: "RN", position: "พยาบาลวิชาชีพ", duty: "พยาบาลประจำหอผู้ป่วย", branch: "rn", order: 20 },
     { name: "นายโยธารักษ์ ปรือปรัง", role: "RN", position: "พยาบาลวิชาชีพ", duty: "พยาบาลประจำหอผู้ป่วย", branch: "rn", order: 21 },
     { name: "น.ส.สร้อยสุดา เจริญคุณ", role: "RN", position: "พยาบาลวิชาชีพ", duty: "พยาบาลประจำหอผู้ป่วย", branch: "rn", order: 22 },
-    { name: "น.ส.สินินนาด พงษ์บรรเทา", role: "RN", position: "พยาบาลวิชาชีพ", duty: "พยาบาลประจำหอผู้ป่วย", branch: "rn", order: 23 },
+    { name: "น.ส.สินินนาถ พงษ์บรรเทา", role: "RN", position: "พยาบาลวิชาชีพ", duty: "พยาบาลประจำหอผู้ป่วย", branch: "rn", order: 23 },
     { name: "น.ส.รัชฎาภรณ์ สิมสาร", role: "RN", position: "พยาบาลวิชาชีพ", duty: "พยาบาลประจำหอผู้ป่วย", branch: "rn", order: 24 },
     { name: "น.ส.ณัฐมล โพธินาแค", role: "RN", position: "พยาบาลวิชาชีพ", duty: "พยาบาลประจำหอผู้ป่วย", branch: "rn", order: 25 },
     { name: "น.ส.พรสินี เการัมย์", role: "RN", position: "พยาบาลวิชาชีพ", duty: "พยาบาลประจำหอผู้ป่วย", branch: "rn", order: 26 },
@@ -96,8 +98,20 @@ function sampleStaff() {
     { name: "น.ส.นันติญา อัฐแป", role: "RN", position: "พยาบาลวิชาชีพ", duty: "พยาบาลประจำหอผู้ป่วย", branch: "rn", order: 35 },
     { name: "น.ส.วิชุดา กองทอง", role: "RN", position: "พยาบาลวิชาชีพ", duty: "พยาบาลประจำหอผู้ป่วย", branch: "rn", order: 36 },
   ];
-  for (let i = 1; i <= 4; i++) list.push({ name: `ผู้ช่วยพยาบาล (อัตราที่ ${i})`, role: "PN", position: "ผู้ช่วยพยาบาล", duty: "ผู้ช่วยพยาบาลประจำหอผู้ป่วย", branch: "pn", order: 100 + i, placeholder: true });
-  for (let i = 1; i <= 5; i++) list.push({ name: `พนักงานช่วยเหลือคนไข้ (อัตราที่ ${i})`, role: "NA", position: "พนักงานช่วยเหลือคนไข้", duty: "พนักงานช่วยเหลือคนไข้ประจำหอผู้ป่วย", branch: "na", order: 200 + i, placeholder: true });
+  // ผู้ช่วยพยาบาล (PN) 8 คน และพนักงานช่วยเหลือคนไข้ (NA) 5 คน — รายชื่อจริงจากตารางเวร ม.ค. 2570
+  list.push({ name: "นางสุขเกษม ชัยกระสัง", role: "PN", position: "ผู้ช่วยพยาบาล", duty: "ผู้ช่วยพยาบาลประจำหอผู้ป่วย", branch: "pn", order: 101 });
+  list.push({ name: "น.ส.นงเยาว์ อรัญ", role: "PN", position: "ผู้ช่วยพยาบาล", duty: "ผู้ช่วยพยาบาลประจำหอผู้ป่วย", branch: "pn", order: 102 });
+  list.push({ name: "น.ส.ปราณี แชกรัมย์", role: "PN", position: "ผู้ช่วยพยาบาล", duty: "ผู้ช่วยพยาบาลประจำหอผู้ป่วย", branch: "pn", order: 103 });
+  list.push({ name: "น.ส.อรัญญา สมบัติ", role: "PN", position: "ผู้ช่วยพยาบาล", duty: "ผู้ช่วยพยาบาลประจำหอผู้ป่วย", branch: "pn", order: 104 });
+  list.push({ name: "น.ส.กาญจนา เสนารินทร์", role: "PN", position: "ผู้ช่วยพยาบาล", duty: "ผู้ช่วยพยาบาลประจำหอผู้ป่วย", branch: "pn", order: 105 });
+  list.push({ name: "น.ส.จุฑารัตน์ ภูมิกาศ", role: "PN", position: "ผู้ช่วยพยาบาล", duty: "ผู้ช่วยพยาบาลประจำหอผู้ป่วย", branch: "pn", order: 106 });
+  list.push({ name: "น.ส.สุนันธิณี โคตุลามา", role: "PN", position: "ผู้ช่วยพยาบาล", duty: "ผู้ช่วยพยาบาลประจำหอผู้ป่วย", branch: "pn", order: 107 });
+  list.push({ name: "น.ส.พรรณิภา พวงจันทร์", role: "PN", position: "ผู้ช่วยพยาบาล", duty: "ผู้ช่วยพยาบาลประจำหอผู้ป่วย", branch: "pn", order: 108 });
+  list.push({ name: "น.ส.กนกวรรณ นาครินทร์", role: "NA", position: "พนักงานช่วยเหลือคนไข้", duty: "พนักงานช่วยเหลือคนไข้ประจำหอผู้ป่วย", branch: "na", order: 201 });
+  list.push({ name: "น.ส.วารุณี เพ็ญสุริยะ", role: "NA", position: "พนักงานช่วยเหลือคนไข้", duty: "พนักงานช่วยเหลือคนไข้ประจำหอผู้ป่วย", branch: "na", order: 202 });
+  list.push({ name: "นายประทีป ทัศนะ", role: "NA", position: "พนักงานช่วยเหลือคนไข้", duty: "พนักงานช่วยเหลือคนไข้ประจำหอผู้ป่วย", branch: "na", order: 203 });
+  list.push({ name: "นายรัตนนคร พิมพ์เสนา", role: "NA", position: "พนักงานช่วยเหลือคนไข้", duty: "พนักงานช่วยเหลือคนไข้ประจำหอผู้ป่วย", branch: "na", order: 204 });
+  list.push({ name: "น.ส.จิตรวิภา ด่านนอก", role: "NA", position: "พนักงานช่วยเหลือคนไข้", duty: "พนักงานช่วยเหลือคนไข้ประจำหอผู้ป่วย", branch: "na", order: 205 });
   return list;
 }
 
@@ -425,9 +439,17 @@ function renderStaffMetrics(list) {
   const counts = { HN: 0, RN: 0, PN: 0, NA: 0 };
   list.forEach((s) => { counts[s.role] = (counts[s.role] || 0) + 1; });
   const total = list.length;
+  const nurses = counts.HN + counts.RN; // พยาบาลวิชาชีพ รวมหัวหน้าหอผู้ป่วย
   $("staffMetrics").innerHTML = `
-    <div class="sm-card total"><span class="sm-code">TOTAL</span><span class="sm-num">${fmt(total)}<small>อัตรา</small></span><span class="sm-name">อัตรากำลังทั้งหมด (กรอบอ้างอิง 45 อัตรา)</span></div>
-    ${["HN", "RN", "PN", "NA"].map((r) => `<div class="sm-card"><span class="sm-code">${r}</span><span class="sm-num">${fmt(counts[r])}<small>/ ${ROLE_INFO[r].ref}</small></span><span class="sm-name">${ROLE_INFO[r].th}</span></div>`).join("")}`;
+    <div class="sm-card total"><span class="sm-code">TOTAL</span><span class="sm-num">${fmt(total)}<small>อัตรา</small></span><span class="sm-name">อัตรากำลังทั้งหมด (ตามตารางเวร ม.ค. 2570)</span></div>
+    <div class="sm-card"><span class="sm-code">RN</span><span class="sm-num">${fmt(nurses)}<small>คน</small></span><span class="sm-name">พยาบาลวิชาชีพ (รวมหัวหน้าหอผู้ป่วย)</span></div>
+    <div class="sm-card"><span class="sm-code">PN</span><span class="sm-num">${fmt(counts.PN)}<small>คน</small></span><span class="sm-name">ผู้ช่วยพยาบาล (PN)</span></div>
+    <div class="sm-card"><span class="sm-code">NA</span><span class="sm-num">${fmt(counts.NA)}<small>คน</small></span><span class="sm-name">พนักงานช่วยเหลือคนไข้ (Nurse Aide)</span></div>`;
+  const tabs = $("roleTabs");
+  if (tabs) {
+    const label = { ALL: `ทั้งหมด ${total}`, RN: `พยาบาลวิชาชีพ ${nurses}`, PN: `ผู้ช่วยพยาบาล (PN) ${counts.PN}`, NA: `พนักงานช่วยเหลือคนไข้ (NA) ${counts.NA}` };
+    tabs.querySelectorAll(".tab").forEach((t) => { if (label[t.dataset.role]) t.textContent = label[t.dataset.role]; });
+  }
 }
 
 function shortName(s) {
@@ -473,7 +495,7 @@ const ORG_RN_PHOTO_BY_NAME = [
   ["อรณิชา", "19"],
   ["โยธารักษ์", "20"],
   ["สร้อยสุดา", "21"],
-  ["สินินนาด", "22"],
+  ["สินินนา", "22"],
   ["รัชฎาภรณ์", "23"],
   ["ณัฐมล", "24"],
   ["พรสินี", "25"],
@@ -494,13 +516,28 @@ function orgRnPhoto(s) {
   return hit ? `assets/staff/staff_${hit[1]}.webp` : "";
 }
 
+// รูปผู้ช่วยพยาบาลและพนักงานช่วยเหลือคนไข้ จับคู่ตามชื่อที่พิมพ์อยู่ในการ์ดรูป
+// (staff_42 เป็นรูป น.ส.โยธิยา วงเวียน ซึ่งไม่อยู่ในตารางเวร ม.ค. 2570 จึงไม่ใช้กับใคร)
+const ORG_SUPPORT_PHOTO_BY_NAME = [
+  ["ปราณี", "37"],
+  ["พรรณิภา", "38"],
+  ["ประทีป", "39"],
+  ["รัตนนคร", "40"],
+  ["กนกวรรณ", "41"],
+];
+function orgSupportPhoto(s) {
+  const n = String(s.name || "");
+  const hit = ORG_SUPPORT_PHOTO_BY_NAME.find(([key]) => n.includes(key));
+  return hit ? `assets/staff/staff_${hit[1]}.webp` : "";
+}
+
 function orgAssignPhotos(people, pool, used, byName) {
   const free = pool.filter((p) => !used.has(p));
   return people.map((s) => {
     const own = safeImageUrl(s.photoUrl);
     if (own) return { s, photo: own, own: true };
     if (byName) {
-      const photo = orgRnPhoto(s);
+      const photo = byName === "support" ? orgSupportPhoto(s) : orgRnPhoto(s);
       if (photo) used.add(photo);
       return { s, photo, own: false };
     }
@@ -531,8 +568,8 @@ function renderOrg(list) {
   const byRole = (r) => list.filter((s) => s.role === r);
   const groups = [
     { role: "RN", items: rnFinal, count: rn.length },
-    { role: "PN", items: orgAssignPhotos(byRole("PN"), ORG_PHOTOS.pn, used), count: byRole("PN").length },
-    { role: "NA", items: orgAssignPhotos(byRole("NA"), ORG_PHOTOS.na, used), count: byRole("NA").length },
+    { role: "PN", items: orgAssignPhotos(byRole("PN"), ORG_PHOTOS.pn, used, "support"), count: byRole("PN").length },
+    { role: "NA", items: orgAssignPhotos(byRole("NA"), ORG_PHOTOS.na, used, "support"), count: byRole("NA").length },
   ];
 
   const hnPhoto = hn ? safeImageUrl(hn.photoUrl) : "";
@@ -553,7 +590,7 @@ function renderOrg(list) {
 function renderStaffTable() {
   const q = staffQuery.trim().toLowerCase();
   const filtered = staffData
-    .filter((s) => staffRole === "ALL" || s.role === staffRole)
+    .filter((s) => staffRole === "ALL" || s.role === staffRole || (staffRole === "RN" && s.role === "HN"))
     .filter((s) => !q || [s.name, s.position, s.duty, s.role].some((v) => String(v || "").toLowerCase().includes(q)));
   const collapsible = filtered.length > STAFF_PREVIEW + 2;
   const rows = collapsible && !staffExpanded ? filtered.slice(0, STAFF_PREVIEW) : filtered;
@@ -582,6 +619,33 @@ const ORG_REMOVED_NAMES = ["ไปรยดา", "ปวันรัตน์", 
 function orgIsRemoved(s) {
   const n = String(s.name || "");
   return ORG_REMOVED_NAMES.some((k) => n.includes(k));
+}
+
+// จับคู่ชื่อแบบไม่สนคำนำหน้า และรองรับการสะกดเดิมใน Firestore (หอมทวล/สินินนาด)
+function staffNameKey(name) {
+  return String(name || "")
+    .replace(/^(นางสาว|น\.ส\.|นส\.|นาย|นาง|ดร\.|นพ\.|พญ\.)\s*/, "")
+    .replace(/\s+/g, "")
+    .replace(/หอมทวล/g, "หอมหวล")
+    .replace(/สินินนาด/g, "สินินนาถ");
+}
+
+// ยึดรายชื่อจริง 49 คนจากตารางเวร ม.ค. 2570 เป็นหลัก
+// ถ้า Firestore ward_staff มีข้อมูลเดิม (เช่น 45 อัตราแบบมีชื่ออัตราว่าง) จะนำเฉพาะรูป/ตำแหน่ง/หน้าที่
+// ของคนที่ชื่อตรงกันมาใช้ต่อ โดยไม่ทำให้รายชื่อหรือยอดรวมของ 3 กลุ่มหายไป
+function mergeRosterStaff(liveList) {
+  const base = sampleStaff();
+  const byKey = new Map(base.map((s) => [staffNameKey(s.name), s]));
+  (liveList || []).forEach((live) => {
+    if (!live || live.placeholder) return;
+    const hit = byKey.get(staffNameKey(live.name));
+    if (!hit) return;
+    const photo = safeImageUrl(live.photoUrl);
+    if (photo) hit.photoUrl = photo;
+    if (live.position && String(live.position).trim()) hit.position = String(live.position).trim();
+    if (live.duty && String(live.duty).trim()) hit.duty = String(live.duty).trim();
+  });
+  return base;
 }
 
 function renderStaff(list) {
@@ -779,7 +843,7 @@ function init() {
     if (!snap.empty) {
       const list = snap.docs.map((d, i) => { const x = d.data(); return { ...x, name: x.name || x.displayName || "-", role: normalizeRole(x.role || x.roleCode), order: x.order ?? i }; })
         .filter((x) => x.active !== false);
-      renderStaff(list);
+      renderStaff(mergeRosterStaff(list));
       setSource("staff", "live");
     } else { renderStaff(sampleStaff()); setSource("staff", "sample"); }
   }, onErr("staff", () => renderStaff(sampleStaff())));
