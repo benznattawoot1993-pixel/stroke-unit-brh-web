@@ -22,7 +22,9 @@
     "นายรัตนนคร พิมพ์เสนา", "น.ส.กนกวรรณ นาครินทร์", "น.ส.โยธิยา วงเวียน", "น.ส.สุกัญญา ศรีสง่า"
   ];
 
-  var session = null; // memory only
+  var OWNER_KEY = "stroke_unit_owner_trusted_v1";
+  var OWNER_NAME = "นายณัฐวุฒิ รังกลิ่น";
+  var session = null; // memory only (except trusted owner device, see OWNER_KEY)
   var idleTimer = null;
   var lastStaffView = null;
   var tab = "login";
@@ -48,17 +50,36 @@
     return view === "number-book" || view === "assignment-map";
   }
 
+  function isTrustedOwnerStored() {
+    try { return localStorage.getItem(OWNER_KEY) === "1"; } catch (_) { return false; }
+  }
+
+  function restoreTrustedOwner() {
+    if (session || !isTrustedOwnerStored()) return;
+    session = { name: OWNER_NAME, admin: true, trustedOwner: true, lastActive: Date.now() };
+  }
+
+  function isOwnerLoginName(name) {
+    var n = String(name || "").replace(/\s+/g, " ").trim();
+    return n === "" || n === OWNER_NAME || n === "คุณณัฐวุฒิ" || n === "ณัฐวุฒิ รังกลิ่น" || n === "เจ้าหน้าที่";
+  }
+
   function touch() {
     if (!session) return;
     session.lastActive = Date.now();
     clearTimeout(idleTimer);
+    if (session.trustedOwner) return; // เครื่องเจ้าของระบบ: ไม่มีหมดเวลา 30 นาที
     idleTimer = setTimeout(function () { logout("หมดเวลาใช้งาน 30 นาที กรุณาใส่ PIN อีกครั้ง"); }, IDLE_MS);
   }
 
-  function logout(reason) {
+  function logout(reason, manual) {
+    if (manual && session && session.trustedOwner) {
+      try { localStorage.removeItem(OWNER_KEY); } catch (_) {}
+    }
     session = null;
     clearTimeout(idleTimer);
     closeAdmin();
+    if (!manual) restoreTrustedOwner();
     renderGates(reason || "");
   }
 
@@ -88,7 +109,9 @@
         bar.className = "sg-bar";
         sec.insertBefore(bar, sec.firstChild.nextSibling);
       }
-      bar.innerHTML = '<span class="sg-note">เข้าสู่ระบบแล้ว: ' + esc(session.name) + (session.admin ? " · Admin" : "") + '</span>' +
+      bar.innerHTML = '<span class="sg-note">' + (session.trustedOwner
+          ? "เข้าสู่ระบบอัตโนมัติ (เครื่องเจ้าของระบบ): " + esc(OWNER_NAME) + " · Admin"
+          : "เข้าสู่ระบบแล้ว: " + esc(session.name) + (session.admin ? " · Admin" : "")) + '</span>' +
         (session.admin ? '<button type="button" data-sg="admin">จัดการสิทธิ์เจ้าหน้าที่ (Admin)</button>' : "") +
         '<button type="button" data-sg="logout">ออกจากโหมดเจ้าหน้าที่</button>';
       bar.hidden = false;
@@ -159,19 +182,19 @@
     return sha256Hex(pin).then(function (pinHash) {
       return apiGet({ action: "staff_login", name: name || "", pinHash: pinHash, section: STAFF_VIEWS[sectionId] || sectionId }).then(function (data) {
         if (isStaffApi(data) && data.ok && data.approved) {
-          return { ok: true, name: data.name || name || "เจ้าหน้าที่", admin: !!data.admin, note: "" };
+          return { ok: true, name: data.name || name || "เจ้าหน้าที่", requestedName: name || "", admin: !!data.admin, note: "" };
         }
         if (isStaffApi(data) && data.ok === false) {
-          if (pin === ADMIN_PIN) return { ok: true, name: name || "คุณณัฐวุฒิ", admin: true, note: "" };
+          if (pin === ADMIN_PIN) return { ok: true, name: name || "คุณณัฐวุฒิ", requestedName: name || "", admin: true, note: "" };
           return { ok: false, message: data.message || "PIN ไม่ถูกต้อง หรือยังไม่ได้รับอนุมัติ" };
         }
         if (pin === ADMIN_PIN) {
-          return { ok: true, name: name || "คุณณัฐวุฒิ", admin: true, note: "โหมด Admin พร้อมใช้งาน (กรุณาอัปเดตโค้ดบอทใน Google Apps Script เพื่อเปิดรับคำขอสิทธิ์จากเจ้าหน้าที่)" };
+          return { ok: true, name: name || "คุณณัฐวุฒิ", requestedName: name || "", admin: true, note: "โหมด Admin พร้อมใช้งาน (กรุณาอัปเดตโค้ดบอทใน Google Apps Script เพื่อเปิดรับคำขอสิทธิ์จากเจ้าหน้าที่)" };
         }
         return { ok: false, message: "ยังเข้าสู่ระบบเจ้าหน้าที่ไม่ได้ กรุณาอัปเดตโค้ดบอทใน Google Apps Script หรือใช้ PIN ของผู้ดูแล" };
       }).catch(function () {
         if (pin === ADMIN_PIN) {
-          return { ok: true, name: name || "คุณณัฐวุฒิ", admin: true, note: "โหมด Admin พร้อมใช้งาน (กรุณาอัปเดตโค้ดบอทใน Google Apps Script เพื่อเปิดรับคำขอสิทธิ์จากเจ้าหน้าที่)" };
+          return { ok: true, name: name || "คุณณัฐวุฒิ", requestedName: name || "", admin: true, note: "โหมด Admin พร้อมใช้งาน (กรุณาอัปเดตโค้ดบอทใน Google Apps Script เพื่อเปิดรับคำขอสิทธิ์จากเจ้าหน้าที่)" };
         }
         return { ok: false, message: "เชื่อมระบบสิทธิ์ไม่สำเร็จ กรุณาลองใหม่" };
       });
@@ -195,6 +218,11 @@
 
   function unlock(result, sectionId) {
     session = { name: result.name, admin: !!result.admin, lastActive: Date.now(), note: result.note || "", pinAdmin: !!result.admin };
+    if (session.admin && (isOwnerLoginName(result.name) || isOwnerLoginName(result.requestedName))) {
+      try { localStorage.setItem(OWNER_KEY, "1"); } catch (_) {}
+      session.trustedOwner = true;
+      session.name = OWNER_NAME;
+    }
     touch();
     renderGates(result.note || "");
     if (result.note) {
@@ -292,7 +320,7 @@
       tab = btn.getAttribute("data-tab") || "login";
       renderGates("");
     } else if (act === "logout") {
-      logout("");
+      logout("", true);
     } else if (act === "admin") {
       openAdmin();
     } else if (act === "close-admin") {
@@ -349,6 +377,8 @@
     if (lastStaffView && session) logout("");
     lastStaffView = null;
   }
+
+  restoreTrustedOwner();
 
   function watch() {
     var obs = new MutationObserver(function () { onViewMaybeChanged(); });
