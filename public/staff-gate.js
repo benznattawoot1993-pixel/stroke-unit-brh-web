@@ -26,6 +26,8 @@
   ];
 
   var OWNER_KEY = "stroke_unit_owner_trusted_v1";
+  // SHA-256 ของโทเคนลิงก์ส่วนตัวของเจ้าของระบบ (เก็บเฉพาะค่าแฮช ไม่เก็บโทเคนจริง)
+  var OWNER_LINK_HASH = "172935f5e8ed474c82f1ac08f3b1cffb4e485868b9294e50a71c5cd6c82835c2";
   var OWNER_NAME = "นายณัฐวุฒิ รังกลิ่น";
   var session = null; // memory only (except trusted owner device, see OWNER_KEY)
   var idleTimer = null;
@@ -383,6 +385,44 @@
 
   restoreTrustedOwner();
 
+  // ลิงก์ส่วนตัวของเจ้าของระบบ: ?owner=<token> -> ตรวจ SHA-256 แล้วจำเครื่องนี้ไว้
+  function readOwnerParam() {
+    try {
+      var params = new URLSearchParams(location.search);
+      return params.has("owner") ? (params.get("owner") || "") : null;
+    } catch (_) { return null; }
+  }
+
+  function stripOwnerParam() {
+    try {
+      var params = new URLSearchParams(location.search);
+      if (!params.has("owner")) return;
+      params.delete("owner");
+      var qs = params.toString();
+      var cleanUrl = location.pathname + (qs ? "?" + qs : "") + (location.hash || "");
+      history.replaceState(null, "", cleanUrl);
+    } catch (_) {}
+  }
+
+  function applyOwnerLink(rawToken) {
+    if (!rawToken || !window.crypto || !crypto.subtle) return Promise.resolve(false);
+    return sha256Hex(rawToken).then(function (hash) {
+      if (hash !== OWNER_LINK_HASH) return false;
+      try { localStorage.setItem(OWNER_KEY, "1"); } catch (_) {}
+      session = { name: OWNER_NAME, admin: true, trustedOwner: true, lastActive: Date.now() };
+      return true;
+    }).catch(function () { return false; });
+  }
+
+  var pendingOwnerToken = readOwnerParam();
+  if (pendingOwnerToken !== null) {
+    // ซ่อนเนื้อหาส่วนเจ้าหน้าที่ไว้ก่อนระหว่างตรวจโทเคน กันเนื้อหาหรือหน้า PIN กะพริบ
+    ["number-book", "assignment-map"].forEach(function (id) {
+      var sec = document.getElementById(id);
+      if (sec) sec.classList.add("sg-locked");
+    });
+  }
+
   function watch() {
     var obs = new MutationObserver(function () { onViewMaybeChanged(); });
     obs.observe(document.body, { attributes: true, attributeFilter: ["data-sb-view"] });
@@ -391,8 +431,20 @@
     onViewMaybeChanged();
   }
 
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", watch);
-  else watch();
+  function startGate() {
+    if (pendingOwnerToken === null) {
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", watch);
+      else watch();
+      return;
+    }
+    // มี ?owner= : รอผลตรวจโทเคนก่อนแสดงหน้าล็อกใด ๆ แล้วลบพารามิเตอร์ออกจากแถบที่อยู่ทันที
+    applyOwnerLink(pendingOwnerToken).then(function () {
+      stripOwnerParam();
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", watch);
+      else watch();
+    });
+  }
+  startGate();
 
   window.StrokeStaffGate = {
     isUnlocked: function () { return !!session; },
