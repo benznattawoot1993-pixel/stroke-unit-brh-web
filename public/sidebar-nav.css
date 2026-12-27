@@ -795,3 +795,47 @@ body.sb-on .hero .badge-row .sb-tib::after{
   .sb-amb.is-playing .sb-amb-wave i, body.sb-on .hero .badge-row .sb-tib .sb-tib-dot, body.sb-on .hero .badge-row .sb-tib::after{ animation:none; }
   body.sb-on .hero .badge-row .sb-tib::after{ display:none; }
 }
+
+/* ---------- Hero slideshow: today's LINE activity photos ---------- */
+body.sb-on #heroPhoto .sb-show-slide{ pointer-events:none; }
+body.sb-on #heroPhoto .sb-show-slide.is-active{ pointer-events:auto; }
+body.sb-on #heroPhoto .sb-show-slide.is-activity img{ object-fit:cover; object-position:center 25%; }
+body.sb-on #heroPhoto .sb-show-slide.is-activity::after{
+  content:""; position:absolute; left:0; right:0; bottom:0; height:38%; pointer-events:none;
+  background:linear-gradient(180deg, rgba(27,22,41,0), rgba(27,22,41,.55));
+}
+body.sb-on #heroPhoto .sb-show-cap{
+  position:absolute; left:14px; bottom:40px; z-index:3;
+  display:inline-flex; align-items:center; gap:8px; max-width:calc(100% - 28px);
+  padding:6px 7px 6px 12px; border-radius:999px; text-decoration:none;
+  font-size:12.5px; line-height:1.25; font-weight:500; color:#F8E7BE;
+  background:linear-gradient(180deg, rgba(52,36,82,.74), rgba(30,22,48,.80));
+  border:1px solid rgba(226,184,92,.55);
+  box-shadow:0 8px 22px -12px rgba(0,0,0,.75), inset 0 1px 0 rgba(255,236,196,.16);
+  backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+  transition:border-color .2s, background .2s;
+}
+body.sb-on #heroPhoto .sb-show-cap:hover{ border-color:rgba(241,201,120,.95); }
+body.sb-on #heroPhoto .sb-show-cap-dot{
+  flex:0 0 auto; width:7px; height:7px; border-radius:50%; background:#34D399;
+  box-shadow:0 0 0 3px rgba(52,211,153,.22);
+}
+body.sb-on #heroPhoto .sb-show-cap-txt{
+  min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#F6E3B4;
+}
+body.sb-on #heroPhoto .sb-show-cap-more{
+  flex:0 0 auto; padding:3px 9px; border-radius:999px; font-size:11.5px; font-weight:600; white-space:nowrap;
+  color:#2A1D12; background:linear-gradient(100deg,#FBE7B8,#F1C978 55%,#DDAF55);
+}
+/* many slides: compact dots that stay on one line */
+body.sb-on #heroPhoto .sb-show-dots.is-many{ gap:5px; padding:0 12px; flex-wrap:nowrap; }
+body.sb-on #heroPhoto .sb-show-dots.is-many .sb-show-dot{ width:6px; height:6px; }
+body.sb-on #heroPhoto .sb-show-dots.is-many .sb-show-dot.is-active{ width:18px; }
+@media (max-width:640px){
+  body.sb-on #heroPhoto .sb-show-cap{ left:10px; bottom:34px; gap:6px; padding:5px 5px 5px 9px; font-size:11px; max-width:calc(100% - 20px); }
+  body.sb-on #heroPhoto .sb-show-cap-more{ font-size:10.5px; padding:2px 7px; }
+  body.sb-on #heroPhoto .sb-show-dots{ bottom:13px; }
+  body.sb-on #heroPhoto .sb-show-dots.is-many{ gap:4px; }
+  body.sb-on #heroPhoto .sb-show-dots.is-many .sb-show-dot{ width:5px; height:5px; }
+  body.sb-on #heroPhoto .sb-show-dots.is-many .sb-show-dot.is-active{ width:15px; }
+}
