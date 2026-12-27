@@ -841,3 +841,22 @@ body.sb-on #heroPhoto .sb-show-dots.is-many .sb-show-dot.is-active{ width:18px; 
   body.sb-on #heroPhoto .sb-show-dots.is-many .sb-show-dot{ width:5px; height:5px; }
   body.sb-on #heroPhoto .sb-show-dots.is-many .sb-show-dot.is-active{ width:15px; }
 }
+
+
+/* ---------- Hero frame locked to the twilight hospital video (no slideshow) ---------- */
+body.sb-on #heroPhoto.sb-showcase .sb-show-stage{
+  background:#1B1629 url("assets/hero-hospital-poster.webp") center/cover no-repeat;
+}
+body.sb-on #heroPhoto .sb-frame-video,
+body.sb-on #heroPhoto .sb-frame-poster{
+  position:absolute; inset:0; display:block; width:100%; height:100%;
+  object-fit:cover; object-position:center;
+  opacity:1; filter:none; pointer-events:none;
+}
+body.sb-on #heroPhoto .sb-show-nav,
+body.sb-on #heroPhoto .sb-show-dots,
+body.sb-on #heroPhoto .sb-show-slide,
+body.sb-on #heroPhoto .sb-show-cap{ display:none !important; }
+@media (prefers-reduced-motion: reduce){
+  body.sb-on #heroPhoto .sb-frame-video{ display:none !important; }
+}

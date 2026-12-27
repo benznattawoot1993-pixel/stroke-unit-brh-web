@@ -1205,13 +1205,14 @@ body.dip-open{overflow:hidden}
 .hero-bg-video{
   position:absolute; inset:0; width:100%; height:100%;
   object-fit:cover; object-position:center 42%;
-  opacity:.92;
+  opacity:.62;
+  filter:saturate(.9) brightness(.82);
 }
 .hero-video-scrim{
   position:absolute; inset:0; pointer-events:none;
   background:
-    linear-gradient(90deg, rgba(30,20,46,.82) 0%, rgba(34,23,52,.62) 34%, rgba(38,26,58,.28) 62%, rgba(30,20,46,.18) 100%),
-    linear-gradient(180deg, rgba(24,16,38,.32) 0%, rgba(30,20,46,.06) 38%, rgba(27,20,42,.22) 78%, rgba(24,16,38,.55) 100%);
+    linear-gradient(90deg, rgba(30,20,46,.84) 0%, rgba(34,23,52,.68) 34%, rgba(36,24,56,.50) 62%, rgba(28,18,44,.44) 100%),
+    linear-gradient(180deg, rgba(24,16,38,.40) 0%, rgba(30,20,46,.20) 38%, rgba(27,20,42,.34) 78%, rgba(24,16,38,.62) 100%);
 }
 .hero #heroDynamicBg.hero-dynamic-bg{ display:none !important; }
 .hero .hero-bg-overlay{ display:none !important; }
@@ -1257,11 +1258,11 @@ body.dip-open{overflow:hidden}
   100%{ opacity:0; transform:rotate(28deg) translate3d(-170px,0,0); }
 }
 @media (max-width:768px){
-  .hero-bg-video{ object-position:58% 36%; opacity:.88; }
+  .hero-bg-video{ object-position:58% 36%; opacity:.60; }
   .hero-video-scrim{
     background:
-      linear-gradient(180deg, rgba(26,17,40,.46) 0%, rgba(30,20,46,.50) 45%, rgba(26,17,40,.70) 100%),
-      linear-gradient(90deg, rgba(30,20,46,.42) 0%, rgba(34,23,52,.22) 100%);
+      linear-gradient(180deg, rgba(26,17,40,.52) 0%, rgba(30,20,46,.56) 45%, rgba(26,17,40,.74) 100%),
+      linear-gradient(90deg, rgba(30,20,46,.46) 0%, rgba(34,23,52,.32) 100%);
   }
   .hero-shooting-star-a{ top:6%; left:58%; width:96px; }
   .hero-shooting-star-b{ top:3.5%; left:74%; width:70px; }

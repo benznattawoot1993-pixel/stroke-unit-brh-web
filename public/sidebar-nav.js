@@ -163,232 +163,74 @@
   }
 
 
-  /* Hero showcase: the existing #heroPhoto frame (admin-managed purple hospital building photo)
-     becomes a rounded gold-bordered, slideshow-ready frame. Slide 1 is always the current admin photo. */
-  var SHOWCASE_EXTRA = [
-    { src: "assets/hero/hospital_building_twilight_2.webp", alt: "อาคารโรงพยาบาลบุรีรัมย์ยามสนธยา โทนสีม่วงทไวไลท์และแสงสีทอง" }
-  ];
-  var showcaseIdx = 0, showcaseTimer = null, showcaseSig = "";
-
-  /* Today's ward LINE-group activity photos, shown right after the signature twilight building (slide 1).
-     Same Google Apps Script feed as line-photos.js. */
-  var LINE_PHOTO_API = "https://script.google.com/macros/s/AKfycbxaoMmeczPodUVdAGEVd0kReSUFE8LICZ166QBne9RhNW14EJVYBDWggZ-AKv2iXYkH/exec";
-  var LINE_TODAY_MAX = 10;     // up to 10 of today's latest photos
-  var LINE_FALLBACK_MAX = 6;   // if today has none: latest 6 live photos
-  var LINE_REFRESH_MS = 5 * 60 * 1000;
-  var LINE_DEFAULT_CAPTION = "ภาพกิจกรรมหอผู้ป่วยโรคหลอดเลือดสมอง";
-  var LINE_SAFE_CAPTION = "กิจกรรมหอผู้ป่วยโรคหลอดเลือดสมอง";
-  var INTERNAL_CAPTION_RE = /ยอดเวร|ETT|ประเภท\s*5|ประเภท\s*4|ประเภท\s*3|คงพยาบาล|รอจำหน่าย|พตส\.|เซ็นรับเงิน|เชนรับเงิน|ญาติเจ้าหน้าที่/i;
-  function isInternalCaption(text) {
-    var t = String(text == null ? "" : text);
-    if (/\r|\n/.test(t)) return true;
-    return INTERNAL_CAPTION_RE.test(t);
+  /* Hero showcase: #heroPhoto is locked to the slow, seamless looping twilight (purple) hospital video.
+     No slideshow, no LINE activity photos, no arrows, no dots, no caption pill. */
+  var HERO_FRAME_VIDEO = "assets/hero-hospital-loop.mp4";
+  var HERO_FRAME_POSTER = "assets/hero-hospital-poster.webp";
+  function heroFrameReduced() {
+    return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   }
-  var lineActivity = [];       // [{ src, alt, label, today }]
-  var lineActivityToday = false;
-
-  function sbEsc(v) {
-    return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) {
-      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
-    });
+  function nudgeHeroFrameVideo() {
+    var v = document.getElementById("heroFrameVideo");
+    if (!v) return;
+    if (heroFrameReduced()) { try { v.pause(); } catch (e) {} return; }
+    v.muted = true; v.defaultMuted = true; v.setAttribute("muted", "");
+    if (v.paused) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
   }
-  function bkkDay(value) {
-    if (value && typeof value === "object" && value.seconds) value = value.seconds * 1000;
-    if (!value) return "";
-    var d = new Date(value);
-    if (isNaN(d.getTime())) return "";
-    try {
-      // en-CA gives YYYY-MM-DD
-      return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Bangkok", year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
-    } catch (e) {
-      return new Date(d.getTime() + 7 * 3600 * 1000).toISOString().slice(0, 10);
-    }
-  }
-  function lineTime(it) {
-    var t = it.timestamp || it.date;
-    if (t && typeof t === "object" && t.seconds) t = t.seconds * 1000;
-    var n = t ? new Date(t).getTime() : 0;
-    return isNaN(n) ? 0 : n;
-  }
-  function pickLineActivity(items) {
-    var live = (Array.isArray(items) ? items : []).filter(function (it) {
-      if (!it || !it.imageUrl || it.isStatic) return false;
-      var cat = String(it.category || "").trim();
-      // skip health-education sheets; the hero shows ward activity moments
-      if (cat === "สุขศึกษา") return false;
-      if (String(it.imageUrl).indexOf("assets/health-edu/") !== -1) return false;
-      return true;
-    }).map(function (it) {
-      var url = String(it.imageUrl);
-      if (it.fileId && url.indexOf("drive.google.com") !== -1 && url.indexOf("sz=") === -1) {
-        url = "https://drive.google.com/thumbnail?id=" + encodeURIComponent(it.fileId) + "&sz=w1600";
-      }
-      return { it: it, url: url, t: lineTime(it), day: bkkDay(it.timestamp || it.date) };
-    });
-    // de-duplicate by image
-    var seen = {};
-    live = live.filter(function (x) { if (seen[x.url]) return false; seen[x.url] = 1; return true; });
-    live.sort(function (a, b) { return b.t - a.t; });
-    var today = bkkDay(Date.now());
-    var todays = live.filter(function (x) { return x.day === today; });
-    var chosen, isToday;
-    if (todays.length) { chosen = todays.slice(0, LINE_TODAY_MAX); isToday = true; }
-    else { chosen = live.slice(0, LINE_FALLBACK_MAX); isToday = false; }
-    return {
-      today: isToday,
-      slides: chosen.map(function (x) {
-        var cat = String(x.it.category || "ข่าวกิจกรรม").trim();
-        var rawTitle = String(x.it.title || x.it.caption || "");
-        var title = isInternalCaption(rawTitle) ? LINE_SAFE_CAPTION : rawTitle.trim();
-        var detail = (title && title !== LINE_DEFAULT_CAPTION) ? title : cat;
-        var prefix = isToday ? "ภาพกิจกรรมวันนี้" : "ภาพกิจกรรมล่าสุด";
-        return {
-          src: x.url,
-          alt: prefix + " " + (title || cat),
-          label: prefix + " · " + detail,
-          activity: true
-        };
-      })
-    };
-  }
-  function loadLineActivity() {
-    if (!window.fetch) return;
-    var url = LINE_PHOTO_API + "?_=" + Date.now();
-    var ctrl = window.AbortController ? new AbortController() : null;
-    var timer = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 25000) : null;
-    fetch(url, { method: "GET", redirect: "follow", cache: "no-store", signal: ctrl ? ctrl.signal : undefined })
-      .then(function (res) { if (!res.ok) throw new Error("HTTP " + res.status); return res.json(); })
-      .then(function (data) {
-        if (!data || data.ok !== true || !Array.isArray(data.items)) return;
-        var picked = pickLineActivity(data.items);
-        lineActivity = picked.slides;
-        lineActivityToday = picked.today;
-        renderShowcase();
-      })
-      .catch(function () { /* keep the building slides; never break the hero */ })
-      .then(function () { if (timer) clearTimeout(timer); });
-  }
-
-  function showcaseSlides() {
-    var img = document.getElementById("heroPhotoImg");
-    var list = [];
-    if (img && img.getAttribute("src")) list.push({ src: img.getAttribute("src"), alt: img.alt || "ภาพหอผู้ป่วยโรคหลอดเลือดสมอง" });
-    if (!list.length) {
-      var bg = document.getElementById("heroDynamicBg");
-      if (bg && bg.src) list.push({ src: bg.src, alt: "ภาพพื้นหลังหอผู้ป่วยโรคหลอดเลือดสมอง" });
-    }
-    if (lineActivity.length) {
-      // Slide 1: signature twilight building, then today's live LINE activity photos
-      lineActivity.forEach(function (s) { list.push(s); });
-    } else {
-      SHOWCASE_EXTRA.forEach(function (s) { list.push(s); });
-    }
-    return list;
-  }
-  function syncShowcaseUi() {
-    var fig = document.getElementById("heroPhoto");
-    if (!fig) return;
-    fig.querySelectorAll(".sb-show-slide").forEach(function (f) { f.classList.toggle("is-active", +f.dataset.i === showcaseIdx); });
-    fig.querySelectorAll(".sb-show-dot").forEach(function (d) {
-      var on = +d.dataset.i === showcaseIdx;
-      d.classList.toggle("is-active", on);
-      if (on) d.setAttribute("aria-current", "true"); else d.removeAttribute("aria-current");
-    });
-  }
-  function renderShowcase() {
-    var fig = document.getElementById("heroPhoto");
+  function renderHeroFrameMedia() {
     var stage = document.getElementById("sbShowStage");
-    if (!fig || !stage) return;
-    var slides = showcaseSlides();
-    var sig = slides.map(function (s) { return s.src.length + ":" + s.src.slice(-40) + ":" + (s.label || ""); }).join("|");
-    if (sig === showcaseSig) return;
-    // keep showing the same photo if it is still in the list after new slides arrive
-    var prevSlides = stage.querySelectorAll(".sb-show-slide");
-    var prevActive = prevSlides[showcaseIdx] ? prevSlides[showcaseIdx].querySelector("img") : null;
-    var prevSrc = prevActive ? prevActive.getAttribute("src") : "";
-    showcaseSig = sig;
-    var keep = -1;
-    if (prevSrc) slides.forEach(function (s, i) { if (keep < 0 && s.src === prevSrc) keep = i; });
-    showcaseIdx = keep >= 0 ? keep : 0;
-    if (showcaseIdx >= slides.length) showcaseIdx = 0;
-    stage.innerHTML = slides.map(function (s, i) {
-      var cap = s.activity
-        ? '<a class="sb-show-cap" href="#news" title="ดูภาพกิจกรรมทั้งหมด">' +
-            '<span class="sb-show-cap-dot" aria-hidden="true"></span>' +
-            '<span class="sb-show-cap-txt">' + sbEsc(s.label) + '</span>' +
-            '<span class="sb-show-cap-more">ดูทั้งหมด <span aria-hidden="true">→</span></span>' +
-          '</a>'
-        : "";
-      return '<div class="sb-show-slide' + (s.activity ? " is-activity" : "") + (i === showcaseIdx ? " is-active" : "") + '" data-i="' + i + '">' +
-        '<img src="' + sbEsc(s.src) + '" alt="' + sbEsc(s.alt) + '" decoding="async"' + (s.activity ? ' loading="lazy"' : "") + '>' + cap + '</div>';
-    }).join("");
-    // if an activity photo fails to load, drop that slide quietly
-    stage.querySelectorAll(".sb-show-slide.is-activity img").forEach(function (im) {
-      im.addEventListener("error", function () {
-        var src = im.getAttribute("src");
-        lineActivity = lineActivity.filter(function (s) { return s.src !== src; });
-        showcaseSig = "";
-        renderShowcase();
-      });
-    });
-    var dots = document.getElementById("sbShowDots");
-    dots.innerHTML = slides.map(function (s, i) {
-      return '<button type="button" class="sb-show-dot' + (i === showcaseIdx ? " is-active" : "") + '" data-i="' + i + '" aria-label="ภาพที่ ' + (i + 1) + '"></button>';
-    }).join("");
-    dots.classList.toggle("is-many", slides.length > 5);
-    fig.classList.toggle("has-activity", lineActivity.length > 0);
-    var multi = slides.length > 1;
-    fig.querySelectorAll(".sb-show-nav").forEach(function (b) { b.hidden = !multi; });
-    dots.hidden = !multi;
-  }
-  function goShowcase(i) {
-    var n = showcaseSlides().length;
-    showcaseIdx = (i + n) % n;
-    syncShowcaseUi();
-  }
-  function startShowcaseAuto() {
-    clearInterval(showcaseTimer);
-    if (reduce) return;
-    showcaseTimer = setInterval(function () {
-      if (document.body.getAttribute("data-sb-view") !== "home" || document.hidden) return;
-      var fig = document.getElementById("heroPhoto");
-      if (fig && fig.matches(":hover")) return;
-      if (showcaseSlides().length > 1) goShowcase(showcaseIdx + 1);
-    }, 6000);
+    if (!stage) return;
+    var reduced = heroFrameReduced();
+    var want = reduced ? "poster" : "video";
+    if (stage.dataset.media === want) { nudgeHeroFrameVideo(); return; }
+    stage.dataset.media = want;
+    if (reduced) {
+      stage.innerHTML = '<img class="sb-frame-poster" src="' + HERO_FRAME_POSTER + '" alt="อาคารโรงพยาบาลบุรีรัมย์ยามค่ำ โทนสีม่วง" decoding="async">';
+    } else {
+      stage.innerHTML = '<video class="sb-frame-video" id="heroFrameVideo" autoplay muted loop playsinline preload="auto" poster="' + HERO_FRAME_POSTER + '" disablepictureinpicture aria-label="วิดีโออาคารโรงพยาบาลบุรีรัมย์ยามค่ำ โทนสีม่วง เคลื่อนช้า ๆ วนลูป">' +
+        '<source src="' + HERO_FRAME_VIDEO + '" type="video/mp4"></video>';
+      var v = document.getElementById("heroFrameVideo");
+      if (v) {
+        v.muted = true;
+        v.addEventListener("canplay", nudgeHeroFrameVideo);
+        v.addEventListener("loadeddata", nudgeHeroFrameVideo);
+      }
+      nudgeHeroFrameVideo();
+    }
   }
   function buildShowcase() {
     var fig = document.getElementById("heroPhoto");
-    var img = document.getElementById("heroPhotoImg");
-    if (!fig || !img || fig.dataset.sbShowcase) return;
+    if (!fig || fig.dataset.sbShowcase) return;
     fig.dataset.sbShowcase = "1";
-    fig.classList.add("sb-showcase");
-    fig.setAttribute("aria-roledescription", "สไลด์ภาพ");
-    var stage = document.createElement("div");
-    stage.className = "sb-show-stage";
-    stage.id = "sbShowStage";
-    fig.appendChild(stage);
-    fig.insertAdjacentHTML("beforeend",
-      '<button type="button" class="sb-show-nav sb-show-prev" aria-label="ภาพก่อนหน้า">\u2039</button>' +
-      '<button type="button" class="sb-show-nav sb-show-next" aria-label="ภาพถัดไป">\u203A</button>' +
-      '<div class="sb-show-dots" id="sbShowDots"></div>');
-    // If admin has no hero photo, still show the building showcase with the fallback slide
-    if (fig.hidden) { fig.hidden = false; fig.dataset.sbFallback = "1"; }
-    renderShowcase();
-    fig.querySelector(".sb-show-prev").addEventListener("click", function () { goShowcase(showcaseIdx - 1); startShowcaseAuto(); });
-    fig.querySelector(".sb-show-next").addEventListener("click", function () { goShowcase(showcaseIdx + 1); startShowcaseAuto(); });
-    document.getElementById("sbShowDots").addEventListener("click", function (e) {
-      var d = e.target.closest(".sb-show-dot"); if (d) { goShowcase(+d.dataset.i); startShowcaseAuto(); }
-    });
+    fig.classList.add("sb-showcase", "sb-frame-video-lock");
+    fig.removeAttribute("aria-roledescription");
+    // remove any leftover slideshow controls
+    fig.querySelectorAll(".sb-show-nav, .sb-show-dots, .sb-show-slide, .sb-show-cap").forEach(function (el) { el.remove(); });
+    var stage = document.getElementById("sbShowStage");
+    if (!stage) {
+      stage = document.createElement("div");
+      stage.className = "sb-show-stage";
+      stage.id = "sbShowStage";
+      var img = document.getElementById("heroPhotoImg");
+      if (img && img.parentNode === fig) fig.insertBefore(stage, img.nextSibling);
+      else fig.appendChild(stage);
+    }
+    // Always visible, even if Admin has not set a custom hero photo.
+    fig.hidden = false;
+    fig.removeAttribute("hidden");
+    renderHeroFrameMedia();
+    // app.js hides the frame when Admin has no custom photo: keep it visible.
     new MutationObserver(function () {
-      if (fig.hidden && img.getAttribute("src")) fig.hidden = false;
-      renderShowcase();
-    }).observe(img, { attributes: true, attributeFilter: ["src"] });
-    new MutationObserver(function () {
-      if (fig.hidden && fig.dataset.sbFallback === "1") fig.hidden = false;
+      if (fig.hidden) { fig.hidden = false; fig.removeAttribute("hidden"); }
     }).observe(fig, { attributes: true, attributeFilter: ["hidden"] });
-    startShowcaseAuto();
-    loadLineActivity();
-    setInterval(function () { if (!document.hidden) loadLineActivity(); }, LINE_REFRESH_MS);
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) nudgeHeroFrameVideo(); });
+    window.addEventListener("pageshow", nudgeHeroFrameVideo);
+    window.addEventListener("focus", nudgeHeroFrameVideo);
+    if (window.matchMedia) {
+      var mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+      if (mq.addEventListener) mq.addEventListener("change", renderHeroFrameMedia);
+      else if (mq.addListener) mq.addListener(renderHeroFrameMedia);
+    }
   }
 
   function tagSections() {
