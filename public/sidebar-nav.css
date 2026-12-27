@@ -877,6 +877,8 @@ body.sb-on .footer.fc .footer-bottom .sb-copy{ display:none !important; }
 /* SU official seal — desktop sidebar + mobile drawer brand */
 .sb-brand-emblem,
 .sb-drawer .sb-brand-emblem {
+  flex: 0 0 56px;
+  flex-shrink: 0;
   width: 56px;
   height: 56px;
   border-radius: 50%;
@@ -915,4 +917,10 @@ body.sb-on > .nav .brand-emblem img {
   object-fit: cover;
   border-radius: 50%;
   background: transparent;
+}
+
+.sb-brand-emblem img,
+.sb-drawer .sb-brand-emblem img {
+  flex: 0 0 56px;
+  max-width: none;
 }
