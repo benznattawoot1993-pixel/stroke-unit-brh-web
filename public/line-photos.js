@@ -77,8 +77,19 @@
     } catch (e) { return ""; }
   }
 
+  var INTERNAL_CAPTION_RE = /ยอดเวร|ETT|ประเภท\s*5|ประเภท\s*4|ประเภท\s*3|คงพยาบาล|รอจำหน่าย|พตส\.|เซ็นรับเงิน|เชนรับเงิน|ญาติเจ้าหน้าที่/i;
+
+  /* ข้อความภายในวอร์ด (เช่น รายงานยอดเวร) ต้องไม่หลุดขึ้นเว็บเป็นคำบรรยายรูป */
+  function isInternalCaption(text) {
+    var t = String(text == null ? "" : text);
+    if (/\r|\n/.test(t)) return true;
+    return INTERNAL_CAPTION_RE.test(t);
+  }
+
   function captionOf(item) {
-    var t = String(item.title || item.caption || "").trim();
+    var raw = String(item.title || item.caption || "");
+    if (isInternalCaption(raw)) return DEFAULT_CAPTION;
+    var t = raw.trim();
     return t || DEFAULT_CAPTION;
   }
 

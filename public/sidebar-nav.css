@@ -27,6 +27,7 @@ body.sb-on[data-sb-view="staff"] [data-sb-views~="staff"],
 body.sb-on[data-sb-view="news"] [data-sb-views~="news"],
 body.sb-on[data-sb-view="innovations"] [data-sb-views~="innovations"],
 body.sb-on[data-sb-view="feedback"] [data-sb-views~="feedback"]{ display:block !important; }
+body.sb-on[data-sb-view="number-book"] [data-sb-views~="number-book"]{ display:block !important; }
 body.sb-on .sb-explore{ display:none; }
 body.sb-on[data-sb-view="home"] .sb-explore{ display:block; }
 

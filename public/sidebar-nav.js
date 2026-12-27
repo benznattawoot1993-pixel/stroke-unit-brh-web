@@ -10,6 +10,7 @@
     staff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19.5c.6-3.3 2.8-5 5.5-5s4.9 1.7 5.5 5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.6c2.3.2 4 1.8 4.5 4.4"/></svg>',
     news: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="8.5" cy="10" r="1.6"/><path d="m21 16-5-5-8.5 8"/></svg>',
     innovations: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>',
+    "number-book": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5"/><path d="M9 7.5h7M9 11h5"/></svg>',
     feedback: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3.5 2.6 5.3 5.9.9-4.2 4.1 1 5.8L12 16.9l-5.3 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg>',
     admin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>',
     chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 6-6 6 6 6"/></svg>'
@@ -21,6 +22,7 @@
     { id: "staff", label: "บุคลากร", sub: "ทำเนียบทีม · ผังองค์กร", hash: "#staff" },
     { id: "news", label: "ภาพกิจกรรม & สุขศึกษา", sub: "ภาพสดจากกลุ่ม LINE", hash: "#news" },
     { id: "innovations", label: "นวัตกรรม", sub: "Stroke Code Blue · LINE OA", hash: "#innovations" },
+    { id: "number-book", label: "สมุดนัมเบอร์", sub: "บันทึกยอดประจำเวร", hash: "#number-book" },
     { id: "feedback", label: "ประเมินความพึงพอใจ", sub: "ให้คะแนน · ข้อเสนอแนะ", hash: "#feedback" }
   ];
 
@@ -31,6 +33,7 @@
     staff: "staff", team: "staff",
     news: "news",
     innovations: "innovations", innovation: "innovations",
+    "number-book": "number-book", numberbook: "number-book",
     feedback: "feedback"
   };
   // section -> category membership
@@ -40,6 +43,7 @@
     team: "staff",
     news: "news",
     innovation: "innovations",
+    "number-book": "number-book",
     feedback: "feedback"
   };
 
@@ -169,6 +173,13 @@
   var LINE_FALLBACK_MAX = 6;   // if today has none: latest 6 live photos
   var LINE_REFRESH_MS = 5 * 60 * 1000;
   var LINE_DEFAULT_CAPTION = "ภาพกิจกรรมหอผู้ป่วยโรคหลอดเลือดสมอง";
+  var LINE_SAFE_CAPTION = "กิจกรรมหอผู้ป่วยโรคหลอดเลือดสมอง";
+  var INTERNAL_CAPTION_RE = /ยอดเวร|ETT|ประเภท\s*5|ประเภท\s*4|ประเภท\s*3|คงพยาบาล|รอจำหน่าย|พตส\.|เซ็นรับเงิน|เชนรับเงิน|ญาติเจ้าหน้าที่/i;
+  function isInternalCaption(text) {
+    var t = String(text == null ? "" : text);
+    if (/\r|\n/.test(t)) return true;
+    return INTERNAL_CAPTION_RE.test(t);
+  }
   var lineActivity = [];       // [{ src, alt, label, today }]
   var lineActivityToday = false;
 
@@ -223,7 +234,8 @@
       today: isToday,
       slides: chosen.map(function (x) {
         var cat = String(x.it.category || "ข่าวกิจกรรม").trim();
-        var title = String(x.it.title || x.it.caption || "").trim();
+        var rawTitle = String(x.it.title || x.it.caption || "");
+        var title = isInternalCaption(rawTitle) ? LINE_SAFE_CAPTION : rawTitle.trim();
         var detail = (title && title !== LINE_DEFAULT_CAPTION) ? title : cat;
         var prefix = isToday ? "ภาพกิจกรรมวันนี้" : "ภาพกิจกรรมล่าสุด";
         return {
