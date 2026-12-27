@@ -1,0 +1,33 @@
+/* โหมดเจ้าหน้าที่ — Stroke Unit Staff Only */
+.sg-gate { width: min(560px, calc(100% - 28px)); margin: 28px auto 48px; background: linear-gradient(180deg, #fffdf9, #f7f1ea); border: 1px solid #e4d3b4; border-radius: 28px; box-shadow: 0 24px 60px -32px rgba(46, 26, 54, .55); padding: 26px 22px 22px; color: #2E1A36; font-family: "Prompt", "Sarabun", sans-serif; position: relative; overflow: hidden; }
+.sg-gate::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 5px; background: linear-gradient(90deg, #2E1A36, #C8A252, #6E3F86); }
+.sg-kicker { letter-spacing: 1.6px; font-size: 12px; color: #8a6a2f; font-weight: 700; }
+.sg-gate h2 { margin: 6px 0 4px; font-size: 26px; }
+.sg-lead { margin: 0 0 14px; color: #5c4a62; line-height: 1.55; }
+.sg-tabs { display: flex; gap: 6px; background: #efe6da; border-radius: 14px; padding: 4px; margin-bottom: 14px; }
+.sg-tabs button { flex: 1; border: 0; background: transparent; border-radius: 11px; padding: 9px 8px; font: inherit; font-weight: 600; color: #492B54; cursor: pointer; }
+.sg-tabs button.active { background: #492B54; color: #fff; }
+.sg-field { display: flex; flex-direction: column; gap: 6px; margin: 0 0 12px; font-weight: 600; font-size: 14px; }
+.sg-field input, .sg-field select { border: 1.5px solid #e0d2c2; border-radius: 12px; padding: 11px 12px; font: inherit; background: #fff; color: #2E1A36; }
+.sg-pin { letter-spacing: .35em; font-size: 22px; text-align: center; }
+.sg-submit { width: 100%; border: 0; border-radius: 14px; padding: 12px 14px; background: linear-gradient(120deg, #492B54, #6E3F86); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.sg-msg { min-height: 1.4em; margin: 10px 0 0; font-size: 14px; color: #6E3F86; }
+.sg-msg.err { color: #b42318; }
+.sg-note { margin-top: 10px; font-size: 13px; color: #7a6880; line-height: 1.5; }
+.sg-bar { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; width: min(1280px, calc(100% - 28px)); margin: 12px auto 0; }
+.sg-bar button { border: 1.5px solid #C8A252; background: #fff; color: #492B54; border-radius: 999px; padding: 7px 14px; font: inherit; font-weight: 600; cursor: pointer; }
+.sg-admin { position: fixed; inset: 0; background: rgba(30, 16, 38, .46); z-index: 80; display: flex; justify-content: flex-end; }
+.sg-drawer { width: min(460px, 100%); height: 100%; background: #fffdf9; padding: 18px 16px 28px; overflow: auto; box-shadow: -16px 0 40px rgba(0,0,0,.2); font-family: "Prompt", "Sarabun", sans-serif; color: #2E1A36; }
+.sg-drawer h3 { margin: 0 0 8px; }
+.sg-row { border: 1px solid #eadfce; border-radius: 14px; padding: 10px 12px; margin: 8px 0; background: #fff; }
+.sg-row b { display: block; }
+.sg-actions { display: flex; gap: 6px; margin-top: 8px; }
+.sg-actions button { border: 0; border-radius: 999px; padding: 6px 12px; font: inherit; font-weight: 600; cursor: pointer; }
+.sg-ok { background: #166534; color: #fff; }
+.sg-no { background: #9f1239; color: #fff; }
+.sg-close { float: right; border: 0; background: #efe6da; border-radius: 999px; width: 34px; height: 34px; cursor: pointer; font-size: 18px; }
+.sg-hidden-staff { display: none !important; }
+.sg-status { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: #f3ece4; }
+
+#number-book.sg-locked > :not(.sg-gate),
+#assignment-map.sg-locked > :not(.sg-gate) { display: none !important; }

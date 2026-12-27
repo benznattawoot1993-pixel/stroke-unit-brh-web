@@ -10,6 +10,7 @@
     staff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19.5c.6-3.3 2.8-5 5.5-5s4.9 1.7 5.5 5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.6c2.3.2 4 1.8 4.5 4.4"/></svg>',
     news: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="8.5" cy="10" r="1.6"/><path d="m21 16-5-5-8.5 8"/></svg>',
     innovations: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>',
+    "assignment-map": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M8 8h3v3H8zM13 8h3v3h-3zM8 13h3v3H8zM13 13h3v3h-3z"/></svg>',
     "number-book": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5"/><path d="M9 7.5h7M9 11h5"/></svg>',
     feedback: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3.5 2.6 5.3 5.9.9-4.2 4.1 1 5.8L12 16.9l-5.3 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg>',
     admin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>',
@@ -23,6 +24,7 @@
     { id: "news", label: "ภาพกิจกรรม & สุขศึกษา", sub: "ภาพสดจากกลุ่ม LINE", hash: "#news" },
     { id: "innovations", label: "นวัตกรรม", sub: "Stroke Code Blue · LINE OA", hash: "#innovations" },
     { id: "number-book", label: "สมุดนัมเบอร์", sub: "บันทึกยอดประจำเวร", hash: "#number-book" },
+    { id: "assignment-map", label: "ผังพยาบาลประจำล็อก", sub: "Assignment L1–L7 · เจ้าหน้าที่", hash: "#assignment-map" },
     { id: "feedback", label: "ประเมินความพึงพอใจ", sub: "ให้คะแนน · ข้อเสนอแนะ", hash: "#feedback" }
   ];
 
@@ -34,6 +36,7 @@
     news: "news",
     innovations: "innovations", innovation: "innovations",
     "number-book": "number-book", numberbook: "number-book",
+    "assignment-map": "assignment-map",
     feedback: "feedback"
   };
   // section -> category membership
@@ -44,6 +47,7 @@
     news: "news",
     innovation: "innovations",
     "number-book": "number-book",
+    "assignment-map": "assignment-map",
     feedback: "feedback"
   };
 
