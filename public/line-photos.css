@@ -237,3 +237,13 @@ body.lp-lock{overflow:hidden}
   .lp-lights i,.lp-live-dot::after,.lp-refresh.is-loading svg{animation:none}
   .lp-card,.lp-frame img{transition:none}
 }
+
+/* ปุ่มดูภาพทั้งหมด / แสดงน้อยลง */
+.lp-more-wrap{grid-column:1/-1; display:flex; justify-content:center; padding:8px 0 4px}
+.lp-more{
+  appearance:none; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; min-height:46px; padding:0 28px; border-radius:999px;
+  font-family:var(--font-head,"Prompt",sans-serif); font-size:15.5px; font-weight:600; color:#F6E7C8;
+  border:1px solid rgba(216,185,138,.65); background:rgba(216,185,138,.12);
+  transition:transform .15s ease, background .15s ease;
+}
+.lp-more:hover,.lp-more:focus-visible{transform:translateY(-2px); background:rgba(216,185,138,.24); outline:none}

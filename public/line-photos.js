@@ -17,7 +17,35 @@
   ];
   var DEFAULT_CAPTION = "ภาพกิจกรรมหอผู้ป่วยโรคหลอดเลือดสมอง";
 
-  var state = { items: [], filter: "ทั้งหมด", lbIndex: -1, loading: false, lastLoaded: null };
+  /* ภาพกิจกรรมสุขศึกษาที่อัปโหลดไว้บนเว็บโดยตรง (ไม่ต้องพึ่ง LINE Bot) */
+  var STATIC_TITLE = "กิจกรรมให้ความรู้ ผู้ป่วยและญาติ หอผู้ป่วยโรคหลอดเลือดสมอง";
+  var STATIC_PHOTOS = (function () {
+    var list = [];
+    for (var i = 1; i <= 15; i++) {
+      list.push({
+        timestamp: "2026-12-18T09:00:00+07:00",
+        date: "2026-12-18",
+        category: "สุขศึกษา",
+        title: STATIC_TITLE,
+        imageUrl: "assets/health-edu/edu-" + (i < 10 ? "0" : "") + i + ".jpg",
+        fileId: "",
+        isStatic: true
+      });
+    }
+    return list;
+  })();
+  var PAGE_SIZE = 12;
+
+  function withStatic(live) {
+    // ภาพสดจาก LINE อยู่ด้านบนเสมอ แล้วต่อด้วยภาพสุขศึกษาที่เก็บไว้บนเว็บ
+    return (live || []).concat(STATIC_PHOTOS.map(function (p) {
+      var c = {};
+      for (var k in p) c[k] = p[k];
+      return c;
+    }));
+  }
+
+  var state = { items: withStatic([]), filter: "ทั้งหมด", lbIndex: -1, loading: false, lastLoaded: null, expanded: false, liveCount: 0 };
   var root = null;
 
   function esc(s) {
@@ -206,7 +234,25 @@
     }
     var sparse = items.length <= 2;
     if (sparse) gallery.classList.add("is-sparse");
-    gallery.innerHTML = items.map(cardHtml).join("") + (sparse ? waitSlot("more") : "");
+    var limitAll = state.filter === "ทั้งหมด" && items.length > PAGE_SIZE;
+    var shown = limitAll && !state.expanded ? items.slice(0, PAGE_SIZE) : items;
+    var moreHtml = "";
+    if (limitAll) {
+      moreHtml = '<div class="lp-more-wrap"><button type="button" class="lp-more" aria-expanded="' + state.expanded + '">' +
+        (state.expanded ? "แสดงน้อยลง" : "ดูภาพทั้งหมด (" + items.length + " ภาพ)") + "</button></div>";
+    }
+    gallery.innerHTML = shown.map(cardHtml).join("") + (sparse ? waitSlot("more") : "") + moreHtml;
+    var moreBtn = gallery.querySelector(".lp-more");
+    if (moreBtn) {
+      moreBtn.addEventListener("click", function () {
+        state.expanded = !state.expanded;
+        renderGallery();
+        if (!state.expanded) {
+          var wrap = gallery.querySelector(".lp-more");
+          if (wrap && wrap.scrollIntoView) wrap.scrollIntoView({ block: "center" });
+        }
+      });
+    }
 
     Array.prototype.forEach.call(gallery.querySelectorAll(".lp-card"), function (card) {
       var img = card.querySelector("img");
@@ -244,7 +290,9 @@
       })
       .then(function (data) {
         if (!data || data.ok !== true) throw new Error((data && data.error) || "bad payload");
-        state.items = normalize(data.items);
+        var live = normalize(data.items);
+        state.liveCount = live.length;
+        state.items = withStatic(live);
         state.lastLoaded = new Date();
         root.setAttribute("data-state", "ready");
         setUpdated("อัปเดตล่าสุด " + thaiTime(state.lastLoaded) + " · " + state.items.length + " ภาพ");
@@ -253,6 +301,9 @@
       .catch(function (err) {
         console.warn("[line-photos] โหลดภาพไม่สำเร็จ:", err);
         root.setAttribute("data-state", "error");
+        // ถ้ายังไม่เคยโหลดภาพจาก LINE ได้ ให้แสดงภาพสุขศึกษาที่เก็บไว้บนเว็บต่อไป
+        if (!state.items.length) state.items = withStatic([]);
+        if (state.items.length) root.setAttribute("data-state", "ready-static");
         setUpdated("เชื่อมต่อไม่สำเร็จ ลองกดรีเฟรชอีกครั้ง");
         render();
       })
