@@ -1196,3 +1196,79 @@ body.dip-open{overflow:hidden}
   .k-poster,.k-ui{grid-column:1/-1;width:88%!important}
   .k-video,.k-arrive{width:90%!important}
 }
+
+/* ===== Hero: looping twilight hospital video background ===== */
+.hero-video-wrap{
+  position:absolute; inset:0; z-index:0; pointer-events:none; overflow:hidden;
+  background:#241D36 url("assets/hero-hospital-poster.webp") center 42%/cover no-repeat;
+}
+.hero-bg-video{
+  position:absolute; inset:0; width:100%; height:100%;
+  object-fit:cover; object-position:center 42%;
+  opacity:.92;
+}
+.hero-video-scrim{
+  position:absolute; inset:0; pointer-events:none;
+  background:
+    linear-gradient(90deg, rgba(30,20,46,.82) 0%, rgba(34,23,52,.62) 34%, rgba(38,26,58,.28) 62%, rgba(30,20,46,.18) 100%),
+    linear-gradient(180deg, rgba(24,16,38,.32) 0%, rgba(30,20,46,.06) 38%, rgba(27,20,42,.22) 78%, rgba(24,16,38,.55) 100%);
+}
+.hero #heroDynamicBg.hero-dynamic-bg{ display:none !important; }
+.hero .hero-bg-overlay{ display:none !important; }
+.hero > .hero-video-wrap.hero-video-wrap{ position:absolute !important; inset:0; z-index:0 !important; }
+.hero > *:not(.hero-dynamic-bg):not(.hero-bg-overlay):not(.hero-logos):not(.hero-video-wrap){
+  position:relative; z-index:2;
+}
+.hero .hero-bg{ z-index:1; }
+.hero h1{ text-shadow:0 2px 18px rgba(12,6,20,.55); }
+.hero-lead{ text-shadow:0 1px 10px rgba(12,6,20,.55); }
+.hero-stats dt,.hero-stats dd{ text-shadow:0 1px 10px rgba(12,6,20,.6); }
+
+/* Subtle natural shooting stars in the upper night sky */
+.hero-shooting-star{
+  position:absolute; display:block; height:1.5px; width:120px; border-radius:999px;
+  background:linear-gradient(90deg, rgba(255,252,246,.95) 0%, rgba(255,248,236,.22) 42%, rgba(255,250,240,0) 100%);
+  filter:drop-shadow(0 0 2px rgba(255,248,236,.35));
+  opacity:0; pointer-events:none; will-change:transform,opacity;
+  transform-origin:100% 50%;
+}
+.hero-shooting-star-a{
+  top:11%; left:62%; width:130px;
+  animation:heroStarA 8.4s linear infinite;
+  animation-delay:3.2s;
+}
+.hero-shooting-star-b{
+  top:7%; left:80%; width:92px; height:1px;
+  animation:heroStarB 15s linear infinite;
+  animation-delay:13s;
+}
+@keyframes heroStarA{
+  0%{ opacity:0; transform:rotate(24deg) translate3d(0,0,0); }
+  2%{ opacity:.62; }
+  9%{ opacity:.5; }
+  13%{ opacity:0; transform:rotate(24deg) translate3d(-230px,0,0); }
+  100%{ opacity:0; transform:rotate(24deg) translate3d(-230px,0,0); }
+}
+@keyframes heroStarB{
+  0%{ opacity:0; transform:rotate(28deg) translate3d(0,0,0); }
+  1.2%{ opacity:.42; }
+  5%{ opacity:.32; }
+  7.5%{ opacity:0; transform:rotate(28deg) translate3d(-170px,0,0); }
+  100%{ opacity:0; transform:rotate(28deg) translate3d(-170px,0,0); }
+}
+@media (max-width:768px){
+  .hero-bg-video{ object-position:58% 36%; opacity:.88; }
+  .hero-video-scrim{
+    background:
+      linear-gradient(180deg, rgba(26,17,40,.46) 0%, rgba(30,20,46,.50) 45%, rgba(26,17,40,.70) 100%),
+      linear-gradient(90deg, rgba(30,20,46,.42) 0%, rgba(34,23,52,.22) 100%);
+  }
+  .hero-shooting-star-a{ top:6%; left:58%; width:96px; }
+  .hero-shooting-star-b{ top:3.5%; left:74%; width:70px; }
+}
+@media (prefers-reduced-motion:reduce){
+  .hero-bg-video{ display:none !important; }
+  .hero-shooting-star{ display:none !important; animation:none !important; }
+  .hero-video-wrap{ background-image:url("assets/hero-hospital-poster.webp"); }
+}
+

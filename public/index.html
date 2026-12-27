@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261227-ket1" />
+  <link rel="stylesheet" href="styles.css?v=20261228-herovid1" />
   <link rel="stylesheet" href="kpi-dashboard.css?v=20261227-2" />
   <link rel="stylesheet" href="orientation-map.css" />
   <link rel="stylesheet" href="mascot-assistant.css?v=20261227-3" />
@@ -64,6 +64,15 @@
   <main>
     <!-- HERO -->
     <section class="hero" id="hero">
+<!-- พื้นหลังวิดีโอตึกโรงพยาบาลบุรีรัมย์ยามค่ำ เล่นวนลูปช้า ๆ ต่อเนื่อง -->
+<div class="hero-video-wrap" aria-hidden="true">
+  <video class="hero-bg-video" autoplay muted loop playsinline preload="auto" poster="assets/hero-hospital-poster.webp" disablepictureinpicture>
+    <source src="assets/hero-hospital-loop.mp4" type="video/mp4" />
+  </video>
+  <div class="hero-video-scrim"></div>
+  <span class="hero-shooting-star hero-shooting-star-a"></span>
+  <span class="hero-shooting-star hero-shooting-star-b"></span>
+</div>
 <!-- พื้นหลัง Hero แบบเปลี่ยนได้จากหลังบ้าน -->
 <img id="heroDynamicBg" class="hero-dynamic-bg" src="https://raw.githubusercontent.com/benznattawoot1993-pixel/stroke-unit-brh-web/main/public/assets/IMG_5846.jpeg" alt="ภาพพื้นหลังหอผู้ป่วยโรคหลอดเลือดสมอง" style="display:block; position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center; z-index:0; pointer-events:none;">
 <div class="hero-bg-overlay"></div>
@@ -1035,5 +1044,18 @@
   <script defer src="assignment-map.js?v=staff1"></script>
   <script defer src="staff-gate.js?v=staff2"></script>
   <script defer src="sidebar-nav.js?v=20261227-nb1"></script>
+  <script>
+  /* ให้วิดีโอพื้นหลัง Hero เล่นอัตโนมัติบน iPad/iPhone (Safari) */
+  (function(){
+    function nudgeHeroVideo(){
+      var v = document.querySelector('.hero-bg-video');
+      if (!v) return;
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { v.pause(); return; }
+      v.muted = true; v.defaultMuted = true; v.setAttribute('muted', '');
+      var p = v.play(); if (p && p.catch) p.catch(function(){});
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', nudgeHeroVideo); else nudgeHeroVideo();
+  })();
+  </script>
 </body>
 </html>
