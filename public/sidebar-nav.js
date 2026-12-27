@@ -442,12 +442,176 @@
     }
   }
 
+
+  /* ===== Ambient classical piano (Erik Satie · Gymnopédie No. 1, public domain) + Time is Brain badge ===== */
+  var AMB_KEY = "brh_ambient_music_muted";
+  var AMB_SRC = "assets/audio/classical-piano.mp3";
+  var AMB_VOL = 0.23;
+  var ambAudio = null, ambPlaying = false, ambStarted = false, ambFadeTimer = null, ambPausedByMedia = false;
+
+  function ambMutedPref() { try { return localStorage.getItem(AMB_KEY) === "1"; } catch (e) { return false; } }
+  function ambSetPref(m) { try { localStorage.setItem(AMB_KEY, m ? "1" : "0"); } catch (e) {} }
+
+  function ambWave() {
+    return '<span class="sb-amb-ico" aria-hidden="true">' +
+      '<svg class="sb-amb-note" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg>' +
+      '<span class="sb-amb-wave"><i></i><i></i><i></i></span></span>';
+  }
+
+  function ambPaint() {
+    var btns = document.querySelectorAll(".sb-amb");
+    for (var i = 0; i < btns.length; i++) {
+      var b = btns[i];
+      b.classList.toggle("is-playing", ambPlaying);
+      b.setAttribute("aria-pressed", ambPlaying ? "true" : "false");
+      b.setAttribute("aria-label", ambPlaying ? "\u0e1b\u0e34\u0e14\u0e40\u0e1e\u0e25\u0e07\u0e04\u0e25\u0e2d\u0e04\u0e25\u0e32\u0e2a\u0e2a\u0e34\u0e04" : "\u0e40\u0e1b\u0e34\u0e14\u0e40\u0e1e\u0e25\u0e07\u0e04\u0e25\u0e2d\u0e04\u0e25\u0e32\u0e2a\u0e2a\u0e34\u0e04");
+      b.title = ambPlaying ? "\u0e1b\u0e34\u0e14\u0e40\u0e2a\u0e35\u0e22\u0e07\u0e40\u0e1e\u0e25\u0e07" : "\u0e40\u0e1b\u0e25\u0e07\u0e04\u0e25\u0e2d \u00b7 \u0e04\u0e25\u0e32\u0e2a\u0e2a\u0e34\u0e04";
+      var t = b.querySelector(".sb-amb-txt");
+      if (t) t.textContent = ambPlaying ? "\u0e1b\u0e34\u0e14\u0e40\u0e2a\u0e35\u0e22\u0e07\u0e40\u0e1e\u0e25\u0e07" : "\u0e40\u0e1e\u0e25\u0e07\u0e04\u0e25\u0e2d \u00b7 \u0e04\u0e25\u0e32\u0e2a\u0e2a\u0e34\u0e04";
+      var s = b.querySelector(".sb-amb-sub");
+      if (s) s.textContent = ambPlaying ? "Gymnop\u00e9die No. 1 \u00b7 Satie" : "\u0e41\u0e15\u0e30\u0e40\u0e1e\u0e37\u0e48\u0e2d\u0e40\u0e1b\u0e34\u0e14\u0e40\u0e1e\u0e25\u0e07";
+    }
+  }
+
+  function ambEnsure() {
+    if (ambAudio) return ambAudio;
+    ambAudio = new Audio(AMB_SRC);
+    ambAudio.loop = true;
+    ambAudio.preload = "none";
+    ambAudio.volume = 0;
+    ambAudio.setAttribute("data-sb-ambient", "1");
+    return ambAudio;
+  }
+
+  function ambFade(to, ms, done) {
+    var a = ambEnsure();
+    if (ambFadeTimer) { clearInterval(ambFadeTimer); ambFadeTimer = null; }
+    var from = a.volume, t0 = Date.now();
+    if (reduce || ms <= 0) { a.volume = to; if (done) done(); return; }
+    ambFadeTimer = setInterval(function () {
+      var k = Math.min(1, (Date.now() - t0) / ms);
+      var e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      a.volume = Math.max(0, Math.min(1, from + (to - from) * e));
+      if (k >= 1) { clearInterval(ambFadeTimer); ambFadeTimer = null; if (done) done(); }
+    }, 40);
+  }
+
+  function ambPlay() {
+    var a = ambEnsure();
+    ambPausedByMedia = false;
+    var p;
+    try { p = a.play(); } catch (e) { return; }
+    ambPlaying = true; ambStarted = true;
+    ambPaint();
+    ambFade(AMB_VOL, 1200);
+    if (p && p.catch) p.catch(function () { ambPlaying = false; ambPaint(); });
+  }
+
+  function ambPause(fade) {
+    if (!ambAudio) { ambPlaying = false; ambPaint(); return; }
+    var a = ambAudio;
+    ambPlaying = false; ambPaint();
+    if (fade === false) { if (ambFadeTimer) clearInterval(ambFadeTimer); a.pause(); return; }
+    ambFade(0, 450, function () { if (!ambPlaying) a.pause(); });
+  }
+
+  function ambBuildUI() {
+    // Desktop sidebar: above the Phanom Rung crest in the bottom utility area
+    var foot = document.querySelector(".sb-side .sb-foot");
+    if (foot && !foot.querySelector(".sb-amb")) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "sb-amb sb-amb-side";
+      b.innerHTML = ambWave() + '<span class="sb-amb-label"><span class="sb-amb-txt"></span><small class="sb-amb-sub"></small></span>';
+      var crest = foot.querySelector(".sb-crest");
+      foot.insertBefore(b, crest || foot.firstChild);
+    }
+    // Mobile sticky top bar: next to the burger / brand area
+    var navRight = document.querySelector(".nav .nav-right");
+    if (navRight && !navRight.querySelector(".sb-amb")) {
+      var m = document.createElement("button");
+      m.type = "button";
+      m.className = "sb-amb sb-amb-mobile";
+      m.innerHTML = ambWave();
+      var burger = navRight.querySelector(".sb-burger");
+      if (burger) navRight.insertBefore(m, burger); else navRight.appendChild(m);
+    }
+    document.addEventListener("click", function (e) {
+      var btn = e.target.closest && e.target.closest(".sb-amb");
+      if (!btn) return;
+      e.preventDefault();
+      if (ambPlaying) { ambSetPref(true); ambPause(true); }
+      else { ambSetPref(false); ambPlay(); }
+    });
+    ambPaint();
+  }
+
+  function ambArmAutoStart() {
+    var evs = ["pointerdown", "touchend", "click", "keydown"];
+    function onFirst(e) {
+      if (e.target && e.target.closest && e.target.closest(".sb-amb")) return; // toggle handles itself
+      evs.forEach(function (n) { window.removeEventListener(n, onFirst, true); });
+      if (ambStarted || ambMutedPref() || ambPausedByMedia) return;
+      // don't start if this very interaction is opening the ward video
+      if (e.target && e.target.closest && ambIsMediaTarget(e.target)) { return; }
+      ambPlay();
+    }
+    evs.forEach(function (n) { window.addEventListener(n, onFirst, true); });
+  }
+
+  function ambIsMediaTarget(t) {
+    if (!t || !t.closest) return false;
+    return !!t.closest('#videoFrame, .video-shell, .video-placeholder, iframe, video, a[href="#video"], [data-video]');
+  }
+
+  function ambPauseForMedia() {
+    if (ambPlaying) { ambPausedByMedia = true; ambPause(true); }
+  }
+
+  function ambWatchMedia() {
+    document.addEventListener("play", function (e) {
+      var t = e.target;
+      if (t && t !== ambAudio && (t.tagName === "VIDEO" || t.tagName === "AUDIO")) ambPauseForMedia();
+    }, true);
+    document.addEventListener("click", function (e) {
+      if (ambIsMediaTarget(e.target)) ambPauseForMedia();
+    }, true);
+    document.addEventListener("pointerdown", function (e) {
+      if (ambIsMediaTarget(e.target)) ambPauseForMedia();
+    }, true);
+    // Clicking inside a YouTube iframe moves focus to the iframe (window blur)
+    window.addEventListener("blur", function () {
+      setTimeout(function () {
+        var a = document.activeElement;
+        if (a && a.tagName === "IFRAME") ambPauseForMedia();
+      }, 0);
+    });
+  }
+
+  function buildTimeIsBrain() {
+    var row = document.querySelector(".hero .badge-row");
+    if (!row || row.querySelector(".sb-tib")) return;
+    var b = document.createElement("span");
+    b.className = "badge sb-tib";
+    b.innerHTML = '<span class="sb-tib-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5"/><path d="M9.5 2.5h5"/></svg></span>' +
+      '<span class="sb-tib-txt">TIME IS BRAIN</span><span class="sb-tib-dot" aria-hidden="true"></span>';
+    row.appendChild(b);
+  }
+
+  function buildAmbient() {
+    buildTimeIsBrain();
+    ambBuildUI();
+    ambArmAutoStart();
+    ambWatchMedia();
+  }
+
   function init() {
     tagSections();
     buildUI();
     buildExplore();
     buildShowcase();
     buildHeritage();
+    buildAmbient();
     document.body.classList.add("sb-on");
     document.documentElement.classList.add("sb-on");
 
