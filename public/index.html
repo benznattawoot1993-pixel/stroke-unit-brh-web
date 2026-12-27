@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="kpi-dashboard.css?v=20261227-2" />
   <link rel="stylesheet" href="orientation-map.css" />
   <link rel="stylesheet" href="mascot-assistant.css?v=20261227-2" />
+  <link rel="stylesheet" href="feedback.css?v=20261227-fb1" />
 </head>
 <body>
   <!-- แถบนำทาง -->
@@ -656,6 +657,127 @@
     </section>
   </main>
 
+
+  <!-- FEEDBACK & SATISFACTION -->
+  <section class="section section-feedback" id="feedback">
+    <div class="container">
+      <div class="section-head center light fb-head">
+        <span class="fb-badge"><span class="fb-badge-dot"></span>เสียงจากผู้รับบริการ &amp; ผู้ใช้งาน</span>
+        <h2>ประเมินความพึงพอใจ &amp; กล่องแสดงความคิดเห็น</h2>
+        <p>ผู้ป่วย ญาติ และผู้เข้าชมทุกท่าน ร่วมให้คะแนนเว็บไซต์และฝากความประทับใจหรือข้อเสนอแนะถึงทีมหอผู้ป่วยโรคหลอดเลือดสมองได้เลยครับ ทุกความคิดเห็นช่วยให้เราพัฒนาการดูแลให้ดียิ่งขึ้น</p>
+      </div>
+
+      <div class="fb-grid">
+        <!-- LEFT: FORM -->
+        <form class="fb-card fb-form glass-dark" id="fbForm" novalidate>
+          <div class="fb-card-top">
+            <div class="fb-card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4H6.5A2.5 2.5 0 0 1 4 13.5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8 8h8M8 11.5h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            </div>
+            <div>
+              <h3>ฝากความคิดเห็นถึงเรา</h3>
+              <p>ใช้เวลาไม่ถึง 1 นาที · ไม่ระบุชื่อก็ได้ครับ</p>
+            </div>
+          </div>
+
+          <fieldset class="fb-field">
+            <legend><span class="fb-num">1</span>ประเภทผู้แสดงความคิดเห็น</legend>
+            <div class="fb-pills" role="radiogroup" aria-label="ประเภทผู้แสดงความคิดเห็น">
+              <button type="button" class="fb-pill is-on" role="radio" aria-checked="true" data-group="role">ผู้ป่วย / ญาติ</button>
+              <button type="button" class="fb-pill" role="radio" aria-checked="false" data-group="role">บุคลากร / ทีมสุขภาพ</button>
+              <button type="button" class="fb-pill" role="radio" aria-checked="false" data-group="role">ผู้สนใจทั่วไป</button>
+            </div>
+          </fieldset>
+
+          <fieldset class="fb-field">
+            <legend><span class="fb-num">2</span>หัวข้อที่ต้องการแสดงความเห็น</legend>
+            <div class="fb-pills" role="radiogroup" aria-label="หัวข้อที่ต้องการแสดงความเห็น">
+              <button type="button" class="fb-pill is-on" role="radio" aria-checked="true" data-group="cat">ความพึงพอใจเว็บไซต์</button>
+              <button type="button" class="fb-pill" role="radio" aria-checked="false" data-group="cat">การดูแลของหอผู้ป่วย</button>
+              <button type="button" class="fb-pill" role="radio" aria-checked="false" data-group="cat">ข้อเสนอแนะ / ติชม</button>
+            </div>
+          </fieldset>
+
+          <fieldset class="fb-field">
+            <legend><span class="fb-num">3</span>คะแนนความพึงพอใจ</legend>
+            <div class="fb-stars-box">
+              <div class="fb-stars" id="fbStars" role="radiogroup" aria-label="คะแนนความพึงพอใจ 1 ถึง 5 ดาว">
+                <button type="button" class="fb-star" data-v="1" aria-label="1 ดาว ควรปรับปรุง"><svg viewBox="0 0 24 24"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9z"/></svg></button>
+                <button type="button" class="fb-star" data-v="2" aria-label="2 ดาว พอใช้"><svg viewBox="0 0 24 24"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9z"/></svg></button>
+                <button type="button" class="fb-star" data-v="3" aria-label="3 ดาว ดี"><svg viewBox="0 0 24 24"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9z"/></svg></button>
+                <button type="button" class="fb-star" data-v="4" aria-label="4 ดาว ดีมาก"><svg viewBox="0 0 24 24"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9z"/></svg></button>
+                <button type="button" class="fb-star" data-v="5" aria-label="5 ดาว ประทับใจมาก"><svg viewBox="0 0 24 24"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9z"/></svg></button>
+              </div>
+              <div class="fb-star-label is-empty" id="fbStarLabel"><span>แตะดาวเพื่อให้คะแนน</span></div>
+            </div>
+          </fieldset>
+
+          <div class="fb-field">
+            <label for="fbMessage"><span class="fb-num">4</span>ความคิดเห็น / ข้อเสนอแนะ</label>
+            <textarea id="fbMessage" rows="4" maxlength="800" placeholder="เช่น เว็บไซต์ใช้งานง่ายมาก, ชื่นชมทีมพยาบาลดูแลดีมาก หรือข้อเสนอแนะเพิ่มเติม..."></textarea>
+          </div>
+
+          <div class="fb-field">
+            <label for="fbName"><span class="fb-num">5</span>ชื่อผู้แสดงความคิดเห็น <em>(ไม่บังคับ)</em></label>
+            <input id="fbName" type="text" maxlength="60" placeholder="ไม่ระบุชื่อก็ได้ครับ" autocomplete="off" />
+          </div>
+
+          <p class="fb-error" id="fbError" role="alert" hidden></p>
+          <div class="fb-actions">
+            <button class="fb-submit" id="fbSubmit" type="submit">
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3.5 11.2L20.5 3.8l-6.2 16.6-3.1-6.6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M11.2 13.8l9.3-10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              ส่งความคิดเห็น
+            </button>
+            <p class="fb-privacy">
+              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+              ความคิดเห็นจะส่งถึงทีมหอผู้ป่วยโดยตรง และจะไม่แสดงชื่อของท่านต่อสาธารณะ
+            </p>
+          </div>
+
+          <div class="fb-thanks" id="fbThanks" hidden role="status" aria-live="polite">
+            <div class="fb-thanks-icon" aria-hidden="true">💜</div>
+            <h3>ขอบคุณสำหรับความคิดเห็นครับ</h3>
+            <p>ทีมหอผู้ป่วยโรคหลอดเลือดสมองได้รับข้อความของท่านเรียบร้อยแล้ว ข้อความจะแสดงบนหน้าเว็บหลังจากทีมงานตรวจสอบ ขอให้ทุกท่านสุขภาพแข็งแรงครับ</p>
+            <button type="button" class="fb-again" id="fbAgain">ส่งความคิดเห็นเพิ่มอีก</button>
+          </div>
+        </form>
+
+        <!-- RIGHT: SUMMARY (ข้อมูลจริงจาก ward_config/feedback_summary) -->
+        <aside class="fb-side" id="fbSide">
+          <div class="fb-card glass-dark fb-summary" id="fbSummaryCard">
+            <div class="fb-side-head">
+              <h3>คะแนนเฉลี่ยความพึงพอใจ</h3>
+            </div>
+            <div class="fb-empty" id="fbEmpty">
+              <div class="fb-empty-stars" aria-hidden="true">☆☆☆☆☆</div>
+              <p>ยังไม่มีผลประเมินที่เผยแพร่ — ร่วมเป็นคนแรกที่ส่งกำลังใจและข้อเสนอแนะให้ทีมหอผู้ป่วยได้เลยครับ</p>
+            </div>
+            <div id="fbSummaryData" hidden>
+              <div class="fb-score-row">
+                <div class="fb-score">
+                  <strong id="fbAvg">–</strong><span>/ 5</span>
+                </div>
+                <div class="fb-score-meta">
+                  <div class="fb-mini-stars" id="fbAvgStars" aria-hidden="true"></div>
+                  <p>จากผู้ร่วมประเมิน <b id="fbCount">0</b> ท่าน</p>
+                </div>
+              </div>
+              <div class="fb-bars" id="fbBars"></div>
+            </div>
+          </div>
+
+          <div class="fb-card glass-dark fb-wall" id="fbWallCard" hidden>
+            <div class="fb-side-head">
+              <h3>เสียงตอบรับล่าสุด</h3>
+            </div>
+            <ul class="fb-quotes" id="fbQuotes"></ul>
+            <p class="fb-wall-note">แสดงเฉพาะข้อความที่ทีมหอผู้ป่วยตรวจสอบและอนุมัติแล้ว โดยไม่เปิดเผยชื่อผู้ส่ง</p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
   <!-- FOOTER -->
   <footer class="footer">
     <div class="container footer-grid">
@@ -722,6 +844,7 @@
   </div>
 
   <script type="module" src="app.js"></script>
+  <script type="module" src="feedback.js?v=20261227-fb1"></script>
   <script defer src="kpi-dashboard.js?v=20261227-2"></script>
   <script defer src="orientation-map.js"></script>
   <script defer src="mascot-assistant.js?v=20261227-2"></script>

@@ -282,7 +282,7 @@ function setupTabs() {
   }));
   $("confirmOk").addEventListener("click", () => closeConfirm(true));
   const hash = (location.hash || "").replace("#", "");
-  if (["brand", "kpi", "staff", "news", "setup"].includes(hash)) switchTab(hash);
+  if (["brand", "kpi", "staff", "news", "feedback", "setup"].includes(hash)) switchTab(hash);
 }
 
 // =============================================================
@@ -984,6 +984,130 @@ function startLiveDashboard() {
   setTimeout(() => { if ($("livePill").dataset.state === "connecting") setLive("error", "ยังเชื่อมต่อ Firestore ไม่ได้"); }, 12000);
 }
 
+
+// =============================================================
+// ความคิดเห็น & ความพึงพอใจ (ward_feedback → ward_config/feedback_summary)
+// =============================================================
+let feedbackDocs = [];
+let fbFilter = "ALL";
+const FB_CATEGORIES = ["ความพึงพอใจเว็บไซต์", "การดูแลของหอผู้ป่วย", "ข้อเสนอแนะ / ติชม"];
+function fbTime(v) {
+  const d = toDate(v);
+  if (!d) return "เมื่อสักครู่";
+  return thaiDate(v) + " · " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0") + " น.";
+}
+function fbMillis(v) { const d = toDate(v); return d ? d.getTime() : Date.now(); }
+function buildFeedbackSummary(list) {
+  const approved = list.filter((x) => x.approved === true && Number(x.rating) >= 1 && Number(x.rating) <= 5)
+    .sort((a, b) => fbMillis(b.createdAt) - fbMillis(a.createdAt));
+  const count = approved.length;
+  const avg = count ? Math.round((approved.reduce((s, x) => s + Number(x.rating), 0) / count) * 10) / 10 : 0;
+  const byCategory = {};
+  FB_CATEGORIES.forEach((c) => {
+    const arr = approved.filter((x) => x.category === c);
+    byCategory[c] = { count: arr.length, avg: arr.length ? Math.round((arr.reduce((s, x) => s + Number(x.rating), 0) / arr.length) * 10) / 10 : 0 };
+  });
+  const approvedItems = approved.slice(0, 12).map((x) => ({
+    role: String(x.role || "ผู้เข้าชม"),
+    category: String(x.category || ""),
+    rating: Number(x.rating),
+    message: String(x.message || "").slice(0, 800),
+    createdAt: x.createdAt || null,
+  }));
+  return { avg, count, byCategory, approvedItems, updatedAt: serverTimestamp() };
+}
+async function publishFeedbackSummary() {
+  const snap = await getDocs(collection(db, "ward_feedback"));
+  const list = snap.docs.map((d) => ({ ...d.data(), id: d.id }));
+  await setDoc(doc(db, "ward_config", "feedback_summary"), buildFeedbackSummary(list));
+}
+function renderFeedbackAdmin() {
+  const all = [...feedbackDocs].sort((a, b) => fbMillis(b.createdAt) - fbMillis(a.createdAt));
+  const approved = all.filter((x) => x.approved === true);
+  const pending = all.length - approved.length;
+  const avg = approved.length ? (approved.reduce((s, x) => s + (Number(x.rating) || 0), 0) / approved.length).toFixed(1) : "–";
+  $("sideFeedbackCount").textContent = pending ? "รอตรวจสอบ " + pending + " ข้อความ" : (all.length ? "ทั้งหมด " + all.length + " ข้อความ" : "ความพึงพอใจ & ข้อเสนอแนะ");
+  $("fbAdminMetrics").innerHTML =
+    '<div class="mm total"><b>' + all.length + '</b><span>ความคิดเห็นทั้งหมด</span></div>' +
+    '<div class="mm"><b>' + pending + '</b><span>รอตรวจสอบ</span></div>' +
+    '<div class="mm"><b>' + approved.length + '</b><span>แสดงบนหน้าเว็บ</span></div>' +
+    '<div class="mm"><b>' + avg + '</b><span>คะแนนเฉลี่ย (ที่อนุมัติ)</span></div>';
+  const list = all.filter((x) => fbFilter === "ALL" || (fbFilter === "PENDING" ? x.approved !== true : x.approved === true));
+  if (!list.length) {
+    $("fbAdminList").innerHTML = '<div class="empty">' + (all.length ? "ไม่มีข้อความในหมวดนี้" : "ยังไม่มีความคิดเห็นจากหน้าเว็บ") + "</div>";
+    return;
+  }
+  $("fbAdminList").innerHTML = list.map((x) => {
+    const r = Math.max(0, Math.min(5, Math.round(Number(x.rating) || 0)));
+    const ok = x.approved === true;
+    return '<div class="fb-admin-item' + (ok ? "" : " pending") + '">' +
+      '<div><div class="fb-admin-meta"><span>' + esc(fbTime(x.createdAt)) + '</span><span class="fb-admin-chip">' + esc(x.role || "-") + '</span><span class="fb-admin-chip">' + esc(x.category || "-") + '</span>' +
+      '<span class="fb-admin-stars">' + "★".repeat(r) + (r < 5 ? "<i>" + "★".repeat(5 - r) + "</i>" : "") + "</span>" +
+      '<span class="fb-admin-badge ' + (ok ? "ok" : "wait") + '">' + (ok ? "แสดงหน้าเว็บ" : "รอตรวจสอบ") + "</span></div>" +
+      '<p class="fb-admin-msg">' + esc(x.message || "") + "</p>" +
+      '<div class="fb-admin-name">ผู้ส่ง: ' + esc(x.senderName ? x.senderName : "ไม่ระบุชื่อ") + "</div></div>" +
+      '<div class="fb-admin-actions">' +
+      (ok ? '<button class="btn btn-soft" type="button" data-fb-hide="' + esc(x.id) + '">ซ่อนจากหน้าเว็บ</button>' : '<button class="btn btn-primary" type="button" data-fb-approve="' + esc(x.id) + '">อนุมัติแสดงหน้าเว็บ</button>') +
+      '<button class="btn btn-danger-soft" type="button" data-fb-del="' + esc(x.id) + '">ลบ</button></div></div>';
+  }).join("");
+}
+function setupFeedback() {
+  $("fbFilterSeg").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-filter]");
+    if (!b) return;
+    fbFilter = b.dataset.filter;
+    $("fbFilterSeg").querySelectorAll(".seg-btn").forEach((x) => x.classList.toggle("active", x === b));
+    renderFeedbackAdmin();
+  });
+  $("fbRebuildBtn").addEventListener("click", async () => {
+    if (!guardWrite()) return;
+    busy(true, "กำลังอัปเดตสรุปผล…");
+    try { await publishFeedbackSummary(); toast("อัปเดตสรุปผลความพึงพอใจบนหน้าเว็บแล้ว", "ok"); }
+    catch (err) { toast(firestoreErrorTh(err), "err", 6000); }
+    finally { busy(false); }
+  });
+  $("fbAdminList").addEventListener("click", async (e) => {
+    const ap = e.target.closest("[data-fb-approve]");
+    const hd = e.target.closest("[data-fb-hide]");
+    const dl = e.target.closest("[data-fb-del]");
+    if (!ap && !hd && !dl) return;
+    if (!guardWrite()) return;
+    try {
+      if (ap) {
+        busy(true, "กำลังอนุมัติ…");
+        await updateDoc(doc(db, "ward_feedback", ap.dataset.fbApprove), { approved: true });
+        await publishFeedbackSummary();
+        toast("อนุมัติแล้ว · แสดงบนหน้าเว็บ", "ok");
+      } else if (hd) {
+        busy(true, "กำลังซ่อน…");
+        await updateDoc(doc(db, "ward_feedback", hd.dataset.fbHide), { approved: false });
+        await publishFeedbackSummary();
+        toast("ซ่อนจากหน้าเว็บแล้ว", "ok");
+      } else if (dl) {
+        const ok = await confirmDialog("ลบความคิดเห็น", "ต้องการลบความคิดเห็นนี้ใช่ไหม? การลบไม่สามารถย้อนกลับได้");
+        if (!ok) return;
+        busy(true, "กำลังลบ…");
+        await deleteDoc(doc(db, "ward_feedback", dl.dataset.fbDel));
+        await publishFeedbackSummary();
+        toast("ลบความคิดเห็นแล้ว", "ok");
+      }
+    } catch (err) { toast(firestoreErrorTh(err), "err", 6000); }
+    finally { busy(false); }
+  });
+}
+function startFeedbackLive() {
+  onSnapshot(collection(db, "ward_feedback"), (snap) => {
+    feedbackDocs = snap.docs.map((d) => ({ ...d.data(), id: d.id }));
+    renderFeedbackAdmin();
+  }, (e) => {
+    feedbackDocs = [];
+    renderFeedbackAdmin();
+    $("fbAdminList").innerHTML = '<div class="empty">' + (e && e.code === "permission-denied"
+      ? "ยังอ่านความคิดเห็นไม่ได้ · กรุณาเปิดสิทธิ์อ่าน ward_feedback ให้ผู้ดูแลในกฎ Firestore"
+      : "โหลดความคิดเห็นไม่สำเร็จ") + "</div>";
+  });
+}
+
 function startDashboard() {
   if (dashboardStarted) return;
   dashboardStarted = true;
@@ -993,7 +1117,8 @@ function startDashboard() {
   setupStaff();
   setupNews();
   setupSeed();
-  if (PREVIEW) startPreviewDashboard(); else startLiveDashboard();
+  setupFeedback();
+  if (PREVIEW) { startPreviewDashboard(); renderFeedbackAdmin(); } else { startLiveDashboard(); startFeedbackLive(); }
 }
 
 // =============================================================
