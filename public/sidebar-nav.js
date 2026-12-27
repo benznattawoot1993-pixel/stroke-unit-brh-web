@@ -63,7 +63,7 @@
   }
   function brandHtml(extra) {
     return '<a class="sb-brand" href="#home" data-sb-cat="home" aria-label="Stroke Unit BRH หน้าหลัก">' +
-      '<span class="sb-brand-emblem"><img src="assets/logo_web_stroke_unit.webp" alt="" width="42" height="47"></span>' +
+      '<span class="sb-brand-emblem"><img class="su-badge-brand" src="assets/su-badge-brand.webp?v=20261228-su1" alt="" width="56" height="56"></span>' +
       '<span class="sb-brand-text"><strong>Stroke Unit BRH</strong><small>หอผู้ป่วยโรคหลอดเลือดสมอง · รพ.บุรีรัมย์</small></span>' +
       (extra || "") + '</a>';
   }

@@ -1338,3 +1338,42 @@ body.dip-open{overflow:hidden}
   .fc-copy{font-size:14px}
   .footer.fc .footer-bottom .admin-link{position:static;transform:none}
 }
+
+
+/* SU official seal — mobile/header top-left brand only */
+header.nav .brand-emblem {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  overflow: visible;
+  filter: none;
+}
+header.nav .brand-emblem img.brand-mascot,
+header.nav .brand-emblem img.su-badge-brand,
+header.nav .brand-emblem img.brand-logo {
+  width: 56px;
+  height: 56px;
+  margin: 0;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: none;
+  display: block;
+}
+@media (max-width: 720px) {
+  header.nav .brand-emblem {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+  }
+  header.nav .brand-emblem img.brand-mascot,
+  header.nav .brand-emblem img.su-badge-brand,
+  header.nav .brand-emblem img.brand-logo {
+    width: 52px;
+    height: 52px;
+  }
+}

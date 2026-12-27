@@ -872,3 +872,47 @@ body.sb-on .footer.fc{
 body.sb-on .footer.fc .footer-bottom{ border-top-color: rgba(255,255,255,.09); }
 /* sidebar-nav.js swaps the hidden slot for its own copyright line; show the contact-footer copyright instead */
 body.sb-on .footer.fc .footer-bottom .sb-copy{ display:none !important; }
+
+
+/* SU official seal — desktop sidebar + mobile drawer brand */
+.sb-brand-emblem,
+.sb-drawer .sb-brand-emblem {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  overflow: visible;
+  display: grid;
+  place-items: center;
+}
+.sb-brand-emblem img,
+.sb-drawer .sb-brand-emblem img {
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: 50%;
+  background: transparent;
+  display: block;
+}
+
+body.sb-on > header.nav .brand-emblem,
+body.sb-on > .nav .brand-emblem {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  overflow: visible;
+}
+body.sb-on > header.nav .brand-emblem img,
+body.sb-on > .nav .brand-emblem img {
+  width: 52px;
+  height: 52px;
+  margin: 0;
+  object-fit: cover;
+  border-radius: 50%;
+  background: transparent;
+}
