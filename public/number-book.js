@@ -59,6 +59,50 @@
       pendingDischarge: "", pendingAdmit: "", displayName: "NUT✨", pictureUrl: "assets/nb/nut_avatar.jpg",
       timestamp: "07:05 น.", stampText: "07:05 น.", realAvatar: true })
   );
+
+  /* ยอดเวรย้อนหลัง 18–21 ธ.ค. 2569 ที่ตรวจสอบจากภาพกลุ่ม LINE (รูปโปรไฟล์ครอปจากภาพผู้ส่ง) */
+  SEEDS.push(
+    seed({ isoDate: "2026-12-18", shift: "บ่าย", total: 37, ett: 7, cat5: 7, cat4: 4, cat3: 26,
+      staffRelative: 1, staffRelativeNote: "B19", monk: 0, foreign: 0, t2: 1, t2Note: "A3", hf: 2, hfNote: "A2, A8", up: 0, flu: 0, covid: 0,
+      pendingDischarge: "", pendingAdmit: "", displayName: "Mai-Chutimaporn", pictureUrl: "assets/nb/mai_avatar.jpg",
+      timestamp: "22:48 น.", stampText: "22:48 น.", realAvatar: true }),
+    seed({ isoDate: "2026-12-19", shift: "ดึก", total: 36, ett: 7, cat5: 7, cat4: 4, cat3: 25,
+      staffRelative: 1, staffRelativeNote: "B19", monk: 0, foreign: 0, t2: 1, t2Note: "A3", hf: 2, hfNote: "A2, A8", up: 0, flu: 0, covid: 0,
+      pendingDischarge: "", pendingAdmit: "", displayName: "Nanthiya_thy", pictureUrl: "assets/nb/nanthiya_avatar.jpg",
+      timestamp: "07:07 น.", stampText: "07:07 น.", realAvatar: true }),
+    seed({ isoDate: "2026-12-19", shift: "เช้า", total: 43, ett: 8, cat5: 9, cat4: 6, cat3: 28,
+      staffRelative: 1, staffRelativeNote: "B19", monk: 0, foreign: 0, t2: 1, t2Note: "A3", hf: 3, hfNote: "A2, A8, B1", up: 0, flu: 0, covid: 0,
+      pendingDischarge: "ยังไม่รวมจำหน่าย · รอจำหน่ายประมาณ 9 คน", pendingAdmit: "", displayName: "Kodchakron Oonoua🍩", pictureUrl: "assets/nb/kodchakron_avatar.jpg",
+      timestamp: "15:24 น.", stampText: "15:24 น.", realAvatar: true }),
+    seed({ isoDate: "2026-12-19", shift: "บ่าย", total: 38, ett: 9, cat5: 10, cat4: 8, cat3: 20,
+      staffRelative: 1, staffRelativeNote: "B19", monk: 0, foreign: 0, t2: 1, t2Note: "A3", hf: 3, hfNote: "A2, A8, B1", up: 0, flu: 0, covid: 0,
+      pendingDischarge: "", pendingAdmit: "", displayName: "Kodchakron Oonoua🍩", pictureUrl: "assets/nb/kodchakron_avatar.jpg",
+      timestamp: "22:57 น.", stampText: "22:57 น.", realAvatar: true }),
+    seed({ isoDate: "2026-12-20", shift: "ดึก", total: 42, ett: 10, cat5: 12, cat4: 7, cat3: 23,
+      staffRelative: 1, staffRelativeNote: "B19", monk: 0, foreign: 0, t2: 1, t2Note: "A3", hf: 3, hfNote: "A2, A8, B1", up: 0, flu: 0, covid: 0,
+      pendingDischarge: "", pendingAdmit: "", displayName: "jomjam", pictureUrl: "",
+      timestamp: "07:34 น.", stampText: "07:34 น.", realAvatar: false }),
+    seed({ isoDate: "2026-12-20", shift: "เช้า", total: 46, ett: 10, cat5: 13, cat4: 8, cat3: 25,
+      staffRelative: 0, monk: 0, foreign: 0, t2: 0, hf: 2, hfNote: "A8, B1", up: 0, flu: 0, covid: 0,
+      pendingDischarge: "ยังไม่ลบจำหน่าย 8 คน", pendingAdmit: "", displayName: "แฮ๊ค", pictureUrl: "assets/nb/hack_avatar.jpg",
+      timestamp: "15:09 น.", stampText: "15:09 น.", realAvatar: true }),
+    seed({ isoDate: "2026-12-20", shift: "บ่าย", total: 39, ett: 7, cat5: 10, cat4: 6, cat3: 23,
+      staffRelative: 0, monk: 0, foreign: 0, t2: 0, hf: 2, hfNote: "A8, B1", up: 0, flu: 0, covid: 0,
+      pendingDischarge: "", pendingAdmit: "", displayName: "ta'a benjawan", pictureUrl: "assets/nb/taa_avatar.jpg",
+      timestamp: "23:06 น.", stampText: "23:06 น.", realAvatar: true }),
+    seed({ isoDate: "2026-12-21", shift: "ดึก", total: 42, ett: 9, cat5: 11, cat4: 6, cat3: 25,
+      staffRelative: 0, monk: 0, foreign: 0, t2: 0, hf: 3, hfNote: "A8, B1, A18", up: 0, flu: 0, covid: 0,
+      pendingDischarge: "", pendingAdmit: "", displayName: "มะนาว 🍋", pictureUrl: "assets/nb/manao_avatar.jpg",
+      timestamp: "07:37 น.", stampText: "07:37 น.", realAvatar: true }),
+    seed({ isoDate: "2026-12-21", shift: "เช้า", total: 46, ett: 10, cat5: 12, cat4: 7, cat3: 27,
+      staffRelative: 0, monk: 0, foreign: 0, t2: 0, hf: 3, hfNote: "A8, B1, A18", up: 0, flu: 0, covid: 0,
+      pendingDischarge: "รอจำหน่าย 13 คน", pendingAdmit: "", displayName: "ta'a benjawan", pictureUrl: "assets/nb/taa_avatar.jpg",
+      timestamp: "15:14 น.", stampText: "15:14 น.", realAvatar: true }),
+    seed({ isoDate: "2026-12-21", shift: "บ่าย", total: 31, ett: 11, cat5: 12, cat4: 6, cat3: 13,
+      staffRelative: 0, monk: 0, foreign: 0, t2: 0, hf: 2, hfNote: "A5, B1, A", up: 0, flu: 0, covid: 0,
+      pendingDischarge: "", pendingAdmit: "รอรับใหม่ 1", displayName: "เอิร์นรัชฎาภรณ์🤍🩺", pictureUrl: "assets/nb/earn_avatar.jpg",
+      timestamp: "23:12 น.", stampText: "23:12 น.", realAvatar: true })
+  );
   var FALLBACK = SEEDS[0];
 
   var state = {
@@ -152,6 +196,7 @@
       staffRelative: num(it.staffRelative), monk: num(it.monk), foreign: num(it.foreign != null ? it.foreign : it.foreigner),
       pendingDischarge: String(it.pendingDischarge == null ? "" : it.pendingDischarge).trim(),
       pendingAdmit: String(it.pendingAdmit == null ? "" : it.pendingAdmit).trim(),
+      staffRelativeNote: String(it.staffRelativeNote || "").trim(),
       monkNote: String(it.monkNote || "").trim(),
       foreignNote: String(it.foreignNote || "").trim(),
       t2Note: String(it.t2Note || "").trim(),
@@ -173,6 +218,7 @@
   function enrichFromRaw(r) {
     var raw = r.rawText || "";
     if (!raw) return r;
+    if (!r.staffRelativeNote) r.staffRelativeNote = noteFromRaw(raw, "ญาติเจ้าหน้าที่");
     if (!r.monkNote) r.monkNote = noteFromRaw(raw, "พระภิกษุ");
     if (!r.foreignNote) r.foreignNote = noteFromRaw(raw, "ต่างชาติ");
     if (!r.t2Note) r.t2Note = noteFromRaw(raw, "2T");
@@ -220,6 +266,7 @@
         if (!next.pictureUrl && prev.pictureUrl) next.pictureUrl = prev.pictureUrl;
         if (!next.displayName && prev.displayName) next.displayName = prev.displayName;
         if (!next.stampText && prev.stampText) next.stampText = prev.stampText;
+        if (!next.staffRelativeNote && prev.staffRelativeNote) next.staffRelativeNote = prev.staffRelativeNote;
       }
       map[keyOf(r)] = next;
     });
@@ -266,7 +313,7 @@
   function avatarHtml(rec, cls) {
     var name = rec && rec.displayName ? rec.displayName : "";
     var initial = name ? esc(name.trim().charAt(0)) : "👤";
-    var img = rec && rec.pictureUrl && /^(https:\/\/|assets\/nb\/(nut_avatar|sky_avatar|nan_avatar)\.jpg$)/.test(rec.pictureUrl)
+    var img = rec && rec.pictureUrl && /^(https:\/\/|assets\/nb\/[a-z0-9_]+_avatar\.jpg$)/.test(rec.pictureUrl)
       ? '<img src="' + esc(rec.pictureUrl) + '" alt="" referrerpolicy="no-referrer" loading="lazy" onerror="this.remove()" />'
       : "";
     return '<span class="nb-av ' + (cls || "") + '"><span>' + initial + "</span>" + img + "</span>";
@@ -433,9 +480,62 @@
     return '<div class="nb-valid bad"><span class="vk">!</span> ' + msg + ")</div>";
   }
 
-  function bx(label, v, unit, cls, note) {
+
+  /* ไอคอนการ์ตูนกลุ่มผู้ป่วยเฉพาะ */
+  var GROUP_ICONS = {
+    staff: '<svg class="nb-gico" viewBox="0 0 48 48" aria-hidden="true" focusable="false">'
+      + '<circle cx="24" cy="24" r="23" fill="#FDE7EF"/>'
+      + '<circle cx="16" cy="17" r="7" fill="#F6C7A1"/><circle cx="32" cy="17" r="7" fill="#F3BE98"/>'
+      + '<path d="M9 15c0-6 3.5-9 7-9s7 3 7 8c-2-2-4-3-7-3s-5 1.5-7 4z" fill="#5A3A2A"/>'
+      + '<path d="M25 14c0-5 3-8 7-8s7 3.5 7 9c-1.5-3-3.5-4.5-6-4.5-3.5 0-5.5 1.5-8 3.5z" fill="#3B2A24"/>'
+      + '<circle cx="13.8" cy="17.5" r="1" fill="#3B2A24"/><circle cx="18.4" cy="17.5" r="1" fill="#3B2A24"/>'
+      + '<circle cx="29.8" cy="17.5" r="1" fill="#3B2A24"/><circle cx="34.4" cy="17.5" r="1" fill="#3B2A24"/>'
+      + '<path d="M14.5 20.3q1.6 1.4 3.2 0" stroke="#C4645A" stroke-width="1" fill="none" stroke-linecap="round"/>'
+      + '<path d="M30.5 20.3q1.6 1.4 3.2 0" stroke="#C4645A" stroke-width="1" fill="none" stroke-linecap="round"/>'
+      + '<path d="M6 42c0-8 4.5-13 10-13s10 5 10 13z" fill="#7FB7E6"/>'
+      + '<path d="M22 42c0-8 4.5-13 10-13s10 5 10 13z" fill="#F4A7C0"/>'
+      + '<path d="M24 40.5c-3.2-2.2-5-3.8-5-5.8 0-1.5 1.1-2.6 2.5-2.6.9 0 1.8.5 2.5 1.4.7-.9 1.6-1.4 2.5-1.4 1.4 0 2.5 1.1 2.5 2.6 0 2-1.8 3.6-5 5.8z" fill="#E0456B" stroke="#fff" stroke-width="1.2"/>'
+      + '</svg>',
+    monk: '<svg class="nb-gico" viewBox="0 0 48 48" aria-hidden="true" focusable="false">'
+      + '<circle cx="24" cy="24" r="23" fill="#FFF1D6"/>'
+      + '<path d="M8 44c0-9 6.5-14.5 16-14.5S40 35 40 44z" fill="#F28C28"/>'
+      + '<path d="M24 29.5c4 0 7.5 1.2 10 3.3L27.5 44H20l-2-8.5c1.8-3.6 3.8-6 6-6z" fill="#E2761A"/>'
+      + '<path d="M14.5 33.5C17 31 20.3 29.6 24 29.5l-3.2 5.2c-2.4.4-4.6 1.3-6.3 2.6z" fill="#FFB454"/>'
+      + '<ellipse cx="13.6" cy="21" rx="2.2" ry="3" fill="#F2BE93"/><ellipse cx="34.4" cy="21" rx="2.2" ry="3" fill="#F2BE93"/>'
+      + '<path d="M13.5 19.5c0-7.2 4.6-12 10.5-12s10.5 4.8 10.5 12c0 6.6-4.6 11.3-10.5 11.3S13.5 26.1 13.5 19.5z" fill="#F7CBA4"/>'
+      + '<path d="M14.2 16.5c1-5.4 5-9 9.8-9s8.8 3.6 9.8 9c-2.6-2.4-6-3.6-9.8-3.6s-7.2 1.2-9.8 3.6z" fill="#E9B58C" opacity=".55"/>'
+      + '<circle cx="17.5" cy="23" r="2" fill="#F4A08A" opacity=".55"/><circle cx="30.5" cy="23" r="2" fill="#F4A08A" opacity=".55"/>'
+      + '<path d="M17.6 19.6q2-1.8 4 0" stroke="#5A3A2A" stroke-width="1.4" fill="none" stroke-linecap="round"/>'
+      + '<path d="M26.4 19.6q2-1.8 4 0" stroke="#5A3A2A" stroke-width="1.4" fill="none" stroke-linecap="round"/>'
+      + '<path d="M20.8 24.6q3.2 3 6.4 0" stroke="#B5563F" stroke-width="1.5" fill="none" stroke-linecap="round"/>'
+      + '<circle cx="24" cy="12.2" r="1" fill="#FFF8EA" opacity=".8"/>'
+      + '</svg>',
+    foreign: '<svg class="nb-gico" viewBox="0 0 48 48" aria-hidden="true" focusable="false">'
+      + '<circle cx="24" cy="24" r="23" fill="#E3F1FC"/>'
+      + '<path d="M8 44c0-8.5 6.5-13.5 16-13.5S40 35.5 40 44z" fill="#4F8FD1"/>'
+      + '<path d="M20 31.2h8l-1.5 5h-5z" fill="#FFFFFF"/>'
+      + '<path d="M12.5 20c0-8 4.8-12.5 11.5-12.5S35.5 12 35.5 20v5.5c-1.2-4-1.6-7.5-2.2-9.3-2.4 1.6-5.6 2.2-9.3 1.6-3.4-.5-6-1.8-7.6-3.4-.6 2.4-1 6.6-1.9 11.1z" fill="#F2C14E"/>'
+      + '<ellipse cx="13.8" cy="21.5" rx="2.1" ry="2.8" fill="#F8D3B0"/><ellipse cx="34.2" cy="21.5" rx="2.1" ry="2.8" fill="#F8D3B0"/>'
+      + '<path d="M14 19.5c0-6.4 4.4-10.5 10-10.5s10 4.1 10 10.5c0 6.4-4.4 11-10 11s-10-4.6-10-11z" fill="#F9D7B8"/>'
+      + '<path d="M13.6 18.8c.4-6.6 4.8-11.3 10.4-11.3s10 4.7 10.4 11.3c-1.4-1.2-2.2-3.4-2.6-5.2-1.8 2.2-4.6 3.3-8 3.3-2.6 0-4.8-.6-6.4-1.8-.6 1.4-1.8 3-3.8 3.7z" fill="#F2C14E"/>'
+      + '<circle cx="20" cy="21" r="1.5" fill="#3E6FA8"/><circle cx="28" cy="21" r="1.5" fill="#3E6FA8"/>'
+      + '<circle cx="20.5" cy="20.5" r=".5" fill="#fff"/><circle cx="28.5" cy="20.5" r=".5" fill="#fff"/>'
+      + '<circle cx="17.6" cy="24" r="1.8" fill="#F4A08A" opacity=".5"/><circle cx="30.4" cy="24" r="1.8" fill="#F4A08A" opacity=".5"/>'
+      + '<path d="M21 25.4q3 2.6 6 0" stroke="#B5563F" stroke-width="1.4" fill="none" stroke-linecap="round"/>'
+      + '<g transform="translate(31.5 31.5)">'
+      + '<circle cx="6" cy="6" r="6.4" fill="#fff"/>'
+      + '<circle cx="6" cy="6" r="5.3" fill="#5AA9E6"/>'
+      + '<path d="M1.2 4.2c1.6.4 2.6-.6 3.8-.2s1.2 1.8 2.4 1.6 1.4-1.6 3-1.2c.4-1.8-.6-3.4-2.2-4.2-2.6.6-5.4 1.8-7 4z" fill="#7CCB8A"/>'
+      + '<path d="M4.4 10.8c.6-1.6 2-1.8 2.4-3.2s2.2-1 3.6-1.6c.6 2.4-.8 4.6-3 5.2-1 .3-2 .1-3-.4z" fill="#7CCB8A"/>'
+      + '<ellipse cx="6" cy="6" rx="2.4" ry="5.3" fill="none" stroke="#D6EEFB" stroke-width=".7"/>'
+      + '<path d="M.8 6h10.4" stroke="#D6EEFB" stroke-width=".7"/>'
+      + '</g>'
+      + '</svg>'
+  };
+  function groupIcon(kind) { return GROUP_ICONS[kind] || ""; }
+  function bx(label, v, unit, cls, note, icon) {
     var zero = v === 0 ? " z" : "";
-    return '<div class="nb-bx ' + (cls || "") + zero + '"><small>' + label + "</small><b>" + show(v) + (v != null && unit ? "<em>" + unit + "</em>" : "") + "</b>" + (note ? '<span class="hn">(' + esc(String(note).replace(/^\(|\)$/g, "")) + ")</span>" : "") + "</div>";
+    return '<div class="nb-bx ' + (cls || "") + zero + (icon ? " nb-bx-ico" : "") + '">' + (icon ? groupIcon(icon) : "") + "<small>" + label + "</small><b>" + show(v) + (v != null && unit ? "<em>" + unit + "</em>" : "") + "</b>" + (note ? '<span class="hn">(' + esc(String(note).replace(/^\(|\)$/g, "")) + ")</span>" : "") + "</div>";
   }
 
 
@@ -498,7 +598,7 @@
           bx("2T", r.t2, "เคส", "", r.t2Note) + bx("UP", r.up, "") + bx("Flu", r.flu, "") + bx("Covid", r.covid, "") +
         "</div></div>" +
       '<div class="nb-sec s4"><h4><i>🌼</i>กลุ่มผู้ป่วยเฉพาะ</h4><div class="nb-row nb-r3">' +
-        bx("ญาติเจ้าหน้าที่", r.staffRelative, "") + bx("พระภิกษุ", r.monk, "", "", r.monkNote) + bx("ต่างชาติ", r.foreign, "", "", r.foreignNote) +
+        bx("ญาติเจ้าหน้าที่", r.staffRelative, "", "", r.staffRelativeNote, "staff") + bx("พระภิกษุ", r.monk, "", "", r.monkNote, "monk") + bx("ต่างชาติ", r.foreign, "", "", r.foreignNote, "foreign") +
       "</div></div>" +
       '<div class="nb-sign"><div class="ava">' + avatar(r) + '<span class="ln">' + LINE_SVG + "</span></div>" +
         '<div class="info"><small>ผู้บันทึกยอด · รูปโปรไฟล์ LINE ผู้ส่ง</small><b>' + esc(senderName) + "</b>" +
