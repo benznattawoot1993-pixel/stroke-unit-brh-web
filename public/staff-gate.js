@@ -4,6 +4,21 @@
   if (window.__staffGateLoaded) return;
   window.__staffGateLoaded = true;
 
+  (function injectStyles() {
+    if (document.getElementById("sgRosterStyles")) return;
+    var st = document.createElement("style");
+    st.id = "sgRosterStyles";
+    st.textContent =
+      ".sg-roster-hint{margin:0 0 14px;padding:10px 12px;border-radius:14px;background:#ecfdf3;border:1px solid #86efac;color:#14532d;line-height:1.55;font-size:14.5px}" +
+      ".sg-tabs-3 button{font-size:13.5px;padding:9px 6px}" +
+      ".sg-submit-roster{background:linear-gradient(120deg,#166534,#15803d)}" +
+      ".sg-bar .sg-welcome{color:#15803d;font-weight:700}" +
+      ".sg-welcome-toast{width:min(1280px,calc(100% - 28px));margin:10px auto 0;padding:12px 16px;border-radius:14px;background:#dcfce7;border:1px solid #86efac;color:#14532d;font-weight:700;font-family:'Prompt','Sarabun',sans-serif;transition:opacity .6s}" +
+      ".sg-welcome-toast.sg-fade{opacity:.85}" +
+      "@media (max-width:480px){.sg-tabs-3{flex-wrap:wrap}.sg-tabs-3 button{flex:1 1 30%;font-size:12.5px}}";
+    (document.head || document.documentElement).appendChild(st);
+  })();
+
   var API = "https://script.google.com/macros/s/AKfycbxaoMmeczPodUVdAGEVd0kReSUFE8LICZ166QBne9RhNW14EJVYBDWggZ-AKv2iXYkH/exec";
   var ADMIN_PIN = "014578";
   var IDLE_MS = 30 * 60 * 1000;
@@ -25,6 +40,30 @@
     "น.ส.จุฑารัตน์ ภูมิกาศ", "น.ส.สุนันธิณี โคตุลามา", "น.ส.วารุณี เพ็ญสุริยะ", "น.ส.จิตรวิภา ด่านนอก"
   ];
 
+  /* ---------- ตารางเวรจริง มกราคม 2570 (49 คน: RN / PN / NA) ----------
+     ตรงกับ JAN_RAW ใน nurse-roster.js — ใช้ตรวจชื่อในเครื่องทันที ไม่ต้องรอเครือข่าย */
+  var WARD_ROSTER_49 = [
+    ["น.ส.วิไลพร คำจันทร์วงศ์", "RN"], ["นางสุธีรญา พันธุ์ธนาวัฒน์", "RN"], ["น.ส.เอื่ออารีย์ ศรีมุม", "RN"],
+    ["นางชุติมาพร คำมณี", "RN"], ["น.ส.ลัดดาวัลย์ มูลมะณี", "RN"], ["น.ส.ชนนิกานต์ แก้วเรือง", "RN"],
+    ["น.ส.ชุติมา พระโสภา", "RN"], ["น.ส.ปรียา แปลงดี", "RN"], ["น.ส.ณัฐอร นาสมบัติ", "RN"],
+    ["น.ส.เกตุวดี สุวรรณพิงคา", "RN"], ["นายธรรมนาถ จรดรัมย์", "RN"], ["นายณัฐวุฒิ รังกลิ่น", "RN"],
+    ["น.ส.นุชฎา ยมไธสง", "RN"], ["น.ส.สุพัตรา กระแสจันทร์", "RN"], ["น.ส.สุภัทรา หอมหวล", "RN"],
+    ["นายภานุมาส ประสานรัมย์", "RN"], ["น.ส.คาราวดี นิธิมงคล", "RN"], ["น.ส.ศิริญญา จันทร์บุบผา", "RN"],
+    ["น.ส.อรณิชา ดวงเกิด", "RN"], ["น.ส.เบญจวรรณ จินันทูยา", "RN"], ["นายโยธารักษ์ ปรือปรัง", "RN"],
+    ["น.ส.สร้อยสุดา เจริญคุณ", "RN"], ["น.ส.สินินนาถ พงษ์บรรเทา", "RN"], ["น.ส.รัชฎาภรณ์ สิมสาร", "RN"],
+    ["น.ส.ณัฐมล โพธินาแค", "RN"], ["น.ส.พรสินี เการัมย์", "RN"], ["น.ส.ศรุตา ดีล้ำ", "RN"],
+    ["น.ส.หรรษา ทรงศรี", "RN"], ["น.ส.ปนัดดา บุญมั่น", "RN"], ["น.ส.กุสุมา ล้อมไธสง", "RN"],
+    ["น.ส.ปนัดดา เกียงเดิน", "RN"], ["น.ส.กชกร อ่อนอ้ว", "RN"], ["น.ส.กันติยา วระเชษฐ", "RN"],
+    ["น.ส.หยดน้ำ ภูมิไธสง", "RN"], ["น.ส.นันติญา อัฐแป", "RN"], ["น.ส.วิชุดา กองทอง", "RN"],
+    ["นางสุขเกษม ชัยกระสัง", "PN"], ["น.ส.นงเยาว์ อรัญ", "PN"], ["น.ส.ปราณี แชกรัมย์", "PN"],
+    ["น.ส.อรัญญา สมบัติ", "PN"], ["น.ส.กาญจนา เสนารินทร์", "PN"], ["น.ส.จุฑารัตน์ ภูมิกาศ", "PN"],
+    ["น.ส.สุนันธิณี โคตุลามา", "PN"], ["น.ส.พรรณิภา พวงจันทร์", "PN"],
+    ["น.ส.กนกวรรณ นาครินทร์", "NA"], ["น.ส.วารุณี เพ็ญสุริยะ", "NA"], ["นายประทีป ทัศนะ", "NA"],
+    ["นายรัตนนคร พิมพ์เสนา", "NA"], ["น.ส.จิตรวิภา ด่านนอก", "NA"]
+  ].map(function (r) { return { name: r[0], group: r[1] }; });
+  var GROUP_LABEL = { RN: "พยาบาลวิชาชีพ", PN: "ผู้ช่วยพยาบาล", NA: "พนักงานช่วยเหลือคนไข้" };
+  var ROSTER_SESSION_KEY = "stroke_unit_staff_roster_v1";
+
   var OWNER_KEY = "stroke_unit_owner_trusted_v1";
   // SHA-256 ของโทเคนลิงก์ส่วนตัวของเจ้าของระบบ (เก็บเฉพาะค่าแฮช ไม่เก็บโทเคนจริง)
   var OWNER_LINK_HASH = "172935f5e8ed474c82f1ac08f3b1cffb4e485868b9294e50a71c5cd6c82835c2";
@@ -32,7 +71,8 @@
   var session = null; // memory only (except trusted owner device, see OWNER_KEY)
   var idleTimer = null;
   var lastStaffView = null;
-  var tab = "login";
+  var tab = "roster";
+  var rosterDraft = "";
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -45,6 +85,67 @@
     return crypto.subtle.digest("SHA-256", data).then(function (buf) {
       return Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
     });
+  }
+
+
+  function normalizeName(s) {
+    var n = String(s == null ? "" : s);
+    try { n = n.normalize("NFC"); } catch (_) {}
+    n = n.replace(/[\u200B-\u200D\uFEFF]/g, "");
+    n = n.replace(/[\u00A0\t\r\n]+/g, " ").replace(/\s+/g, " ").trim();
+    var prefixes = ["นางสาว", "น\.\s?ส\.\s?", "นส\.", "นาย", "นาง", "พ\.\s?ว\.", "น\.\s?พ\.", "พ\.\s?ญ\."];
+    var changed = true;
+    while (changed) {
+      changed = false;
+      for (var i = 0; i < prefixes.length; i++) {
+        var re = new RegExp("^" + prefixes[i] + "\s*");
+        if (re.test(n)) { n = n.replace(re, "").trim(); changed = true; break; }
+      }
+    }
+    return n.replace(/\s+/g, " ").trim();
+  }
+
+  function matchWardRoster(input) {
+    var n = normalizeName(input);
+    if (!n) return { status: "empty" };
+    var parts = n.split(" ");
+    var compact = n.replace(/\s+/g, "");
+    var full = WARD_ROSTER_49.filter(function (p) {
+      var pn = normalizeName(p.name);
+      return pn === n || pn.replace(/\s+/g, "") === compact;
+    });
+    if (full.length === 1) return { status: "ok", person: full[0] };
+    if (parts.length === 1) {
+      var first = WARD_ROSTER_49.filter(function (p) { return normalizeName(p.name).split(" ")[0] === n; });
+      if (first.length === 1) return { status: "ok", person: first[0] };
+      if (first.length > 1) return { status: "ambiguous", matches: first };
+    }
+    return { status: "notfound" };
+  }
+
+  function saveRosterSession() {
+    if (!session || !session.roster) return;
+    try {
+      sessionStorage.setItem(ROSTER_SESSION_KEY, JSON.stringify({ name: session.name, role: session.role || "", group: session.group || "", lastActive: session.lastActive }));
+    } catch (_) {}
+  }
+
+  function clearRosterSession() {
+    try { sessionStorage.removeItem(ROSTER_SESSION_KEY); } catch (_) {}
+  }
+
+  function restoreRosterSession() {
+    if (session) return;
+    try {
+      var raw = sessionStorage.getItem(ROSTER_SESSION_KEY);
+      if (!raw) return;
+      var data = JSON.parse(raw);
+      if (!data || !data.name) return;
+      var still = WARD_ROSTER_49.filter(function (p) { return p.name === data.name; })[0];
+      if (!still) { clearRosterSession(); return; }
+      if (Date.now() - (data.lastActive || 0) > IDLE_MS) { clearRosterSession(); return; }
+      session = { name: still.name, role: GROUP_LABEL[still.group] || "", group: still.group, admin: false, roster: true, lastActive: Date.now(), welcome: "" };
+    } catch (_) { clearRosterSession(); }
   }
 
   function currentView() {
@@ -75,6 +176,7 @@
     clearTimeout(idleTimer);
     if (session.trustedOwner) return; // เครื่องเจ้าของระบบ: ไม่มีหมดเวลา 30 นาที
     idleTimer = setTimeout(function () { logout("หมดเวลาใช้งาน 30 นาที กรุณาใส่ PIN อีกครั้ง"); }, IDLE_MS);
+    saveRosterSession();
   }
 
   function logout(reason, manual) {
@@ -82,6 +184,7 @@
       try { localStorage.removeItem(OWNER_KEY); } catch (_) {}
     }
     session = null;
+    clearRosterSession();
     clearTimeout(idleTimer);
     closeAdmin();
     if (!manual) restoreTrustedOwner();
@@ -116,7 +219,9 @@
       }
       bar.innerHTML = '<span class="sg-note">' + (session.trustedOwner
           ? "เข้าสู่ระบบอัตโนมัติ (เครื่องเจ้าของระบบ): " + esc(OWNER_NAME) + " · Admin"
-          : "เข้าสู่ระบบแล้ว: " + esc(session.name) + (session.admin ? " · Admin" : "")) + '</span>' +
+          : session.roster
+            ? '<span class="sg-welcome">' + esc(session.welcome || ("ยืนยันสิทธิ์สำเร็จ — ยินดีต้อนรับ " + session.name)) + '</span>' + (session.role ? ' <span class="sg-role">· ' + esc(session.role) + "</span>" : "")
+            : "เข้าสู่ระบบแล้ว: " + esc(session.name) + (session.admin ? " · Admin" : "")) + '</span>' +
         (session.admin ? '<button type="button" data-sg="admin">จัดการสิทธิ์เจ้าหน้าที่ (Admin)</button>' : "") +
         '<button type="button" data-sg="logout">ออกจากโหมดเจ้าหน้าที่</button>';
       bar.hidden = false;
@@ -127,15 +232,24 @@
 
   function gateHtml(sectionId, message) {
     var options = ROSTER.map(function (n) { return '<option value="' + esc(n) + '">' + esc(n) + "</option>"; }).join("");
+    var rosterTab = tab === "roster";
     var login = tab === "login";
     return '<div class="sg-kicker">STROKE UNIT · STAFF ONLY</div>' +
       "<h2>โหมดเจ้าหน้าที่</h2>" +
       '<p class="sg-lead">ส่วนนี้สำหรับเจ้าหน้าที่หอผู้ป่วยโรคหลอดเลือดสมองเท่านั้น (' + esc(STAFF_VIEWS[sectionId] || "") + ') หน้าอื่นของเว็บไซต์เปิดดูได้ตามปกติ</p>' +
-      '<div class="sg-tabs">' +
+      '<p class="sg-roster-hint"><b>เจ้าหน้าที่ที่มีรายชื่อในตารางเวรของวอร์ด (49 คน)</b> พิมพ์ชื่อ-นามสกุลเพื่อเข้าใช้งานได้ทันที ไม่ต้องรอ Admin อนุมัติ</p>' +
+      '<div class="sg-tabs sg-tabs-3">' +
+        '<button type="button" class="' + (rosterTab ? "active" : "") + '" data-sg="tab" data-tab="roster">เข้าด้วยชื่อในตารางเวร</button>' +
         '<button type="button" class="' + (login ? "active" : "") + '" data-sg="tab" data-tab="login">เข้าสู่ระบบด้วย PIN</button>' +
-        '<button type="button" class="' + (!login ? "active" : "") + '" data-sg="tab" data-tab="request">ขอสิทธิ์เข้าใช้งาน</button>' +
+        '<button type="button" class="' + (tab === "request" ? "active" : "") + '" data-sg="tab" data-tab="request">ขอสิทธิ์เข้าใช้งาน</button>' +
       "</div>" +
-      (login
+      (rosterTab
+        ? '<form data-sg="roster-form" data-section="' + sectionId + '">' +
+            '<label class="sg-field">ชื่อ-นามสกุล (ตามตารางเวร)<input name="rosterName" type="text" autocomplete="name" placeholder="พิมพ์ชื่อ-นามสกุล" value="' + esc(rosterDraft) + '" required></label>' +
+            '<button class="sg-submit sg-submit-roster" type="submit">ตรวจสอบชื่อและเข้าใช้งาน</button>' +
+          "</form>" +
+          '<p class="sg-note">ใส่คำนำหน้าหรือไม่ใส่ก็ได้ เช่น น.ส. / นาย / นาง · ถ้ามีชื่อซ้ำในตารางเวร กรุณาพิมพ์นามสกุลด้วย</p>'
+        : login
         ? '<form data-sg="login-form" data-section="' + sectionId + '">' +
             '<label class="sg-field">ชื่อ / รหัสพนักงาน<select name="name"><option value="">เลือกชื่อเจ้าหน้าที่</option>' + options + '<option value="__other">พิมพ์ชื่อเอง</option></select></label>' +
             '<label class="sg-field">หรือพิมพ์ชื่อ<input name="nameText" type="text" autocomplete="username" placeholder="ชื่อ–นามสกุล หรือรหัสพนักงาน"></label>' +
@@ -150,7 +264,7 @@
             '<button class="sg-submit" type="submit">ส่งคำขอสิทธิ์</button>' +
           "</form>" +
           '<p class="sg-note">ส่งคำขอแล้วรอคุณณัฐวุฒิอนุมัติสิทธิ์ ก่อนจึงจะเข้าด้วย PIN ได้</p>') +
-      '<p class="sg-msg' + (message && /ไม่|ผิด|หมด|รอ|ยัง/.test(message) ? " err" : "") + '" data-sg-msg>' + esc(message || "") + "</p>";
+      '<p class="sg-msg' + (message && /ไม่|ผิด|หมด|รอ|ยัง|ซ้ำ/.test(message) ? " err" : "") + '" data-sg-msg>' + esc(message || "") + "</p>";
   }
 
   function renderGates(message) {
@@ -248,6 +362,43 @@
     }
   }
 
+
+  function unlockByRoster(person, sectionId) {
+    session = {
+      name: person.name,
+      role: GROUP_LABEL[person.group] || "",
+      group: person.group,
+      admin: false,
+      roster: true,
+      lastActive: Date.now(),
+      welcome: "ยืนยันสิทธิ์สำเร็จ — ยินดีต้อนรับ " + person.name
+    };
+    rosterDraft = "";
+    touch();
+    saveRosterSession();
+    renderGates("");
+    showWelcome(sectionId);
+  }
+
+  function showWelcome(sectionId) {
+    if (!session || !session.roster) return;
+    ["number-book", "assignment-map"].forEach(function (id) {
+      var sec = sectionOf(id);
+      if (!sec) return;
+      var old = sec.querySelector(":scope > .sg-welcome-toast");
+      if (old) old.remove();
+      var t = document.createElement("div");
+      t.className = "sg-welcome-toast";
+      t.setAttribute("role", "status");
+      t.textContent = session.welcome || ("ยืนยันสิทธิ์สำเร็จ — ยินดีต้อนรับ " + session.name);
+      var bar = sec.querySelector(":scope > .sg-bar");
+      if (bar && bar.nextSibling) sec.insertBefore(t, bar.nextSibling);
+      else if (bar) sec.appendChild(t);
+      else sec.insertBefore(t, sec.firstChild);
+      setTimeout(function () { if (t.parentNode) t.classList.add("sg-fade"); }, 6000);
+    });
+  }
+
   function closeAdmin() {
     var el = document.getElementById("sgAdmin");
     if (el) el.remove();
@@ -342,9 +493,25 @@
     var form = ev.target;
     if (!form || !form.getAttribute) return;
     var kind = form.getAttribute("data-sg");
-    if (kind !== "login-form" && kind !== "request-form") return;
+    if (kind !== "login-form" && kind !== "request-form" && kind !== "roster-form") return;
     ev.preventDefault();
     var msg = form.parentNode.querySelector("[data-sg-msg]");
+    if (kind === "roster-form") {
+      var input = form.querySelector('[name="rosterName"]');
+      var typed = input ? input.value : "";
+      rosterDraft = typed;
+      var m = matchWardRoster(typed);
+      if (m.status === "ok") {
+        unlockByRoster(m.person, form.getAttribute("data-section"));
+        return;
+      }
+      var text = m.status === "empty" ? "กรุณาพิมพ์ชื่อ-นามสกุลตามตารางเวรครับ"
+        : m.status === "ambiguous" ? "พบชื่อซ้ำในตารางเวร กรุณาพิมพ์นามสกุลด้วยครับ"
+        : "ไม่พบรายชื่อในตารางเวรปัจจุบัน — สามารถกรอก PIN เจ้าหน้าที่ หรือส่งคำขอสิทธิ์ให้ Admin ตรวจสอบได้ครับ";
+      if (msg) { msg.textContent = text; msg.classList.add("err"); }
+      if (input) input.focus();
+      return;
+    }
     if (kind === "login-form") {
       var sectionId = form.getAttribute("data-section");
       var pin = (form.querySelector('[name="pin"]') || {}).value || "";
@@ -384,6 +551,7 @@
   }
 
   restoreTrustedOwner();
+  restoreRosterSession();
 
   // ลิงก์ส่วนตัวของเจ้าของระบบ: ?owner=<token> -> ตรวจ SHA-256 แล้วจำเครื่องนี้ไว้
   function readOwnerParam() {
@@ -448,6 +616,8 @@
 
   window.StrokeStaffGate = {
     isUnlocked: function () { return !!session; },
-    logout: logout
+    logout: logout,
+    wardRoster: function () { return WARD_ROSTER_49.map(function (p) { return { name: p.name, group: p.group }; }); },
+    matchWardRoster: matchWardRoster
   };
 })();
