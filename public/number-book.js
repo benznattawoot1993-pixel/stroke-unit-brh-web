@@ -645,6 +645,7 @@
     root.innerHTML =
       '<div class="nb-top"><div class="nb-top-title">📖 สมุดนัมเบอร์ <span>·</span> บันทึกยอดประจำเวร</div><div class="nb-private">🔒 สำหรับบุคลากรในหอผู้ป่วย</div></div>' +
       (state.open ? renderSpread() : renderCover() + (state.status ? '<div class="nb-status" style="margin-top:16px">' + esc(state.status) + "</div>" : ""));
+    if (window.StrokeNurseRoster && window.StrokeNurseRoster.sync) window.StrokeNurseRoster.sync(root);
   }
 
   function select(rec, keepMonth) {
@@ -788,7 +789,8 @@
     render();
     load();
     setInterval(function () { if (!document.hidden) load(); }, REFRESH_MS);
-    window.StrokeNumberBook = { refresh: load, state: state };
+    window.StrokeNumberBook = { refresh: load, state: state, render: render };
+    if (window.StrokeNurseRoster && window.StrokeNurseRoster.sync) window.StrokeNurseRoster.sync(root);
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
