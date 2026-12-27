@@ -1165,3 +1165,34 @@ body.dip-open{overflow:hidden}
 
 
 
+
+/* ---------- Nurse innovation · แผนที่นำทางไปรับยา (พว.เกตุวดี สุวรรณพิงคา) ---------- */
+.inno-ket-head{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:start}
+.inno-ket .inno-tag{letter-spacing:.02em}
+.ket-feats{grid-template-columns:1fr 1fr;gap:10px 28px;margin-bottom:20px}
+.ket-board{height:900px;margin-top:8px}
+.inno-ket .inno-sub{letter-spacing:.04em}
+.ket-board .poster-frame picture{display:block}
+.k-poster{left:1.5%;top:26px;width:35%;z-index:3}
+.k-ui{left:39%;top:14px;width:58%;z-index:4}
+.k-video{left:40%;top:392px;width:25%;z-index:6}
+.k-arrive{left:69%;top:414px;width:25%;z-index:5}
+.ket-screen{border-radius:16px;border-color:rgba(216,185,138,.5)}
+.ket-video-frame{border-radius:18px;border:2px solid rgba(243,227,190,.6)}
+.k-video .pill-tag{top:-16px;left:-14px}
+.k-poster .pill-tag{bottom:-12px}
+.ket-video-frame video{display:block;width:100%;height:auto;background:#c9d6ee}
+.art-piece:hover .ket-video-frame,.art-piece:focus-visible .ket-video-frame{border-color:#F3E3BE;box-shadow:0 0 0 3px rgba(230,211,168,.45),0 18px 36px -12px rgba(216,185,138,.55)}
+@media (max-width:1100px){ .ket-board{height:720px} }
+@media (max-width:900px){
+  .ket-board{height:auto;display:grid;grid-template-columns:1fr 1fr;gap:28px 8px;padding:8px 4px 12px}
+  .ket-feats{grid-template-columns:1fr}
+  .k-ui{grid-column:1/-1;width:94%!important;justify-self:center}
+  .k-poster{width:80%!important}
+}
+@media (max-width:640px){ .inno-ket-head{grid-template-columns:1fr} }
+@media (max-width:560px){
+  .ket-board{grid-template-columns:1fr 1fr}
+  .k-poster,.k-ui{grid-column:1/-1;width:88%!important}
+  .k-video,.k-arrive{width:90%!important}
+}
