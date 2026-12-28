@@ -111,8 +111,8 @@
       timestamp: "22:32 น.", stampText: "22:32 น.", realAvatar: false }),
     seed({ isoDate: "2026-12-07", shift: "ดึก", total: 44, ett: 11, cat5: 14, cat4: 6, cat3: 24,
       staffRelative: 0, monk: 0, foreign: 0, t2: 0, hf: 3, hfNote: "A7, A10, A15", up: 0, flu: 0, covid: 0,
-      pendingDischarge: "", pendingAdmit: "", displayName: "preeya", pictureUrl: "",
-      timestamp: "", stampText: "", realAvatar: false }),
+      pendingDischarge: "", pendingAdmit: "", displayName: "ปรียา", pictureUrl: "assets/nb/preeya_avatar.jpg",
+      timestamp: "", stampText: "", realAvatar: true }),
     seed({ isoDate: "2026-12-07", shift: "เช้า", total: 49, ett: 11, cat5: 14, cat4: 7, cat3: 28,
       staffRelative: 0, monk: 0, foreign: 0, t2: 0, hf: 3, hfNote: "A7, A10, A15", up: 0, flu: 0, covid: 0,
       pendingDischarge: "รอจำหน่าย 8 คนค่ะ", pendingAdmit: "", displayName: "Auearree", pictureUrl: "",
@@ -123,8 +123,8 @@
       timestamp: "22:43 น.", stampText: "22:43 น.", realAvatar: false }),
     seed({ isoDate: "2026-12-08", shift: "ดึก", total: 44, ett: 9, cat5: 10, cat4: 5, cat3: 29,
       staffRelative: 0, monk: 0, foreign: 0, t2: 0, hf: 2, hfNote: "A7, A10", up: 0, flu: 0, covid: 0,
-      pendingDischarge: "", pendingAdmit: "", displayName: "preeya", pictureUrl: "",
-      timestamp: "", stampText: "", realAvatar: false }),
+      pendingDischarge: "", pendingAdmit: "", displayName: "ปรียา", pictureUrl: "assets/nb/preeya_avatar.jpg",
+      timestamp: "", stampText: "", realAvatar: true }),
     seed({ isoDate: "2026-12-08", shift: "เช้า", total: 50, ett: 9, cat5: 11, cat4: 6, cat3: 33,
       staffRelative: 0, monk: 0, foreign: 0, t2: 0, hf: 2, hfNote: "A7, A10", up: 0, flu: 0, covid: 0,
       pendingDischarge: "", pendingAdmit: "", displayName: "Auearree", pictureUrl: "",
@@ -402,7 +402,17 @@
       }
       map[keyOf(r)] = next;
     });
-    return Object.keys(map).map(function (k) { return map[k]; });
+    return Object.keys(map).map(function (k) { return applyKnownSender(map[k]); });
+  }
+
+  /* ผู้ส่งที่ชื่อ LINE เป็น "preeya" หรือ "P" คือ น.ส.ปรียา แปลงดี — แสดงชื่อและรูปของปรียา */
+  function applyKnownSender(r) {
+    var n = String(r.displayName || "").trim().toLowerCase().replace(/\.+$/, "");
+    if (n === "preeya" || n === "p" || n === "ปรียา" || n === "พรียา") {
+      r.displayName = "ปรียา";
+      if (!r.pictureUrl) r.pictureUrl = "assets/nb/preeya_avatar.jpg";
+    }
+    return r;
   }
 
   function normalizeMeeting(it) {
