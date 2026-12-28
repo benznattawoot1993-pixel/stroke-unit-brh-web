@@ -29,6 +29,24 @@ const auth = getAuth(app);
 const REF = doc(db, "ward_config", "ward_documents");
 
 let items = [];
+/* เอกสารตัวอย่างที่แนบมากับเว็บไซต์ (ไฟล์อยู่ใน assets/docs/) — แสดงคู่กับรายการจาก Firestore */
+const BUILTIN_DOCS = [
+  {
+    id: "builtin-wi-nso-06",
+    builtin: true,
+    title: "แนวทางปฏิบัติ Sepsis In Hospital",
+    category: "cpg",
+    fileType: "PDF",
+    revisionDate: "ครั้งที่ 1 · ต.ค. 2569",
+    url: "assets/docs/wi-nso-06-sepsis-in-hospital.pdf",
+    pdfUrl: "assets/docs/wi-nso-06-sepsis-in-hospital.pdf",
+    docxUrl: "assets/docs/wi-nso-06-sepsis-in-hospital.docx",
+    description: "รหัสเอกสาร WI - NSO – 06 · วิธีการปฏิบัติ (Work instruction) กลุ่มภารกิจด้านการพยาบาล โรงพยาบาลบุรีรัมย์ จัดทำโดยคณะกรรมการพัฒนาคุณภาพการพยาบาล QA · แนวทางประเมิน Early warning signs Sepsis ด้วย SOS Score และ SIRS การตามแพทย์เมื่อพบ sign infection และ 1 Hour Bundle พร้อมภาคผนวกตาราง SOS Score การบริหารยา Norepinephrine/Epinephrine และแบบประเมินการปฏิบัติตามแนวทาง",
+    meta: "PDF 15 หน้า · 1.0 MB · ไฟล์ต้นฉบับ .docx 956 KB",
+    updatedAt: 0,
+  },
+];
+const allDocs = () => BUILTIN_DOCS.concat(items.filter((d) => !BUILTIN_DOCS.some((b) => b.id === d.id)));
 let loaded = false;
 let loadError = "";
 let authUser = null;
@@ -60,10 +78,12 @@ function normalizeUrl(raw) {
 function linksFor(url) {
   const id = driveId(url);
   if (id) return { view: "https://drive.google.com/file/d/" + id + "/view", download: "https://drive.google.com/uc?export=download&id=" + id, drive: true };
+  const raw = String(url || "").trim();
+  if (raw && !/^https?:\/\//i.test(raw) && !raw.startsWith("//")) return { view: raw, download: raw, drive: false, local: true };
   const s = normalizeUrl(url);
   return { view: s, download: s, drive: false };
 }
-function safeHttp(u) { return /^https?:\/\//i.test(String(u || "")); }
+function safeHttp(u) { const s = String(u || ""); return /^https?:\/\//i.test(s) || /^(assets\/|\.\/|\/)/.test(s); }
 
 /* ---------- UI skeleton ---------- */
 const EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg>';
@@ -120,13 +140,13 @@ if (sec) {
   }
 
   function sorted() {
-    return items.slice().sort((a, b) => (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0));
+    return allDocs().slice().sort((a, b) => (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0));
   }
 
   function renderPills() {
     const all = [["all", "ทั้งหมด"]].concat(CATS.map((c) => [c[0], c[1]]));
     $("docPills").innerHTML = all.map(([id, label]) => {
-      const n = id === "all" ? items.length : items.filter((d) => d.category === id).length;
+      const n = id === "all" ? allDocs().length : allDocs().filter((d) => d.category === id).length;
       return '<button type="button" class="doc-pill' + (filter === id ? " is-active" : "") + '" data-cat="' + id + '">' + esc(label) + '<span>' + n + '</span></button>';
     }).join("");
   }
@@ -136,16 +156,19 @@ if (sec) {
     const L = linksFor(d.url);
     const type = d.fileType || (L.drive ? "Google Drive" : "PDF");
     const ok = safeHttp(L.view);
-    const manage = canManage();
+    const manage = canManage() && !d.builtin;
     return '<article class="doc-card" data-id="' + esc(d.id) + '">' +
       '<div class="doc-card-top"><div class="doc-file' + (/DOCX|XLSX/.test(type) ? " docx" : "") + '"><span>' + esc(type === "Google Drive" ? "DRIVE" : type === "รูปภาพ" ? "IMG" : type) + '</span></div>' +
         (d.revisionDate ? '<span class="doc-slot" style="border-style:solid">ปรับปรุง ' + esc(d.revisionDate) + '</span>' : '') + '</div>' +
       '<div class="doc-tags"><span class="doc-tag">' + esc(c[2]) + '</span><span class="doc-tag type">' + esc(type) + '</span></div>' +
       '<h3>' + esc(d.title) + '</h3><p class="doc-desc">' + esc(d.description || "") + '</p>' +
+      (d.meta ? '<p class="doc-meta" style="margin:-4px 0 10px;font-size:.86rem;color:#6B5B7B">' + esc(d.meta) + '</p>' : '') +
       (manage ? '<div class="doc-tools"><button type="button" class="doc-tool" data-doc-edit="' + esc(d.id) + '">แก้ไข</button><button type="button" class="doc-tool del" data-doc-del="' + esc(d.id) + '">ลบ</button></div>' : '') +
-      '<div class="doc-actions">' +
-        '<a class="doc-btn primary" ' + (ok ? 'href="' + esc(L.view) + '" target="_blank" rel="noopener"' : 'aria-disabled="true"') + '>' + EYE + 'เปิดดู PDF</a>' +
-        '<a class="doc-btn ghost" ' + (ok ? 'href="' + esc(L.download) + '" target="_blank" rel="noopener"' : 'aria-disabled="true"') + '>' + DL + 'ดาวน์โหลด</a>' +
+      '<div class="doc-actions">' + (d.pdfUrl && d.docxUrl
+        ? '<a class="doc-btn primary" href="' + esc(d.pdfUrl) + '" target="_blank" rel="noopener">' + EYE + 'เปิดอ่าน (PDF)</a>' +
+          '<a class="doc-btn ghost" href="' + esc(d.docxUrl) + '" download="' + esc(d.docxUrl.split("/").pop()) + '">' + DL + 'ดาวน์โหลด (.docx)</a>'
+        : '<a class="doc-btn primary" ' + (ok ? 'href="' + esc(L.view) + '" target="_blank" rel="noopener"' : 'aria-disabled="true"') + '>' + EYE + 'เปิดดู PDF</a>' +
+          '<a class="doc-btn ghost" ' + (ok ? 'href="' + esc(L.download) + '" target="_blank" rel="noopener"' : 'aria-disabled="true"') + '>' + DL + 'ดาวน์โหลด</a>') +
       '</div></article>';
   }
 
@@ -167,8 +190,8 @@ if (sec) {
     $("docStatus").textContent = loadError;
     const body = $("docBody");
     if (!loaded && !loadError) { body.innerHTML = '<div class="doc-noresult">กำลังโหลดรายการเอกสาร…</div>'; $("docCount").textContent = ""; return; }
-    $("docCount").innerHTML = 'ทั้งหมด <b>' + items.length + '</b> เอกสาร';
-    if (!items.length) { body.innerHTML = emptyState(); return; }
+    $("docCount").innerHTML = 'ทั้งหมด <b>' + allDocs().length + '</b> เอกสาร';
+    if (!allDocs().length) { body.innerHTML = emptyState(); return; }
     const q = query.trim().toLowerCase();
     const list = sorted().filter((d) => (filter === "all" || d.category === filter) && (!q || (String(d.title) + " " + String(d.description || "")).toLowerCase().includes(q)));
     body.innerHTML = list.length ? '<div class="doc-grid">' + list.map(card).join("") + '</div>' : '<div class="doc-noresult">ไม่พบเอกสารที่ตรงกับคำค้นหาหรือหมวดที่เลือก</div>';
