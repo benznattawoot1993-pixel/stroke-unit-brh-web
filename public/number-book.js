@@ -337,6 +337,7 @@
       displayName: String(it.displayName || it.senderName || "").trim(),
       pictureUrl: String(it.pictureUrl || it.senderPicture || "").trim(),
       timestamp: it.timestamp || it.sentAt || "",
+      userId: String(it.userId || "").trim(),
       rawText: String(it.rawText || ""),
       fallback: false
     };
@@ -405,12 +406,29 @@
     return Object.keys(map).map(function (k) { return applyKnownSender(map[k]); });
   }
 
-  /* ผู้ส่งที่ชื่อ LINE เป็น "preeya" หรือ "P" คือ น.ส.ปรียา แปลงดี — แสดงชื่อและรูปของปรียา */
+  /* ผู้ส่งที่ชื่อ LINE เป็น "preeya" หรือ "P" คือ น.ส.ปรียา แปลงดี — แสดงชื่อและรูปของปรียา
+     ผู้ส่งยอดเวรดึก 28 ธ.ค. 2569 (ชื่อ LINE "Kadwadee Lonarai") คือ น.ส.เกตุวดี สุวรรณพิงคา
+     ผู้ส่งยอดเวรเช้า 28 ธ.ค. 2569 คือ น.ส.ชุติมา พระโสภา
+     ชีตส่ง displayName ว่างเมื่อบอทดึงโปรไฟล์ไม่ได้ จึงจับคู่ด้วย LINE userId ของผู้ส่งด้วย */
+  var KNOWN_SENDER_IDS = {
+    "Ud341a314f8582ca5c5e01b5d88b8510f": "kadwadee",
+    "U519265cc86934180bd33c0fde510decc": "chutima"
+  };
   function applyKnownSender(r) {
     var n = String(r.displayName || "").trim().toLowerCase().replace(/\.+$/, "");
     if (n === "preeya" || n === "p" || n === "ปรียา" || n === "พรียา") {
       r.displayName = "ปรียา";
       if (!r.pictureUrl) r.pictureUrl = "assets/nb/preeya_avatar.jpg";
+    }
+    var who = KNOWN_SENDER_IDS[String(r.userId || "").trim()] || "";
+    if (!who && (n === "kadwadee lonarai" || n === "kadwadee" || n === "เกตุวดี" || n.indexOf("kadwadee") === 0)) who = "kadwadee";
+    if (!who && (n === "ชุติมา" || n === "chutima")) who = "chutima";
+    if (who === "kadwadee") {
+      r.displayName = "เกตุวดี";
+      if (!r.pictureUrl) r.pictureUrl = "assets/nb/kadwadee_avatar.jpg";
+    } else if (who === "chutima") {
+      r.displayName = "ชุติมา";
+      if (!r.pictureUrl) r.pictureUrl = "assets/nb/chutima_avatar.jpg";
     }
     return r;
   }
