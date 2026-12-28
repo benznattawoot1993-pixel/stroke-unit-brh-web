@@ -37,6 +37,7 @@
     staff: "staff", team: "staff",
     news: "news",
     innovations: "innovations", innovation: "innovations",
+    stickers: "innovations",
     documents: "documents",
     "number-book": "number-book", numberbook: "number-book",
     "assignment-map": "assignment-map",
@@ -49,6 +50,7 @@
     team: "staff",
     news: "news",
     innovation: "innovations",
+    stickers: "innovations",
     documents: "documents",
     "number-book": "number-book",
     "assignment-map": "assignment-map",
@@ -311,7 +313,7 @@
     var view = VIEW_OF[id];
     if (view) {
       // deep subsection anchors scroll to the element; category roots go to top
-      var sub = (id === "orientation-map" || id === "befast" || id === "video") ? id : null;
+      var sub = (id === "orientation-map" || id === "befast" || id === "video" || id === "stickers") ? id : null;
       return { view: view, anchor: sub };
     }
     var el = document.getElementById(id);
