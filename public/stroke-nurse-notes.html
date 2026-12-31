@@ -1170,6 +1170,71 @@ function resetAll() {
   showToast("ล้างฟอร์มเรียบร้อยแล้ว");
 }
 
+function buildCaseSpecificCarePlan(snapshot, selectedChipIds = [], timeLabel = "") {
+  const caseType = snapshot.case_type || "";
+  const bpSys = snapshot.bp_sys;
+  const bpDia = snapshot.bp_dia;
+  const spo2 = snapshot.spo2;
+  const abgPh = snapshot.abg_ph;
+  const gcs = snapshot.gcs || "";
+  const symptomS = (snapshot.symptom_s || "").trim();
+
+  const chips = [
+    {
+      id: "bp_high_rtpa",
+      label: `BP สูงเกินเกณฑ์ rtPA (${bpSys ?? "-"}/${bpDia ?? "-"} mmHg)`,
+      pinned: caseType === "rtPA" && typeof bpSys === "number" && (bpSys >= 180 || (bpDia ?? 0) >= 105),
+      problem: "เสี่ยงต่อภาวะเลือดออกในสมองหลังให้ยาละลายลิ่มเลือด",
+      action: "รายงานแพทย์ด่วน แจ้งค่า BP พิจารณาลด/คุม BP และติดตาม V/S ทุก 15 นาที",
+      evaluation: "รอประเมินซ้ำ เป้าหมาย BP < 180/105 mmHg และไม่มีอาการทางระบบประสาททรุดลง",
+    },
+    {
+      id: "spo2_low",
+      label: `SpO2 ต่ำ (${spo2 ?? "-"}%)`,
+      pinned: typeof spo2 === "number" && spo2 < 92,
+      problem: "เสี่ยงต่อภาวะพร่องออกซิเจน",
+      action: "จัดท่าทางให้ทางเดินหายใจโล่ง ให้ O2 ตามแผน/รายงานแพทย์ และติดตาม SpO2 ต่อเนื่อง",
+      evaluation: "รอประเมินซ้ำ เป้าหมาย SpO2 >= 94% และไม่เหนื่อยหอบเพิ่ม",
+    },
+    {
+      id: "abg_acidosis",
+      label: `ภาวะเลือดเป็นกรด (pH ${abgPh ?? "-"})`,
+      pinned: typeof abgPh === "number" && abgPh < 7.35,
+      problem: "ความสมดุลกรด-ด่างและระบบหายใจ/การไหลเวียนผิดปกติ",
+      action: "รายงานแพทย์ แจ้งผล ABG ทบทวนการระบายอากาศ/ออกซิเจน และเตรียมตรวจซ้ำตามแผน",
+      evaluation: "รอติดตามผล ABG และอาการทางคลินิกเทียบกับค่าตั้งต้น",
+    },
+    {
+      id: "neuro_change",
+      label: `ระดับความรู้สึกตัว/อาการนำ (${gcs || "-"})`,
+      pinned: Boolean(gcs && gcs !== "E4V5M6"),
+      problem: "เสี่ยงต่อการเปลี่ยนแปลงทางระบบประสาทหรือทางเดินหายใจถูกคุกคาม",
+      action: "ประเมิน GCS/NIHSS และอาการข้างเคียงซ้ำ เตรียมอุปกรณ์ช่วยหายใจ และรายงานแพทย์หากแย่ลง",
+      evaluation: "GCS คงที่หรือดีขึ้น ไม่มีอาการทรุดลงใหม่",
+    },
+  ];
+
+  chips.sort((a, b) => Number(b.pinned) - Number(a.pinned));
+
+  const selectedSet = new Set(selectedChipIds);
+  const activeChips = chips.filter((c) => selectedSet.has(c.id));
+  const sourceChips = activeChips.length > 0 ? activeChips : chips.filter((c) => c.pinned);
+
+  const supportParts = [];
+  if (symptomS) supportParts.push(symptomS);
+  supportParts.push(...sourceChips.map((c) => c.label));
+  if (timeLabel) supportParts.push(`เวลา ${timeLabel}`);
+
+  const uniqueJoin = (arr, sep) => [...new Set(arr.filter(Boolean))].join(sep);
+
+  return {
+    chips,
+    support_text: supportParts.length ? supportParts.join(" ร่วมกับ ") : "ระบุข้อมูลสนับสนุนเพิ่มเติม",
+    problem_text: uniqueJoin(sourceChips.map((c) => c.problem), " / ") || "เลือกปัญหาทางการพยาบาล",
+    action_text: uniqueJoin(sourceChips.map((c) => c.action), " ; ") || "เลือกกิจกรรมทางการพยาบาล",
+    evaluation_text: uniqueJoin(sourceChips.map((c) => c.evaluation), " ; ") || "กำหนดเกณฑ์ประเมินผลเฉพาะเคส",
+  };
+  }
 init();
 </script>
 </body>
