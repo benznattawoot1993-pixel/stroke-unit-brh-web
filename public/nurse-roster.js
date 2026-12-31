@@ -788,4 +788,3 @@
     now: bangkokNow,
     setTheme: function (t) { state.theme = t === "light" ? "light" : "dark"; save(THEME_KEY, state.theme); applyTheme(); rerenderBook(); }
   };
-  
