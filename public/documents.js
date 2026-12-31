@@ -58,6 +58,93 @@ const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 const isOwner = () => { try { return localStorage.getItem(OWNER_KEY) === "1"; } catch (_) { return false; } };
 const canManage = () => !!authUser || isOwner();
 const catInfo = (id) => CATS.find((c) => c[0] === id) || CATS[0];
+const W3D_LABELS = [
+  "Order doctor sheet",
+  "ใบเซต intervention",
+  "ใบบันทึกการพยาบาลผู้ป่วยวิกฤต",
+  "ใบบันทึก neuro sign",
+  "ใบแสดงความยินยอมรับการตรวจการรักษาและทำหัตถการ",
+  "ใบแสดงความยินยอมรับการตรวจการติดเชื้อ anti-HIV",
+  "ใบยินยอมตรวจเฉพาะทาง",
+  "ใบบันทึกการผ่าตัด",
+  "ใบบันทึกการเตรียมผ่าตัด",
+  "ใบ consult anesthetist",
+  "แบบประเมิน Braden score และบันทึกข้อมูลการเกิดแผลกดทับ",
+  "ใบพลิกตะแคงตัว",
+  "ใบ mass score",
+  "ใบประเมิน WAB bundle",
+  "ใบประเมิน WAB daily goal sheet",
+  "ใบประเมิน weaning protocol",
+  "ใบรายงานเหตุการณ์ใบแจ้งผู้ป่วยหาย"
+];
+
+function w3dExtractDriveId(url = "") {
+  const m = String(url).match(/\/d\/([a-zA-Z0-9_-]+)/) || String(url).match(/[?&]id=([a-zA-Z0-9_-]+)/);
+  return m ? m[1] : "";
+}
+
+function w3dNormalizeDriveUrl(url = "", mode = "view") {
+  const id = w3dExtractDriveId(url);
+  if (!id) return url || "";
+  return mode === "download"
+    ? `https://drive.google.com/uc?export=download&id=${id}`
+    : `https://drive.google.com/file/d/${id}/preview`;
+}
+
+function w3dMatchDrawerIndex(doc) {
+  const n = Number(doc?.drawerIndex);
+  if (Number.isInteger(n) && n >= 1 && n <= W3D_LABELS.length) return n - 1;
+  const hay = `${doc?.title || ""} ${doc?.description || ""}`.toLowerCase();
+  const found = W3D_LABELS.findIndex((lbl) => hay.includes(lbl.toLowerCase().slice(0, 12)));
+  return found >= 0 ? found : -1;
+}
+
+function renderWardCabinet3D(docsList = [], activeDrawerIdx = 0) {
+  const leftCol = document.getElementById("w3dLeftCol");
+  const rightCol = document.getElementById("w3dRightCol");
+  const panelTitle = document.getElementById("w3dActiveTitle");
+  const panelBody = document.getElementById("w3dActiveBody");
+  if (!leftCol || !rightCol || !panelTitle || !panelBody) return;
+
+  const grouped = W3D_LABELS.map((label, idx) => ({ idx, label, docs: [] }));
+  docsList.forEach((d) => {
+    const slot = w3dMatchDrawerIndex(d);
+    if (slot >= 0) grouped[slot].docs.push(d);
+  });
+
+  leftCol.innerHTML = "";
+  rightCol.innerHTML = "";
+
+  grouped.forEach((slot) => {
+    const side = slot.idx % 2 === 0 ? "left" : "right";
+    const el = document.createElement("div");
+    el.className = "w3d-drawer" + (slot.idx === activeDrawerIdx ? " is-open" : "");
+    el.innerHTML = `
+      <span class="${side === "left" ? "w3d-handle-vintage" : "w3d-handle-dark"}"></span>
+      <span class="w3d-tag">${slot.idx + 1}. ${slot.label} (${slot.docs.length})</span>
+    `;
+    el.onclick = () => renderWardCabinet3D(docsList, slot.idx);
+    (side === "left" ? leftCol : rightCol).appendChild(el);
+  });
+
+  const current = grouped[activeDrawerIdx] || grouped[0];
+  panelTitle.textContent = `${current.idx + 1}. ${current.label}`;
+  panelBody.innerHTML = current.docs.length
+    ? current.docs.map((d) => {
+        const viewHref = w3dNormalizeDriveUrl(d.pdfUrl || d.url || "", "view");
+        const dlHref = w3dNormalizeDriveUrl(d.docxUrl || d.url || "", "download");
+        return `
+          <div class="w3d-doc-card">
+            <div style="font-weight:700;">${d.title || "เอกสาร"}</div>
+            <div class="w3d-actions">
+              ${viewHref ? `<a class="w3d-link w3d-link--view" href="${viewHref}" target="_blank" rel="noopener">เปิดอ่าน</a>` : ""}
+              ${dlHref ? `<a class="w3d-link w3d-link--dl" href="${dlHref}" target="_blank" rel="noopener">ดาวน์โหลด</a>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("")
+    : `<div style="margin-top:8px;font-size:0.84rem;color:var(--w3d-muted);">ยังไม่มีเอกสารที่ผูกกับช่องนี้ (ตั้งค่า <code>drawerIndex: ${current.idx + 1}</code> ในฟอร์ม Admin)</div>`;
+}
 
 /* ---------- Google Drive / URL helpers ---------- */
 function driveId(url) {
