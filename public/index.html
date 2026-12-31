@@ -1326,6 +1326,80 @@
 
   document.body.appendChild(wrap);
 })();
+</script><script>
+// ==================== ขอบทองแชมเปญ + แสงวิ่งปีใหม่ 2570 ====================
+(function initNewYearGoldShimmer2570() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = now.getMonth() + 1;
+  const d = now.getDate();
+
+  const isEve = (y === 2026 && m === 12 && d === 31);
+  const isNewYear = (y === 2027 && m === 1 && (d === 1 || d === 2));
+  if (!isEve && !isNewYear) return;
+  if (document.getElementById('nyGoldShimmerStyle')) return;
+
+  const style = document.createElement('style');
+  style.id = 'nyGoldShimmerStyle';
+  style.textContent = `
+    .ny-gold-lux {
+      position: relative;
+      overflow: hidden !important;
+      border-color: rgba(250, 204, 21, 0.34) !important;
+      box-shadow:
+        0 14px 36px rgba(15, 23, 42, 0.35),
+        0 0 0 1px rgba(254, 240, 138, 0.14) inset !important;
+    }
+    .ny-gold-lux::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      width: 48%;
+      background: linear-gradient(
+        115deg,
+        transparent 0%,
+        rgba(254, 240, 138, 0.08) 38%,
+        rgba(255, 255, 255, 0.32) 50%,
+        rgba(250, 204, 21, 0.08) 62%,
+        transparent 100%
+      );
+      transform: translateX(-180%) skewX(-18deg);
+      animation: nyGoldSweep 7.5s ease-in-out infinite;
+      pointer-events: none;
+      z-index: 2;
+    }
+    @keyframes nyGoldSweep {
+      0%, 72% { transform: translateX(-180%) skewX(-18deg); opacity: 0; }
+      78% { opacity: 1; }
+      96% { transform: translateX(320%) skewX(-18deg); opacity: 0.9; }
+      100% { transform: translateX(340%) skewX(-18deg); opacity: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ny-gold-lux::after { animation: none; display: none; }
+    }
+  `;
+  document.head.appendChild(style);
+
+  const candidates = [
+    ...document.querySelectorAll('section, article, .card, .panel, .hero-card, button, a.btn, [class*="card"]')
+  ];
+
+  let applied = 0;
+  candidates.forEach((el) => {
+    if (applied >= 8) return;
+    const rect = el.getBoundingClientRect();
+    const text = (el.innerText || '').trim();
+    const isVisionOrHero =
+      text.includes('วิสัยทัศน์') ||
+      text.includes('ชมวิดีโอแนะนำ 5 นาที') ||
+      text.includes('หอผู้ป่วยโรคหลอดเลือดสมอง');
+
+    if (rect.width >= 180 && rect.height >= 44 && isVisionOrHero) {
+      el.classList.add('ny-gold-lux');
+      applied++;
+    }
+  });
+})();
 </script>
 </body>
 </html>
