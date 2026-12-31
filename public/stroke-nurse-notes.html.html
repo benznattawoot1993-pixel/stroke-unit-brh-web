@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Stroke Nurse Notes — Focus Charting (Offline)</title>
+<style>
+  :root {
+    --bg: #071426;
+    --bg-elev: #0c1f3a;
+    --card: #102747;
+    --card-2: #0a1b33;
+    --line: #1e3e6b;
+    --text: #eef6ff;
+    --muted: #98b4d4;
+    --accent: #22d3ee;
+    --accent-2: #0ea5e9;
+    --accent-soft: rgba(34, 211, 238, 0.14);
+    --ok: #34d399;
+    --warn: #fbbf24;
+    --danger: #f87171;
+    --radius: 14px;
+    --shadow: 0 10px 30px rgba(0, 0, 0, 0.32);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: radial-gradient(circle at top right, #0e2a4d 0%, var(--bg) 52%);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Sarabun", "Noto Sans Thai", "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(7, 20, 38, 0.92);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+    padding: 12px 16px;
+  }
+  .topbar-inner {
+    max-width: 1480px; margin: 0 auto;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 12px; justify-content: space-between;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .logo-dot {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent), #0284c7);
+    color: #031325; font-weight: 800; display: grid; place-items: center;
+    box-shadow: 0 0 18px rgba(34, 211, 238, 0.35);
+    font-size: 16px;
+  }
+  .brand h1 { margin: 0; font-size: 17px; letter-spacing: 0.2px; }
+  .brand p { margin: 0; font-size: 12px; color: var(--muted); }
+  .badge-offline {
+    font-size: 11px; font-weight: 700; color: var(--ok);
+    background: rgba(52, 211, 153, 0.12);
+    border: 1px solid rgba(52, 211, 153, 0.35);
+    padding: 3px 9px; border-radius: 999px;
+  }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  button {
+    font-family: inherit; font-size: 13px; font-weight: 600;
+    border-radius: 10px; border: 1px solid var(--line);
+    background: var(--card); color: var(--text);
+    padding: 8px 13px; cursor: pointer;
+    transition: transform 0.08s ease, border-color 0.15s ease, background 0.15s ease;
+  }
+  button:active { transform: scale(0.97); }
+  button:hover { border-color: var(--accent); }
+  button.primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #031325; border-color: transparent;
+    box-shadow: 0 4px 14px rgba(34, 211, 238, 0.28);
+  }
+  button.danger { color: var(--danger); border-color: rgba(248, 113, 113, 0.4); background: rgba(248,113,113,0.08); }
+  button.ghost { background: transparent; }
+
+  .wrap { max-width: 1480px; margin: 0 auto; padding: 14px 16px 40px; }
+
+  /* Care Map / Context Bar */
+  .context-card {
+    background: var(--bg-elev);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+  }
+  .context-row {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+  }
+  .pill-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .pill-label { font-size: 12px; color: var(--muted); font-weight: 600; margin-right: 4px; }
+  .pill {
+    font-size: 12px; padding: 6px 11px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--card-2); color: var(--muted);
+    cursor: pointer; user-select: none; font-weight: 600;
+  }
+  .pill.active {
+    background: var(--accent-soft); color: var(--accent);
+    border-color: var(--accent);
+  }
+  .meta-inputs {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 8px; margin-top: 10px;
+  }
+  .field label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 3px; font-weight: 600; }
+  input[type="text"], input[type="number"], input[type="time"], select, textarea {
+    width: 100%; background: var(--card-2); color: var(--text);
+    border: 1px solid var(--line); border-radius: 9px;
+    padding: 7px 9px; font-family: inherit; font-size: 13px;
+    outline: none;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(34,211,238,0.16); }
+  textarea { resize: vertical; }
+
+  /* Tabs */
+  .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+  .tab {
+    padding: 9px 15px; border-radius: 10px; font-size: 13px; font-weight: 700;
+    background: var(--bg-elev); border: 1px solid var(--line); color: var(--muted);
+  }
+  .tab.active {
+    background: var(--accent-soft); color: var(--accent); border-color: var(--accent);
+  }
+
+  /* Admission Form */
+  .adm-panel {
+    background: var(--bg-elev); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 14px; margin-bottom: 14px; box-shadow: var(--shadow);
+  }
+  .adm-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px;
+  }
+  .adm-sec {
+    background: var(--card-2); border: 1px solid var(--line); border-radius: 12px; padding: 11px;
+  }
+  .adm-sec h3 { margin: 0 0 8px; font-size: 13px; color: var(--accent); }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 7px; }
+  .chk-inline { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; font-size: 12px; }
+  .chk-inline label { display: flex; align-items: center; gap: 5px; color: var(--text); cursor: pointer; }
+
+  /* 3-Column Focus Charting Workspace */
+  .grid-3 {
+    display: grid;
+    grid-template-columns: 1.05fr 1.15fr 1fr;
+    gap: 12px;
+    align-items: start;
+  }
+  @media (max-width: 1080px) {
+    .grid-3 { grid-template-columns: 1fr; }
+  }
+  .col-card {
+    background: var(--bg-elev);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .col-head {
+    padding: 11px 13px;
+    background: linear-gradient(90deg, rgba(34,211,238,0.12), rgba(14,165,233,0.04));
+    border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .col-head h2 { margin: 0; font-size: 14px; color: var(--text); }
+  .col-head small { color: var(--muted); font-size: 11px; }
+  .col-body { padding: 10px; max-height: 70vh; overflow-y: auto; }
+
+  .search-box { margin-bottom: 8px; }
+  .diag-item {
+    border: 1px solid var(--line);
+    background: var(--card-2);
+    border-radius: 11px;
+    padding: 9px 10px;
+    margin-bottom: 8px;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .diag-item.selected {
+    border-color: var(--accent);
+    background: rgba(34, 211, 238, 0.08);
+  }
+  .diag-top {
+    display: flex; align-items: flex-start; gap: 8px; cursor: pointer;
+  }
+  .diag-top input[type="checkbox"] {
+    width: 18px; height: 18px; margin-top: 2px; accent-color: var(--accent); flex-shrink: 0;
+  }
+  .diag-title { font-size: 13px; font-weight: 700; color: var(--text); }
+  .diag-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .phase-tag {
+    display: inline-block; font-size: 10px; font-weight: 700;
+    padding: 1px 6px; border-radius: 999px; margin-left: 4px;
+    background: rgba(14, 165, 233, 0.18); color: #7dd3fc;
+    border: 1px solid rgba(125, 211, 252, 0.3);
+  }
+  .sub-list {
+    margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line);
+    display: grid; gap: 5px;
+  }
+  .sub-item {
+    display: flex; align-items: flex-start; gap: 7px; font-size: 12px; color: #dbeafe; cursor: pointer;
+  }
+  .sub-item input[type="checkbox"] { width: 15px; height: 15px; margin-top: 2px; accent-color: var(--accent); }
+
+  .action-group {
+    border: 1px solid var(--line); background: var(--card-2);
+    border-radius: 11px; padding: 9px 10px; margin-bottom: 9px;
+  }
+  .action-group h4 { margin: 0 0 6px; font-size: 12.5px; color: var(--accent); }
+  .chk-row {
+    display: flex; align-items: flex-start; gap: 7px; padding: 4px 2px;
+    font-size: 12.5px; color: var(--text); cursor: pointer;
+  }
+  .chk-row input[type="checkbox"] { width: 16px; height: 16px; margin-top: 2px; accent-color: var(--accent); flex-shrink: 0; }
+
+  /* Output Preview */
+  .output-wrap {
+    margin-top: 14px;
+    background: var(--bg-elev);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 14px;
+    box-shadow: var(--shadow);
+  }
+  .output-head {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    margin-bottom: 10px;
+  }
+  .output-head h2 { margin: 0; font-size: 15px; color: var(--accent); }
+  .output-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+  }
+  @media (max-width: 980px) { .output-grid { grid-template-columns: 1fr; } }
+  .out-box {
+    background: var(--card-2); border: 1px solid var(--line); border-radius: 11px; padding: 10px;
+  }
+  .out-box-head {
+    display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;
+  }
+  .out-box-head span { font-size: 12px; font-weight: 700; color: #7dd3fc; }
+  .out-box textarea {
+    min-height: 190px; font-size: 12.5px; line-height: 1.55; background: #061222;
+  }
+  .toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(80px);
+    background: #0b2545; border: 1px solid var(--accent); color: var(--text);
+    padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 600;
+    box-shadow: var(--shadow); opacity: 0; pointer-events: none;
+    transition: all 0.22s ease; z-index: 90;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .hidden { display: none !important; }
+  .muted-note { font-size: 11.5px; color: var(--muted); margin-top: 6px; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="logo-dot">SN</div>
+      <div>
+        <h1>Stroke Nurse Notes — Focus Charting <span class="badge-offline">OFFLINE 100%</span></h1>
+        <p>3 คอลัมน์ (ปัญหา • กิจกรรมการพยาบาล • สรุปผล) + Admission Note + Stroke Care Map + เกณฑ์ NQA</p>
+      </div>
+    </div>
+    <div class="actions">
+      <button onclick="copyAllCombined()" class="primary">คัดลอกทั้งหมด (รวมบล็อกเดียว)</button>
+      <button onclick="copyTableTSV()">คัดลอกแบบตาราง 3 คอลัมน์</button>
+      <button onclick="resetAll()" class="danger">ล้างฟอร์มใหม่</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- Context & Stroke Care Map Bar -->
+  <section class="context-card">
+    <div class="context-row">
+      <div class="pill-group" id="caseTypeGroup">
+        <span class="pill-label">ประเภทเคส:</span>
+        <span class="pill active" data-val="Ischemic">Ischemic Stroke</span>
+        <span class="pill" data-val="Hemorrhagic">Hemorrhagic Stroke</span>
+        <span class="pill" data-val="Admission">รับใหม่ (Admission)</span>
+      </div>
+      <div class="pill-group" id="phaseGroup">
+        <span class="pill-label">Stroke Care Map Phase:</span>
+        <span class="pill active" data-val="ALL">ทั้งหมด</span>
+        <span class="pill" data-val="Hyperacute">Hyperacute / rt-PA (0–24 ชม.)</span>
+        <span class="pill" data-val="Acute">Acute Stabilization (24–72 ชม.)</span>
+        <span class="pill" data-val="Subacute">Subacute &amp; Rehab (&gt;72 ชม.)</span>
+        <span class="pill" data-val="Discharge">Transition &amp; Discharge</span>
+      </div>
+    </div>
+    <div class="meta-inputs">
+      <div class="field">
+        <label>Care Map Day / ชั่วโมง</label>
+        <input type="text" id="metaCareMap" placeholder="เช่น Day 1 / Post-rtPA 2 hr" oninput="saveDraft(); renderOutputs();" />
+      </div>
+      <div class="field">
+        <label>เวลาที่บันทึก</label>
+        <input type="time" id="metaTime" oninput="saveDraft(); renderOutputs();" />
+      </div>
+      <div class="field">
+        <label>สถานะ Care Map</label>
+        <select id="metaVariance" onchange="saveDraft(); renderOutputs();">
+          <option value="เป็นไปตามแผน Stroke Care Map">เป็นไปตามแผน Stroke Care Map</option>
+          <option value="มี Variance (เบี่ยงเบนจากแผน) — ระบุเหตุผล">มี Variance (เบี่ยงเบนจากแผน)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>หมายเหตุ Variance (ถ้ามี)</label>
+        <input type="text" id="metaVarianceNote" placeholder="เช่น BP สูงเกินเกณฑ์ชะลอ CT/กายภาพ" oninput="saveDraft(); renderOutputs();" />
+      </div>
+    </div>
+  </section>
+
+  <!-- Navigation Tabs -->
+  <div class="tabs">
+    <button class="tab active" id="tabCharting" onclick="switchTab('charting')">1) Focus Charting 3 คอลัมน์ (17 หมวด)</button>
+    <button class="tab" id="tabAdmission" onclick="switchTab('admission')">2) Admission Note Template (แรกรับละเอียด)</button>
+  </div>
+
+  <!-- Admission Note Template -->
+  <section id="panelAdmission" class="adm-panel hidden">
+    <div class="adm-grid">
+      <div class="adm-sec">
+        <h3>ข้อมูลทั่วไป &amp; Neuro Sign</h3>
+        <div class="field"><label>Underlying Disease / การวินิจฉัยแรกรับ</label><input id="admDx" type="text" placeholder="เช่น Ischemic stroke (Left MCA), HT, DLP, AF" oninput="saveDraft(); renderOutputs();" /></div>
+        <div class="row-3" style="margin-top:6px;">
+          <div class="field"><label>E (1-4)</label><input id="admE" type="text" placeholder="4" oninput="saveDraft(); renderOutputs();" /></div>
+          <div class="field"><label>V (1-5/T)</label><input id="admV" type="text" placeholder="5" oninput="saveDraft(); renderOutputs();" /></div>
+          <div class="field"><label>M (1-6)</label><input id="admM" type="text" placeholder="6" oninput="saveDraft(); renderOutputs();" /></div>
+        </div>
+        <div class="row-2" style="margin-top:6px;">
+          <div class="field"><label>Pupil Rt (mm / RTL)</label><input id="admPupilR" type="text" placeholder="2 mm RTL" oninput="saveDraft(); renderOutputs();" /></div>
+          <div class="field"><label>Pupil Lt (mm / RTL)</label><input id="admPupilL" type="text" placeholder="2 mm RTL" oninput="saveDraft(); renderOutputs();" /></div>
+        </div>
+        <div class="row-2" style="margin-top:6px;">
+          <div class="field"><label>Motor Power ขวา (แขน/ขา)</label><input id="admPowR" type="text" placeholder="V/V" oninput="saveDraft(); renderOutputs();" /></div>
+          <div class="field"><label>Motor Power ซ้าย (แขน/ขา)</label><input id="admPowL" type="text" placeholder="III/III" oninput="saveDraft(); renderOutputs();" /></div>
+        </div>
+      </div>
+
+      <div class="adm-sec">
+        <h3>ระบบหายใจ / Oxygen / Ventilator</h3>
+        <div class="field">
+          <label>การให้ออกซิเจน</label>
+          <select id="admO2Mode" onchange="toggleVentFields(); saveDraft(); renderOutputs();">
+            <option value="Room air">Room air</option>
+            <option value="O2 Cannula">O2 Cannula</option>
+            <option value="O2 Mask with bag">O2 Mask with bag</option>
+            <option value="On Ventilator (ET tube)">On Ventilator (ET tube)</option>
+          </select>
+        </div>
+        <div class="field" style="margin-top:6px;"><label>LPM / FiO2 / SpO2</label><input id="admSpO2" type="text" placeholder="เช่น 3 LPM, SpO2 98%" oninput="saveDraft(); renderOutputs();" /></div>
+        <div id="ventBox" class="hidden" style="margin-top:6px;">
+          <div class="row-3">
+            <div class="field"><label>ET No.</label><input id="admEtNo" type="text" placeholder="7.5" oninput="saveDraft(); renderOutputs();" /></div>
+            <div class="field"><label>ลึก (cm)</label><input id="admEtDepth" type="text" placeholder="21" oninput="saveDraft(); renderOutputs();" /></div>
+            <div class="field"><label>Cuff (cmH2O)</label><input id="admCuff" type="text" placeholder="25" oninput="saveDraft(); renderOutputs();" /></div>
+          </div>
+          <div class="row-2" style="margin-top:6px;">
+            <div class="field"><label>Vent Mode / ยี่ห้อ</label><input id="admVentMode" type="text" placeholder="PC-AC / Hamilton" oninput="saveDraft(); renderOutputs();" /></div>
+            <div class="field"><label>Setting (RR/Vt/PEEP/FiO2)</label><input id="admVentSet" type="text" placeholder="RR 14, PEEP 5, FiO2 0.4" oninput="saveDraft(); renderOutputs();" /></div>
+          </div>
+          <div class="field" style="margin-top:6px;"><label>พารามิเตอร์ที่อ่านได้ &amp; การสัมพันธ์กับเครื่อง</label><input id="admVentSync" type="text" placeholder="Vte 450, RR 16, หายใจสัมพันธ์กับเครื่อง" oninput="saveDraft(); renderOutputs();" /></div>
+        </div>
+        <div class="chk-inline">
+          <label><input type="checkbox" id="admHypoxiaSign" onchange="saveDraft(); renderOutputs();" /> มี Sign ภาวะพร่อง O2</label>
+          <label><input type="checkbox" id="admIcpSign" onchange="saveDraft(); renderOutputs();" /> มี Sign ภาวะ ICP</label>
+        </div>
+      </div>
+
+      <div class="adm-sec">
+        <h3>Vital Signs, EKG Lead II &amp; สาย/อุปกรณ์</h3>
+        <div class="row-2">
+          <div class="field"><label>BP (mmHg)</label><input id="admBP" type="text" placeholder="158/92" oninput="saveDraft(); renderOutputs();" /></div>
+          <div class="field"><label>PR (bpm) / ลักษณะ</label><input id="admPR" type="text" placeholder="84, full & regular" oninput="saveDraft(); renderOutputs();" /></div>
+        </div>
+        <div class="row-2" style="margin-top:6px;">
+          <div class="field"><label>RR (/min)</label><input id="admRR" type="text" placeholder="18" oninput="saveDraft(); renderOutputs();" /></div>
+          <div class="field"><label>BT (°C)</label><input id="admBT" type="text" placeholder="36.8" oninput="saveDraft(); renderOutputs();" /></div>
+        </div>
+        <div class="field" style="margin-top:6px;"><label>EKG (Lead II)</label><input id="admEKG" type="text" placeholder="Sinus rhythm / Atrial fibrillation" oninput="saveDraft(); renderOutputs();" /></div>
+        <div class="chk-inline">
+          <label><input type="checkbox" id="admSC" onchange="saveDraft(); renderOutputs();" /> SC</label>
+          <label><input type="checkbox" id="admNG" onchange="saveDraft(); renderOutputs();" /> NG tube</label>
+          <label><input type="checkbox" id="admFoley" onchange="saveDraft(); renderOutputs();" /> Foley's cath</label>
+        </div>
+      </div>
+
+      <div class="adm-sec">
+        <h3>IV / High Alert Drug &amp; Scales / ภาวะแทรกซ้อน</h3>
+        <div class="field"><label>IV Fluid &amp; ตำแหน่ง</label><input id="admIV" type="text" placeholder="0.9% NSS 1000 mL rate 60 mL/hr (แขนซ้าย)" oninput="saveDraft(); renderOutputs();" /></div>
+        <div class="field" style="margin-top:6px;"><label>High Alert Drug (Infusion pump)</label><input id="admHAD" type="text" placeholder="เช่น Nicardipine 1:5 rate 2 mL/hr via pump" oninput="saveDraft(); renderOutputs();" /></div>
+        <div class="chk-inline">
+          <label><input type="checkbox" id="admExtra" onchange="saveDraft(); renderOutputs();" /> มี Extravasation</label>
+          <label><input type="checkbox" id="admPhleb" onchange="saveDraft(); renderOutputs();" /> มี Phlebitis</label>
+        </div>
+        <div class="row-3" style="margin-top:6px;">
+          <div class="field"><label>NIHSS</label><input id="admNIHSS" type="text" placeholder="8" oninput="saveDraft(); renderOutputs();" /></div>
+          <div class="field"><label>ADL</label><input id="admADL" type="text" placeholder="40" oninput="saveDraft(); renderOutputs();" /></div>
+          <div class="field"><label>Braden</label><input id="admBraden" type="text" placeholder="14" oninput="saveDraft(); renderOutputs();" /></div>
+        </div>
+        <div class="row-2" style="margin-top:6px;">
+          <div class="field"><label>MIS score</label><input id="admMIS" type="text" placeholder="-" oninput="saveDraft(); renderOutputs();" /></div>
+          <div class="field"><label>N score</label><input id="admNscore" type="text" placeholder="-" oninput="saveDraft(); renderOutputs();" /></div>
+        </div>
+        <div class="field" style="margin-top:6px;"><label>ภาวะแทรกซ้อน/ข้อติด/แผลกดทับ</label><input id="admComp" type="text" placeholder="ไม่พบข้อติด ไม่พบแผลกดทับ" oninput="saveDraft(); renderOutputs();" /></div>
+      </div>
+    </div>
+    <p class="muted-note">ข้อมูลใน Admission Note Template นี้จะถูกนำไปสร้างเป็นข้อ <strong>ประเมินแรกรับ (Admission Note)</strong> ในผลลัพธ์ด้านล่างอัตโนมัติ (ติ๊กเลือกหมวดที่ 1 ในแท็บ Focus Charting หรือแก้ไขข้อความเพิ่มเติมก่อนคัดลอกได้เลย)</p>
+  </section>
+
+  <!-- 3-Column Interactive Workspace -->
+  <section id="panelCharting" class="grid-3">
+    <!-- Column 1: Problems -->
+    <div class="col-card">
+      <div class="col-head">
+        <div>
+          <h2>1) ข้อมูลปัญหา / ข้อวินิจฉัย</h2>
+          <small id="countSelected">เลือกแล้ว 0 หมวด</small>
+        </div>
+      </div>
+      <div class="col-body">
+        <div class="search-box">
+          <input type="text" id="diagSearch" placeholder="ค้นหาปัญหา เช่น rt-PA, ICP, K ต่ำ, DVT..." oninput="renderDiagList()" />
+        </div>
+        <div id="diagList"></div>
+      </div>
+    </div>
+
+    <!-- Column 2: Nursing Actions -->
+    <div class="col-card">
+      <div class="col-head">
+        <div>
+          <h2>2) กิจกรรมการพยาบาล (Action)</h2>
+          <small>จับคู่อัตโนมัติตามปัญหาที่ติ๊ก</small>
+        </div>
+      </div>
+      <div class="col-body" id="actionList">
+        <p class="muted-note">ติ๊กเลือกปัญหาที่คอลัมน์ซ้าย เพื่อให้รายการกิจกรรมการพยาบาลที่เกี่ยวข้องแสดงขึ้นมาครับ</p>
+      </div>
+    </div>
+
+    <!-- Column 3: Evaluation / Response -->
+    <div class="col-card">
+      <div class="col-head">
+        <div>
+          <h2>3) สรุปผลและประเมินซ้ำ (Response)</h2>
+          <small>ยืนยันสถานะก่อนส่งเวรตามเกณฑ์ NQA</small>
+        </div>
+      </div>
+      <div class="col-body" id="outcomeList">
+        <p class="muted-note">ติ๊กเลือกปัญหาที่คอลัมน์ซ้าย เพื่อเลือกผลลัพธ์การประเมินซ้ำในคอลัมน์นี้ครับ</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Generated Copy-Ready Output -->
+  <section class="output-wrap">
+    <div class="output-head">
+      <h2>ข้อความพร้อมคัดลอกลงระบบโรงพยาบาล</h2>
+      <div class="actions">
+        <button onclick="copyAllCombined()" class="primary">คัดลอกรวมทั้ง 3 คอลัมน์</button>
+        <button onclick="copyTableTSV()">คัดลอกแบบตาราง (TSV)</button>
+      </div>
+    </div>
+    <div class="output-grid">
+      <div class="out-box">
+        <div class="out-box-head">
+          <span>คอลัมน์ที่ 1: ปัญหา / ข้อมูลสนับสนุน (Focus &amp; Data)</span>
+          <button class="ghost" style="padding:4px 8px;font-size:11px;" onclick="copyBox('outCol1')">คัดลอก</button>
+        </div>
+        <textarea id="outCol1" placeholder="ข้อความจะถูกสร้างอัตโนมัติเมื่อเลือกปัญหา..."></textarea>
+      </div>
+      <div class="out-box">
+        <div class="out-box-head">
+          <span>คอลัมน์ที่ 2: กิจกรรมการพยาบาล (Action)</span>
+          <button class="ghost" style="padding:4px 8px;font-size:11px;" onclick="copyBox('outCol2')">คัดลอก</button>
+        </div>
+        <textarea id="outCol2" placeholder="กิจกรรมการพยาบาลที่เลือกจะมารวมตรงนี้..."></textarea>
+      </div>
+      <div class="out-box">
+        <div class="out-box-head">
+          <span>คอลัมน์ที่ 3: สรุปผล / ประเมินซ้ำ (Response)</span>
+          <button class="ghost" style="padding:4px 8px;font-size:11px;" onclick="copyBox('outCol3')">คัดลอก</button>
+        </div>
+        <textarea id="outCol3" placeholder="ผลลัพธ์การพยาบาลและสถานะ Care Map จะมารวมตรงนี้..."></textarea>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="toast" class="toast">คัดลอกเรียบร้อยแล้ว</div>
+
+<script>
+const STORAGE_KEY = "stroke_nurse_notes_offline_v1";
+
+const DIAGNOSES = [
+  {
+    id: "adm",
+    phase: "Hyperacute",
+    title: "1. ประเมินแรกรับ (Admission Note Template)",
+    focus: "ประเมินแรกรับผู้ป่วยโรคหลอดเลือดสมอง (Admission Assessment)",
+    dataTemplate: () => buildAdmissionText(),
+    actions: [
+      "ประเมิน Neuro sign แรกรับ (GCS/EVM, Pupil, Motor power, NIHSS) และบันทึกเป็น Baseline",
+      "ประเมินระบบทางเดินหายใจ อุปกรณ์ออกซิเจน / Ventilator (ET No., ความลึก, Cuff pressure, Mode/Setting และความสัมพันธ์กับเครื่อง)",
+      "ติด Monitor EKG Lead II และบันทึก Vital signs, ลักษณะชีพจร (full & regular หรือ irregular)",
+      "ตรวจสอบสาย/อุปกรณ์ (SC, NG, Foley), IV fluid และ High alert drug ผ่าน Infusion pump พร้อมเฝ้าระวัง Phlebitis / Extravasation",
+      "ประเมินสเกลมาตรฐานแรกรับ (ADL, MIS, Braden scale, N score, NIHSS) และตรวจผิวหนัง/ข้อติด/แผลกดทับ"
+    ],
+    outcomes: [
+      "ประเมินแรกรับครบถ้วนตามมาตรฐาน Stroke Care Map และ NQA วางแผนการพยาบาลต่อเนื่องเรียบร้อย",
+      "พบความผิดปกติ/ความเสี่ยงสำคัญ ได้รายงานแพทย์รับทราบแล้วพร้อมบันทึกเวลาและคำสั่งล่าสุด"
+    ]
+  },
+  {
+    id: "prog",
+    phase: "Hyperacute",
+    title: "2. ภาวะ Progressive Stroke",
+    focus: "เสี่ยงต่อภาวะ Progressive Stroke / อาการทางระบบประสาทแย่ลง",
+    data: "ผู้ป่วยโรคหลอดเลือดสมองอยู่ในการเฝ้าระวังการเปลี่ยนแปลงของเนื้อสมองและระดับความรู้สึกตัว",
+    actions: [
+      "ประเมิน Neuro sign (GCS, Pupil, Motor power, คำพูด/การกลืน) ตามความถี่ใน Stroke Care Map",
+      "ประเมินคะแนน NIHSS ซ้ำเมื่อครบกำหนดหรือเมื่อสงสัยอาการทางระบบประสาทเปลี่ยนแปลง",
+      "ควบคุมระดับความดันโลหิตให้ได้ตามเป้าหมายของชนิดโรค (Ischemic/Hemorrhagic) ตามแผนการรักษา",
+      "รายงานแพทย์ทันทีหาก GCS ลดลง ≥2 คะแนน, Motor power อ่อนแรงลง, รูม่านตาเปลี่ยนขนาด/ไม่ตอบสนองต่อแสง หรือ NIHSS เพิ่มขึ้น"
+    ],
+    outcomes: [
+      "Neuro sign คงที่ ไม่มีอาการทางระบบประสาทแย่ลง ติดตามต่อเนื่องตามรอบ",
+      "อาการทางระบบประสาทเปลี่ยนแปลง ได้รายงานแพทย์ทันทีพร้อมเวลาและดำเนินการตามคำสั่งการรักษา"
+    ]
+  },
+  {
+    id: "icp",
+    phase: "Acute",
+    title: "3. ภาวะความดันในกะโหลกศีรษะสูง (ICP)",
+    focus: "เสี่ยงต่อภาวะความดันในกะโหลกศีรษะสูง (Increased ICP)",
+    data: "ผู้ป่วยมีพยาธิสภาพในสมอง/ภาวะสมองบวม มีความเสี่ยงต่อแรงดันในกะโหลกศีรษะเพิ่มขึ้น",
+    actions: [
+      "จัดท่านอนศีรษะสูง 30 องศา ลำคอตรง (Neutral alignment) หากไม่มีข้อห้าม เพื่อให้เลือดดำไหลกลับสะดวก",
+      "เฝ้าระวังอาการเตือน ICP สูง ได้แก่ ปวดศีรษะรุนแรง คลื่นไส้อาเจียนพุ่ง ซึมลง BP สูง HR ช้า (Cushing's triad) รูม่านตาขยาย/ไม่ตอบสนอง",
+      "หลีกเลี่ยงกิจกรรมที่กระตุ้น ICP เช่น การไอ/เบ่ง การดูดเสมหะนานเกินจำเป็น และดูแลการขับถ่ายให้สม่ำเสมอ",
+      "ดูแลให้ยาลดสมองบวม (เช่น Mannitol / Hypertonic saline) และควบคุม BP/ไข้ ตามแผนการรักษาอย่างเคร่งครัด"
+    ],
+    outcomes: [
+      "ไม่พบอาการเตือนของภาวะ ICP สูง ระดับความรู้สึกตัวคงที่ BP และ HR อยู่ในเกณฑ์เป้าหมาย",
+      "พบอาการสงสัย ICP สูง ได้รายงานแพทย์ทันทีและให้การดูแลตามคำสั่งเรียบร้อย"
+    ]
+  },
+  {
+    id: "hypoxia",
+    phase: "Acute",
+    title: "4. ภาวะพร่องออกซิเจน / การหายใจไม่มีประสิทธิภาพ",
+    focus: "ภาวะพร่องออกซิเจน / แบบแผนการหายใจไม่มีประสิทธิภาพ",
+    data: "ผู้ป่วยมีความเสี่ยงต่อการขาดออกซิเจนและเสมหะคั่งค้างจากภาวะโรคหลอดเลือดสมอง",
+    actions: [
+      "ประเมินอัตราการหายใจ ลักษณะการใช้กล้ามเนื้อช่วยหายใจ เสียงปอด และค่า SpO2 อย่างต่อเนื่อง",
+      "ให้ออกซิเจนตามแผนการรักษา (Cannula / Mask with bag / Ventilator) เพื่อให้ SpO2 อยู่ในเกณฑ์เป้าหมาย",
+      "ดูดเสมหะเมื่อมีข้อบ่งชี้ด้วยเทคนิคปลอดเชื้อ และหลีกเลี่ยงการดูดเสมหะนานเกินไปเพื่อป้องกัน ICP พุ่ง/Hypoxia",
+      "ตรวจสอบ ET tube (เบอร์, ความลึก, Cuff pressure) และการตั้งค่า Ventilator ให้ผู้ป่วยหายใจสัมพันธ์กับเครื่อง"
+    ],
+    outcomes: [
+      "SpO2 อยู่ในเกณฑ์เป้าหมาย หายใจสม่ำเสมอ ไม่มีอาการเหนื่อยหอบหรือเขียวคล้ำ",
+      "ยังมีภาวะพร่องออกซิเจน/หายใจไม่สัมพันธ์กับเครื่อง ได้รายงานแพทย์เพื่อปรับแผนการรักษาแล้ว"
+    ]
+  },
+  {
+    id: "aspiration",
+    phase: "Subacute",
+    title: "5. เสี่ยงต่อการสำลัก (Risk for Aspiration)",
+    focus: "เสี่ยงต่อการสำลัก (Risk for aspiration)",
+    data: "ผู้ป่วยมีภาวะกลืนลำบาก (Dysphagia) / ระดับความรู้สึกตัวลดลง หรือ Reflex การไอ/กลืนบกพร่อง",
+    actions: [
+      "งดน้ำและอาหารทางปาก (NPO) จนกว่าจะผ่านการประเมินการกลืน (Swallowing screening) ตามโปรโตคอล",
+      "จัดท่านอนศีรษะสูงอย่างน้อย 30–45 องศาขณะให้อาหารทางสาย NG และหลังให้อาหารอย่างน้อย 30 นาที",
+      "ตรวจสอบตำแหน่งสาย NG ก่อนให้อาหาร/ยา และทำความสะอาดช่องปาก (Oral care) อย่างสม่ำเสมอ",
+      "สังเกตอาการสำลัก ไอระหว่างรับประทาน เสียงเปลี่ยน (Wet voice) และฟังเสียงปอดเพื่อเฝ้าระวังปอดอักเสบจากการสำลัก"
+    ],
+    outcomes: [
+      "ไม่พบอาการสำลักหรือไอขณะให้อาหาร/ยา เสียงปอดชัดเจนทั้งสองข้าง",
+      "พบอาการสงสัยสำลัก หยุดให้อาหารทันที ดูดเสมหะ และรายงานแพทย์ประเมินซ้ำ"
+    ]
+  },
+  {
+    id: "pressure",
+    phase: "Subacute",
+    title: "6. เสี่ยงต่อการเกิดแผลกดทับ (Pressure Injury)",
+    focus: "เสี่ยงต่อการเกิดแผลกดทับ (Risk for pressure injury)",
+    data: "ผู้ป่วยเคลื่อนไหวได้น้อย/นอนติดเตียง ประเมินความเสี่ยงด้วย Braden Scale",
+    actions: [
+      "ประเมินความเสี่ยงแผลกดทับด้วย Braden Scale และตรวจผิวหนังบริเวณปุ่มกระดูกทุกเวร",
+      "พลิกตะแคงตัวทุก 2 ชั่วโมงด้วยท่าที่ถูกต้อง ไม่ลากถูผิวหนัง และจัดวางหมอนรองลดแรงกด",
+      "ดูแลผิวหนังให้สะอาดและแห้ง เปลี่ยนผ้าอ้อม/ผ้าปูที่นอนเมื่อเปียกชื้นทันที",
+      "ดูแลให้ได้รับโภชนาการและน้ำอย่างเพียงพอตามแผนการรักษา เพื่อส่งเสริมความแข็งแรงของผิวหนัง"
+    ],
+    outcomes: [
+      "ผิวหนังบริเวณปุ่มกระดูกปกติ ไม่พบรอยแดงหรือแผลกดทับเกิดใหม่",
+      "พบรอยแดง/แผลกดทับระยะเริ่มต้น ได้ให้การดูแลลดแรงกด ทำแผล และบันทึกติดตามต่อเนื่อง"
+    ]
+  },
+  {
+    id: "dvt",
+    phase: "Subacute",
+    title: "7. เสี่ยงต่อภาวะลิ่มเลือดอุดตันในหลอดเลือดดำส่วนลึก (DVT)",
+    focus: "เสี่ยงต่อภาวะลิ่มเลือดอุดตันในหลอดเลือดดำส่วนลึก (Risk for DVT)",
+    data: "ผู้ป่วยมีภาวะแขนขาอ่อนแรง เคลื่อนไหวลดลง นอนติดเตียงเป็นเวลานาน",
+    actions: [
+      "สังเกตอาการบวม แดง ร้อน หรือกดเจ็บบริเวณน่อง/ขาทั้งสองข้างทุกเวร และวัดรอบน่องเมื่อสงสัยความแตกต่าง",
+      "ทำ Passive ROM exercise วันละ 2–3 ครั้ง (หากไม่มีข้อห้าม) และหลีกเลี่ยงการวางหมอนรองใต้ข้อพับเข่า",
+      "ดูแลการใช้อุปกรณ์ป้องกัน DVT เช่น ถุงน่อง/เครื่องบีบไล่เลือด (IPC) หรือยาละลายลิ่มเลือดตามแผนการรักษา",
+      "กระตุ้นให้ขยับข้อเท้า/ขาข้างที่มีแรงได้ตามความเหมาะสมและแนะนำญาติร่วมดูแล"
+    ],
+    outcomes: [
+      "ขาทั้งสองข้างไม่บวม ไม่แดง ไม่ร้อน ไม่กดเจ็บบริเวณน่อง ไม่มีอาการแสดงของ DVT",
+      "พบอาการสงสัย DVT ได้งดการนวด/ขยับรุนแรง และรายงานแพทย์ทันที"
+    ]
+  },
+  {
+    id: "pe",
+    phase: "Subacute",
+    title: "8. เสี่ยงต่อภาวะลิ่มเลือดอุดตันในปอด (PE)",
+    focus: "เสี่ยงต่อภาวะลิ่มเลือดอุดตันในปอด (Risk for Pulmonary Embolism)",
+    data: "ผู้ป่วยมีปัจจัยเสี่ยงจากการนอนติดเตียง/ภาวะ DVT ที่อาจเกิดลิ่มเลือดหลุดไปอุดตันหลอดเลือดปอด",
+    actions: [
+      "เฝ้าระวังอาการหายใจเหนื่อยเฉียบพลัน เจ็บแน่นหน้าอก ใจสั่น SpO2 ลดลงกะทันหัน หรือไอเป็นเลือด",
+      "ติดตามสัญญาณชีพ (BP, HR, RR, SpO2) และร่วมประเมินอาการ DVT เพื่อป้องกันภาวะแทรกซ้อน",
+      "ดูแลให้ได้รับออกซิเจนและยาต้านการแข็งตัวของเลือด (Anticoagulant) ตามแผนการรักษาอย่างถูกต้อง",
+      "เตรียมความพร้อมในการรายงานแพทย์ฉุกเฉินทันทีหากพบอาการสงสัย PE"
+    ],
+    outcomes: [
+      "ไม่พบอาการเหนื่อยเฉียบพลัน เจ็บแน่นหน้าอก หรือ SpO2 ตก สัญญาณชีพคงที่",
+      "พบอาการสงสัย PE ได้ให้ออกซิเจนและรายงานแพทย์ฉุกเฉินทันทีพร้อมบันทึกเวลา"
+    ]
+  },
+  {
+    id: "fall",
+    phase: "Subacute",
+    title: "9. เสี่ยงต่อการพลัดตกหกล้ม (Risk for Fall)",
+    focus: "เสี่ยงต่อการพลัดตกหกล้ม (Risk for fall)",
+    data: "ผู้ป่วยมีภาวะอ่อนแรง/การทรงตัวไม่ดี/สับสน หรือได้รับยาที่มีผลต่อระดับความรู้สึกตัว",
+    actions: [
+      "ประเมินความเสี่ยงพลัดตกหกล้ม และติดป้าย/สัญลักษณ์แจ้งเตือนความเสี่ยงตามมาตรฐานโรงพยาบาล",
+      "ยกราวกั้นเตียงขึ้นทั้งสองข้าง ปรับเตียงให้อยู่ในระดับต่ำสุด ล็อกล้อเตียง และวางออดเรียกพยาบาลในระยะเอื้อมถึง",
+      "จัดสิ่งแวดล้อมรอบเตียงให้เป็นระเบียบ ไม่มีสายไฟหรือสิ่งกีดขวาง และดูแลให้มีแสงสว่างเพียงพอ",
+      "แนะนำผู้ป่วยและญาติไม่ให้ลุกเดินหรือเข้าห้องน้ำตามลำพัง และช่วยพยุงอย่างถูกวิธีเมื่อต้องเคลื่อนย้าย"
+    ],
+    outcomes: [
+      "ไม่เกิดอุบัติการณ์พลัดตกหกล้มตลอดเวร ผู้ป่วยและญาติเข้าใจวิธีขอความช่วยเหลือ",
+      "เกิดเหตุการณ์เกือบตก/พลัดตก ได้ประเมินบาดเจ็บและรายงานแพทย์/หัวหน้าเวรตามแนวทาง"
+    ]
+  },
+  {
+    id: "electrolyte",
+    phase: "Acute",
+    title: "10. ความไม่สมดุลของอิเล็กโทรไลต์ (แยกย่อย K/Mg/PO4/Na/Ca)",
+    focus: "ภาวะไม่สมดุลของอิเล็กโทรไลต์ (Electrolyte imbalance)",
+    data: "ผู้ป่วยมีผลเลือดอิเล็กโทรไลต์ผิดปกติ ต้องให้สารทดแทนและเฝ้าระวังภาวะแทรกซ้อน",
+    subItems: [
+      { id: "k_low", label: "Hypokalemia (K ต่ำ)", note: "เฝ้าระวัง EKG (U wave / flatten T / PVC), กล้ามเนื้ออ่อนแรง, ให้ KCl ทาง IV ผ่าน Infusion pump และเฝ้าระวัง phlebitis/เจ็บแสบตามเส้นเลือด" },
+      { id: "k_high", label: "Hyperkalemia (K สูง)", note: "เฝ้าระวัง peaked T wave / arrhythmia, ให้ยาตามแผน (เช่น RI+Glucose, Calcium gluconate, Kalimate) และงดอาหาร/ยาที่มี K สูง" },
+      { id: "mg_low", label: "Hypomagnesemia (Mg ต่ำ)", note: "เฝ้าระวัง arrhythmia / สับสน / กระตุก, ให้ MgSO4 ตามแผน และติดตาม Reflex / อัตราการหายใจ" },
+      { id: "po4_low", label: "Hypophosphatemia (PO4 ต่ำ)", note: "เฝ้าระวังกล้ามเนื้ออ่อนแรง, หายใจลำบาก, ให้ Phosphate replacement และติดตามค่า Lab" },
+      { id: "na_abn", label: "Hyponatremia / Hypernatremia (Na ผิดปกติ)", note: "เฝ้าระวังระดับความรู้สึกตัว/ชัก, บันทึก I/O เข้มงวด, และควบคุม rate สารน้ำตามแผน (ป้องกันแก้ Na เร็วเกินไป)" },
+      { id: "ca_abn", label: "Hypocalcemia / Hypercalcemia (Ca ผิดปกติ)", note: "เฝ้าระวังชัก/ตะคริว/Chvostek’s sign หรือซึม/ท้องผูก และติดตาม EKG (QT interval)" }
+    ],
+    actions: [
+      "ตรวจสอบคำสั่งแพทย์และ Double-check ชนิด/ความเข้มข้น/อัตราหยดของสารอิเล็กโทรไลต์ผ่าน Infusion pump",
+      "ติด Monitor EKG เพื่อเฝ้าระวังภาวะหัวใจเต้นผิดจังหวะที่สัมพันธ์กับชนิดของอิเล็กโทรไลต์",
+      "ตรวจสอบตำแหน่งเส้นเลือดทุกชั่วโมงระหว่างให้สารน้ำความเข้มข้นสูง เฝ้าระวัง Phlebitis / Extravasation",
+      "ติดตามอาการทางคลินิก (กล้ามเนื้ออ่อนแรง กระตุก ชัก ซึม) และส่งตรวจ Lab ซ้ำตามแผนการรักษา"
+    ],
+    outcomes: [
+      "ไม่พบภาวะหัวใจเต้นผิดจังหวะหรืออาการแทรกซ้อนระหว่างให้สารทดแทน จุดแทงเข็มปกติ รอผล Lab ติดตามซ้ำ",
+      "พบความผิดปกติของ EKG/อาการทางคลินิก/Phlebitis ได้หยุด/ชะลอและรายงานแพทย์ทันที"
+    ]
+  },
+  {
+    id: "delirium",
+    phase: "Subacute",
+    title: "11. เสี่ยงต่อภาวะสับสนเฉียบพลัน (Delirium) / วิตกกังวล",
+    focus: "เสี่ยงต่อภาวะสับสนเฉียบพลัน (Delirium) / ความวิตกกังวล",
+    data: "ผู้ป่วยมีความเสี่ยงจากสภาพแวดล้อมหอผู้ป่วย ภาวะเจ็บป่วยเฉียบพลัน หรือการนอนหลับไม่เพียงพอ",
+    actions: [
+      "สื่อสารด้วยน้ำเสียงนุ่มนวล บอกวัน เวลา สถานที่ และชื่อพยาบาลเพื่อช่วยฟื้นความรับรู้ (Re-orientation)",
+      "ลดเสียงรบกวนและแสงจ้าในช่วงกลางคืน เพื่อส่งเสริมการนอนหลับที่เพียงพอ",
+      "เฝ้าระวังอาการกระสับกระส่าย ดึงสาย/อุปกรณ์ และให้ญาติมีส่วนร่วมพูดคุยปลอบประโลมเมื่อเหมาะสม",
+      "ประเมินสาเหตุที่แก้ไขได้ เช่น ไข้ ปัสสาวะคั่ง ท้องผูก ปวด หรือออกซิเจนต่ำ แล้วรายงานแพทย์"
+    ],
+    outcomes: [
+      "ผู้ป่วยสงบ รับรู้วันเวลาสถานที่ได้ดีขึ้น ลดความวิตกกังวล ไม่ดึงสาย/อุปกรณ์",
+      "ยังมีอาการสับสน/กระสับกระส่าย ได้ดูแลความปลอดภัยและรายงานแพทย์ประเมินเพิ่มเติม"
+    ]
+  },
+  {
+    id: "discharge",
+    phase: "Discharge",
+    title: "12. การเตรียมความพร้อมก่อนกลับบ้าน (Discharge Planning)",
+    focus: "การเตรียมความพร้อมผู้ป่วยและญาติก่อนจำหน่าย (Discharge planning)",
+    data: "ผู้ป่วยอยู่ในระยะเตรียมจำหน่าย ต้องวางแผนดูแลต่อเนื่องที่บ้านเพื่อป้องกันการกลับเป็นซ้ำ",
+    actions: [
+      "ประเมินความพร้อมของผู้ดูแลหลัก (Caregiver) และความเข้าใจเกี่ยวกับโรค/แผนการรักษา",
+      "สอนการรับประทานยาอย่างต่อเนื่อง (Medication reconciliation) และเฝ้าระวังผลข้างเคียงยา เช่น ยาต้านเกล็ดเลือด/ต้านการแข็งตัวของเลือด",
+      "ให้ความรู้สัญญาณอันตรายโรคหลอดเลือดสมอง (BE FAST) ที่ต้องรีบมาโรงพยาบาลทันที",
+      "แนะนำการทำกายภาพ/ป้องกันแผลกดทับ/การกลืนที่ปลอดภัย และการมาตรวจตามนัด"
+    ],
+    outcomes: [
+      "ผู้ป่วยและญาติสามารถทบทวนวิธีดูแลตนเอง ยาที่ต้องใช้ และสัญญาณอันตราย BE FAST ได้ถูกต้อง",
+      "ยังมีประเด็นที่ต้องเสริมความรู้หรือประสานสหวิชาชีพเพิ่มเติมก่อนจำหน่าย"
+    ]
+  },
+  {
+    id: "rtpa",
+    phase: "Hyperacute",
+    title: "13. การพยาบาลและเฝ้าระวังภาวะแทรกซ้อนจาก rt-PA (Alteplase)",
+    focus: "เสี่ยงต่อภาวะเลือดออกในสมอง (Hemorrhagic transformation) และแทรกซ้อนจาก rt-PA",
+    data: "ผู้ป่วย Ischemic stroke ได้รับยาละลายลิ่มเลือด rt-PA (Alteplase) ตามโปรโตคอล อยู่ระหว่างเฝ้าระวัง 24 ชั่วโมงแรก",
+    actions: [
+      "ตรวจสอบความถูกต้องของยาและ Double-check ร่วมกับพยาบาลคนที่ 2 บันทึกเวลาเริ่ม Bolus และเวลาครบ Infusion 1 ชั่วโมง",
+      "วัด BP และประเมิน Neuro sign ตามตารางโปรโตคอล (ทุก 15 นาที x 2 ชม., ทุก 30 นาที x 6 ชม., ทุก 1 ชม. x 16 ชม.)",
+      "ปฏิบัติตาม Bleeding precautions: งดใส่สาย NG / Foley และงดเจาะเลือดหรือทำหัตถการที่ไม่จำเป็นในช่วง 24 ชม. แรก",
+      "เฝ้าระวังอาการ Hemorrhagic transformation (ปวดศีรษะรุนแรง คลื่นไส้อาเจียน ซึมลง BP พุ่ง HR ช้า), เลือดออกผิดปกติ และ Angioedema หากพบให้หยุดยา/รายงานแพทย์ทันที"
+    ],
+    outcomes: [
+      "BP อยู่ในเกณฑ์เป้าหมาย ไม่พบอาการเลือดออกผิดปกติ ไม่มี Angioedema และ Neuro sign คงที่/ดีขึ้น",
+      "พบอาการสงสัยภาวะแทรกซ้อนจาก rt-PA ได้ดำเนินการตามโปรโตคอลและรายงานแพทย์ทันทีพร้อมบันทึกเวลา"
+    ]
+  },
+  {
+    id: "blood",
+    phase: "Acute",
+    title: "14. การพยาบาลผู้ป่วยได้รับเลือด / ส่วนประกอบของเลือด",
+    focus: "การให้เลือด/ส่วนประกอบของเลือด และเฝ้าระวังปฏิกิริยาแพ้เลือด",
+    data: "ผู้ป่วยได้รับคำสั่งแพทย์ให้เลือด/ส่วนประกอบของเลือด (ระบุชนิด กรุ๊ป รหัสถุง และเวลาเริ่ม-หมด)",
+    actions: [
+      "ตรวจสอบความถูกต้องข้างเตียง (Double-check) ชื่อ-สกุล HN กรุ๊ปเลือด รหัสถุง วันหมดอายุ และ Cross-match ร่วมกับพยาบาลคนที่ 2",
+      "บันทึก Vital signs ก่อนเริ่มให้เลือด, 15 นาทีแรก, ทุก 30–60 นาที และหลังให้เสร็จสิ้น",
+      "เฝ้าระวังปฏิกิริยาแพ้เลือด (ไข้ หนาวสั่น ผื่นคัน หอบเหนื่อย แน่นหน้าอก ปวดหลัง ปัสสาวะสีเข้ม)",
+      "หากพบอาการแพ้ให้หยุดให้เลือดทันที คงเส้นด้วย 0.9% NSS รายงานแพทย์ และดำเนินการตามแนวทางโรงพยาบาล"
+    ],
+    outcomes: [
+      "ให้เลือดครบตามแผนการรักษา ไม่พบปฏิกิริยาแพ้เลือด สัญญาณชีพคงที่",
+      "พบอาการสงสัยแพ้เลือด ได้หยุดให้เลือดทันที คงเส้นด้วย NSS และรายงานแพทย์เรียบร้อย"
+    ]
+  },
+  {
+    id: "dtx",
+    phase: "Acute",
+    title: "15. เฝ้าระวังภาวะน้ำตาลในเลือดผิดปกติ (Hypo/Hyperglycemia)",
+    focus: "เสี่ยงต่อภาวะน้ำตาลในเลือดต่ำหรือสูงผิดปกติ (DTX Monitoring)",
+    data: "ผู้ป่วยโรคหลอดเลือดสมองต้องควบคุมระดับน้ำตาลในเลือดเพื่อลดการบาดเจ็บของเนื้อสมอง",
+    actions: [
+      "ติดตามค่า DTX ตามแผนการรักษา และเฝ้าระวังอาการน้ำตาลต่ำ (ใจสั่น เหงื่อออก ตัวเย็น ซึมลง) หรือสูง (ปัสสาวะมาก ซึม)",
+      "ให้การรักษาตามโปรโตคอล/คำสั่งแพทย์ (เช่น 50% Glucose เมื่อ DTX ต่ำ หรือ Insulin เมื่อ DTX สูง)",
+      "ตรวจ DTX ซ้ำหลังให้การรักษาตามเวลาที่กำหนด เพื่อยืนยันระดับน้ำตาลอยู่ในเกณฑ์ปลอดภัย"
+    ],
+    outcomes: [
+      "ระดับ DTX อยู่ในเกณฑ์เป้าหมาย ไม่พบอาการน้ำตาลในเลือดต่ำหรือสูงผิดปกติ",
+      "พบค่า DTX ผิดปกติ ได้ให้การรักษาตามแผนและติดตามตรวจซ้ำเรียบร้อย"
+    ]
+  },
+  {
+    id: "fever",
+    phase: "Acute",
+    title: "16. การพยาบาลผู้ป่วยที่มีไข้ / อุณหภูมิกายสูง (Hyperthermia)",
+    focus: "ภาวะอุณหภูมิกายสูง / เสี่ยงต่อการกระตุ้นภาวะสมองบวมจากไข้",
+    data: "ผู้ป่วยมีไข้/เสี่ยงต่อภาวะติดเชื้อ ซึ่งอาจเพิ่มเมตาบอลิซึมของสมองและทำให้ผลลัพธ์ทางระบบประสาทแย่ลง",
+    actions: [
+      "ติดตามอุณหภูมิกาย (BT) ทุก 4 ชั่วโมง หรือบ่อยขึ้นเมื่อมีไข้สูง",
+      "เช็ดตัวลดไข้ (Tepid sponge) ร่วมกับดูแลให้ยาลดไข้ตามแผนการรักษา",
+      "ประเมินหาสาเหตุของการติดเชื้อ (เช่น เสียงปอด/เสมหะ, ลักษณะปัสสาวะ, แผล) และเก็บสิ่งส่งตรวจตามคำสั่งแพทย์"
+    ],
+    outcomes: [
+      "อุณหภูมิกายลดลง/อยู่ในเกณฑ์ปกติ ไม่พบอาการหนาวสั่น",
+      "ยังมีไข้สูงต่อเนื่อง ได้ดูแลลดไข้และรายงานแพทย์ประเมินสาเหตุเพิ่มเติม"
+    ]
+  },
+  {
+    id: "seizure",
+    phase: "Acute",
+    title: "17. การเฝ้าระวังอาการชัก (Seizure Precautions)",
+    focus: "เสี่ยงต่อการเกิดอาการชักและบาดเจ็บขณะชัก (Seizure precautions)",
+    data: "ผู้ป่วยมีพยาธิสภาพในสมอง มีความเสี่ยงต่อการเกิดอาการชักเฉียบพลัน",
+    actions: [
+      "ยกราวกั้นเตียงและหุ้มเบาะ/ลดความเสี่ยงการกระแทก เตรียมอุปกรณ์ดูดเสมหะและออกซิเจนข้างเตียงให้พร้อมใช้",
+      "สังเกตและบันทึกลักษณะ จุดเริ่ม ระยะเวลาการชัก และระดับความรู้สึกตัวหลังชัก (ถ้ามีอาการ)",
+      "ดูแลไม่ให้งัดปากหรือผูกมัดขณะชัก จัดท่าตะแคงศีรษะเพื่อป้องกันการสำลัก และให้ยากันชักตามแผนการรักษา"
+    ],
+    outcomes: [
+      "ไม่พบอาการชักตลอดเวร อุปกรณ์ความปลอดภัยข้างเตียงพร้อมใช้งาน",
+      "พบอาการชัก ได้ดูแลทางเดินหายใจ ป้องกันบาดเจ็บ บันทึกเวลาและรายงานแพทย์ทันที"
+    ]
+  }
+];
+
+let state = {
+  caseType: "Ischemic",
+  phase: "ALL",
+  selected: {}, // diagId: { checked, sub: {}, actions: {}, outcomes: {} }
+};
+
+function init() {
+  loadDraft();
+  if (!document.getElementById("metaTime").value) {
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, "0");
+    const mm = String(now.getMinutes()).padStart(2, "0");
+    document.getElementById("metaTime").value = `${hh}:${mm}`;
+  }
+  bindPills("caseTypeGroup", "caseType");
+  bindPills("phaseGroup", "phase", renderDiagList);
+  toggleVentFields();
+  renderDiagList();
+  renderColumns();
+  renderOutputs();
+}
+
+function bindPills(groupId, stateKey, onChange) {
+  const grp = document.getElementById(groupId);
+  grp.querySelectorAll(".pill").forEach(el => {
+    el.classList.toggle("active", el.dataset.val === state[stateKey]);
+    el.onclick = () => {
+      state[stateKey] = el.dataset.val;
+      grp.querySelectorAll(".pill").forEach(p => p.classList.remove("active"));
+      el.classList.add("active");
+      if (onChange) onChange();
+      saveDraft();
+      renderOutputs();
+    };
+  });
+}
+
+function switchTab(tab) {
+  const isChart = tab === "charting";
+  document.getElementById("tabCharting").classList.toggle("active", isChart);
+  document.getElementById("tabAdmission").classList.toggle("active", !isChart);
+  document.getElementById("panelCharting").classList.toggle("hidden", !isChart);
+  document.getElementById("panelAdmission").classList.toggle("hidden", isChart);
+}
+
+function toggleVentFields() {
+  const isVent = document.getElementById("admO2Mode").value.includes("Ventilator");
+  document.getElementById("ventBox").classList.toggle("hidden", !isVent);
+}
+
+function ensureDiagState(d) {
+  if (!state.selected[d.id]) {
+    state.selected[d.id] = { checked: false, sub: {}, actions: {}, outcomes: {} };
+    d.actions.forEach((_, i) => state.selected[d.id].actions[i] = true);
+    state.selected[d.id].outcomes[0] = true;
+  }
+  return state.selected[d.id];
+}
+
+function renderDiagList() {
+  const q = (document.getElementById("diagSearch").value || "").trim().toLowerCase();
+  const container = document.getElementById("diagList");
+  container.innerHTML = "";
+  let selectedCount = 0;
+
+  DIAGNOSES.forEach(d => {
+    const st = ensureDiagState(d);
+    if (st.checked) selectedCount++;
+    if (state.phase !== "ALL" && d.phase !== state.phase && !st.checked) return;
+    const textMatch = !q || d.title.toLowerCase().includes(q) || d.focus.toLowerCase().includes(q) || (d.subItems && d.subItems.some(s => s.label.toLowerCase().includes(q)));
+    if (!textMatch && !st.checked) return;
+
+    const card = document.createElement("div");
+    card.className = "diag-item" + (st.checked ? " selected" : "");
+
+    const top = document.createElement("label");
+    top.className = "diag-top";
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.checked = !!st.checked;
+    cb.onchange = () => {
+      st.checked = cb.checked;
+      saveDraft();
+      renderDiagList();
+      renderColumns();
+      renderOutputs();
+    };
+    const info = document.createElement("div");
+    info.innerHTML = `<div class="diag-title">${d.title} <span class="phase-tag">${d.phase}</span></div><div class="diag-sub">${d.focus}</div>`;
+    top.appendChild(cb);
+    top.appendChild(info);
+    card.appendChild(top);
+
+    if (d.subItems && st.checked) {
+      const subWrap = document.createElement("div");
+      subWrap.className = "sub-list";
+      d.subItems.forEach(si => {
+        const sLbl = document.createElement("label");
+        sLbl.className = "sub-item";
+        const scb = document.createElement("input");
+        scb.type = "checkbox";
+        scb.checked = !!st.sub[si.id];
+        scb.onchange = () => {
+          st.sub[si.id] = scb.checked;
+          saveDraft();
+          renderOutputs();
+        };
+        const sp = document.createElement("span");
+        sp.textContent = si.label;
+        sLbl.appendChild(scb);
+        sLbl.appendChild(sp);
+        subWrap.appendChild(sLbl);
+      });
+      card.appendChild(subWrap);
+    }
+
+    container.appendChild(card);
+  });
+
+  document.getElementById("countSelected").textContent = `เลือกแล้ว ${selectedCount} หมวด`;
+}
+
+function renderColumns() {
+  const actEl = document.getElementById("actionList");
+  const outEl = document.getElementById("outcomeList");
+  const selectedDiags = DIAGNOSES.filter(d => state.selected[d.id] && state.selected[d.id].checked);
+
+  if (!selectedDiags.length) {
+    actEl.innerHTML = `<p class="muted-note">ติ๊กเลือกปัญหาที่คอลัมน์ซ้าย เพื่อให้รายการกิจกรรมการพยาบาลที่เกี่ยวข้องแสดงขึ้นมาครับ</p>`;
+    outEl.innerHTML = `<p class="muted-note">ติ๊กเลือกปัญหาที่คอลัมน์ซ้าย เพื่อเลือกผลลัพธ์การประเมินซ้ำในคอลัมน์นี้ครับ</p>`;
+    return;
+  }
+
+  actEl.innerHTML = "";
+  outEl.innerHTML = "";
+
+  selectedDiags.forEach(d => {
+    const st = state.selected[d.id];
+
+    // Actions group
+    const ag = document.createElement("div");
+    ag.className = "action-group";
+    ag.innerHTML = `<h4>${d.title}</h4>`;
+    d.actions.forEach((aText, idx) => {
+      const row = document.createElement("label");
+      row.className = "chk-row";
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = !!st.actions[idx];
+      cb.onchange = () => {
+        st.actions[idx] = cb.checked;
+        saveDraft();
+        renderOutputs();
+      };
+      const sp = document.createElement("span");
+      sp.textContent = aText;
+      row.appendChild(cb);
+      row.appendChild(sp);
+      ag.appendChild(row);
+    });
+    actEl.appendChild(ag);
+
+    // Outcomes group
+    const og = document.createElement("div");
+    og.className = "action-group";
+    og.innerHTML = `<h4>${d.title}</h4>`;
+    d.outcomes.forEach((oText, idx) => {
+      const row = document.createElement("label");
+      row.className = "chk-row";
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = !!st.outcomes[idx];
+      cb.onchange = () => {
+        st.outcomes[idx] = cb.checked;
+        saveDraft();
+        renderOutputs();
+      };
+      const sp = document.createElement("span");
+      sp.textContent = oText;
+      row.appendChild(cb);
+      row.appendChild(sp);
+      og.appendChild(row);
+    });
+    outEl.appendChild(og);
+  });
+}
+
+function val(id) {
+  const el = document.getElementById(id);
+  return el ? (el.value || "").trim() : "";
+}
+function chk(id) {
+  const el = document.getElementById(id);
+  return el ? el.checked : false;
+}
+
+function buildAdmissionText() {
+  const dx = val("admDx") || "[ระบุ Dx/Underlying]";
+  const e = val("admE") || "[ ]", v = val("admV") || "[ ]", m = val("admM") || "[ ]";
+  const pr = val("admPupilR") || "[ ]", pl = val("admPupilL") || "[ ]";
+  const powR = val("admPowR") || "[ ]", powL = val("admPowL") || "[ ]";
+  const o2 = val("admO2Mode");
+  const spo2 = val("admSpO2") || "[ระบุ SpO2]";
+  let resp = `หายใจ ${o2} (${spo2})`;
+  if (o2.includes("Ventilator")) {
+    resp += `, ET tube No.${val("admEtNo") || "[ ]"} ลึก ${val("admEtDepth") || "[ ]"} cm, Cuff pressure ${val("admCuff") || "[ ]"} cmH2O, Mode/ยี่ห้อ ${val("admVentMode") || "[ ]"}, Setting ${val("admVentSet") || "[ ]"}, พารามิเตอร์/การสัมพันธ์: ${val("admVentSync") || "[ ]"}`;
+  }
+  const signs = [];
+  if (chk("admHypoxiaSign")) signs.push("พบ sign ภาวะพร่อง O2");
+  if (chk("admIcpSign")) signs.push("พบ sign ภาวะ ICP");
+  if (!signs.length) signs.push("ไม่พบ sign ภาวะพร่อง O2 และ ICP");
+
+  const tubes = [];
+  if (chk("admSC")) tubes.push("SC");
+  if (chk("admNG")) tubes.push("NG tube");
+  if (chk("admFoley")) tubes.push("Foley's cath");
+
+  const ivText = val("admIV") ? `On IV: ${val("admIV")}` : "";
+  const hadText = val("admHAD") ? `High alert drug: ${val("admHAD")} (${chk("admExtra") ? "พบ Extravasation" : "ไม่พบ Extravasation"}, ${chk("admPhleb") ? "พบ Phlebitis" : "ไม่พบ Phlebitis"})` : "";
+
+  const scales = `NIHSS ${val("admNIHSS") || "-"}, ADL ${val("admADL") || "-"}, Braden ${val("admBraden") || "-"}, MIS ${val("admMIS") || "-"}, N score ${val("admNscore") || "-"}`;
+  const comp = val("admComp") || "ไม่พบข้อติด/แผลกดทับ";
+
+  return [
+    `ผู้ป่วย ${dx}; GCS E${e}V${v}M${m}; Pupil Rt ${pr} / Lt ${pl}; Motor power ขวา ${powR}, ซ้าย ${powL}`,
+    `${resp}; ${signs.join(", ")}`,
+    `VS: BP ${val("admBP") || "-"} mmHg, PR ${val("admPR") || "-"}, RR ${val("admRR") || "-"}/min, BT ${val("admBT") || "-"} °C; EKG (Lead II): ${val("admEKG") || "-"}`,
+    `สาย/อุปกรณ์: ${tubes.length ? tubes.join(", ") : "ไม่มี"}${ivText ? " | " + ivText : ""}${hadText ? " | " + hadText : ""}`,
+    `Scales: ${scales} | ภาวะแทรกซ้อน: ${comp}`
+  ].join("\n");
+}
+
+function renderOutputs() {
+  const time = val("metaTime");
+  const cmDay = val("metaCareMap");
+  const variance = val("metaVariance");
+  const varNote = val("metaVarianceNote");
+  const selectedDiags = DIAGNOSES.filter(d => state.selected[d.id] && state.selected[d.id].checked);
+
+  if (!selectedDiags.length) {
+    document.getElementById("outCol1").value = "";
+    document.getElementById("outCol2").value = "";
+    document.getElementById("outCol3").value = "";
+    return;
+  }
+
+  const headerLine = `[${state.caseType}${cmDay ? " | " + cmDay : ""}${time ? " | เวลา " + time : ""}]`;
+  const c1 = [headerLine];
+  const c2 = [];
+  const c3 = [];
+
+  selectedDiags.forEach((d, i) => {
+    const st = state.selected[d.id];
+    const num = i + 1;
+    // Col 1
+    let dText = d.dataTemplate ? d.dataTemplate() : (d.data || "");
+    const activeSubs = d.subItems ? d.subItems.filter(si => st.sub[si.id]) : [];
+    if (activeSubs.length) {
+      dText += "\n- รายการย่อย: " + activeSubs.map(si => si.label).join(", ");
+    }
+    c1.push(`${num}) ${d.focus}\nData: ${dText}`);
+
+    // Col 2
+    const acts = d.actions.filter((_, idx) => st.actions[idx]);
+    if (activeSubs.length) {
+      activeSubs.forEach(si => acts.push(`[${si.label}] ${si.note}`));
+    }
+    if (acts.length) {
+      c2.push(`${num}) ${acts.map(a => "- " + a).join("\n")}`);
+    }
+
+    // Col 3
+    const outs = d.outcomes.filter((_, idx) => st.outcomes[idx]);
+    if (outs.length) {
+      c3.push(`${num}) ${outs.join(" / ")}`);
+    }
+  });
+
+  c3.push(`\nสถานะ: ${variance}${varNote ? " (" + varNote + ")" : ""}`);
+
+  document.getElementById("outCol1").value = c1.join("\n\n");
+  document.getElementById("outCol2").value = c2.join("\n\n");
+  document.getElementById("outCol3").value = c3.join("\n\n");
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 1800);
+}
+
+function copyText(text, msg) {
+  if (!text.trim()) { showToast("ยังไม่มีข้อความให้คัดลอก"); return; }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => showToast(msg || "คัดลอกเรียบร้อยแล้ว")).catch(() => fallbackCopy(text, msg));
+  } else {
+    fallbackCopy(text, msg);
+  }
+}
+function fallbackCopy(text, msg) {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  document.execCommand("copy");
+  document.body.removeChild(ta);
+  showToast(msg || "คัดลอกเรียบร้อยแล้ว");
+}
+
+function copyBox(id) {
+  copyText(document.getElementById(id).value, "คัดลอกคอลัมน์เรียบร้อยแล้ว");
+}
+
+function copyAllCombined() {
+  const col1 = document.getElementById("outCol1").value.trim();
+  const col2 = document.getElementById("outCol2").value.trim();
+  const col3 = document.getElementById("outCol3").value.trim();
+  if (!col1 && !col2 && !col3) { showToast("กรุณาเลือกปัญหาอย่างน้อย 1 ข้อ"); return; }
+  const combined = `=== 1. ปัญหา / ข้อมูลสนับสนุน ===\n${col1}\n\n=== 2. กิจกรรมการพยาบาล ===\n${col2}\n\n=== 3. สรุปผล / ประเมินซ้ำ ===\n${col3}`;
+  copyText(combined, "คัดลอกทั้งหมดเรียบร้อยแล้ว");
+}
+
+function copyTableTSV() {
+  const col1 = document.getElementById("outCol1").value.replace(/\n/g, " / ");
+  const col2 = document.getElementById("outCol2").value.replace(/\n/g, " / ");
+  const col3 = document.getElementById("outCol3").value.replace(/\n/g, " / ");
+  if (!col1) { showToast("กรุณาเลือกปัญหาอย่างน้อย 1 ข้อ"); return; }
+  const tsv = `ปัญหา/ข้อมูลสนับสนุน\tกิจกรรมการพยาบาล\tสรุปผล\n${col1}\t${col2}\t${col3}`;
+  copyText(tsv, "คัดลอกแบบตาราง 3 คอลัมน์เรียบร้อยแล้ว");
+}
+
+function saveDraft() {
+  const fields = {};
+  document.querySelectorAll("input[id], select[id]").forEach(el => {
+    fields[el.id] = el.type === "checkbox" ? el.checked : el.value;
+  });
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ state, fields }));
+  } catch (e) {}
+}
+
+function loadDraft() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const data = JSON.parse(raw);
+    if (data.state) state = data.state;
+    if (data.fields) {
+      Object.entries(data.fields).forEach(([id, v]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (el.type === "checkbox") el.checked = !!v;
+        else el.value = v;
+      });
+    }
+  } catch (e) {}
+}
+
+function resetAll() {
+  if (!confirm("ต้องการล้างข้อมูลที่เลือกและฟอร์มทั้งหมดใช่ไหมครับ?")) return;
+  localStorage.removeItem(STORAGE_KEY);
+  state = { caseType: "Ischemic", phase: "ALL", selected: {} };
+  document.querySelectorAll("input[id], select[id]").forEach(el => {
+    if (el.type === "checkbox") el.checked = false;
+    else if (el.tagName === "SELECT") el.selectedIndex = 0;
+    else el.value = "";
+  });
+  init();
+  showToast("ล้างฟอร์มเรียบร้อยแล้ว");
+}
+
+init();
+</script>
+</body>
+</html>
