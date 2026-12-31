@@ -738,18 +738,22 @@
   var activeCell = null;
 
   function clearSpotlight() {
-    document
-      .querySelectorAll(".col-spotlight, .col-spotlight-bottom")
-      .forEach(function (el) {
-        el.classList.remove("col-spotlight", "col-spotlight-bottom");
-      });
+  document
+    .querySelectorAll(".col-spotlight, .col-spotlight-bottom")
+    .forEach(function (el) {
+      el.classList.remove("col-spotlight", "col-spotlight-bottom");
+    });
 
-    if (activeCell) {
-      activeCell.classList.remove("cell-spotlight-hit");
-      activeCell = null;
-    }
-    activeCol = null;
+  if (activeCol) {
+    activeCol.classList.remove("col-spotlight", "col-spotlight-bottom");
   }
+
+  if (activeCell) {
+    activeCell.classList.remove("cell-spotlight-hit");
+    activeCell = null;
+  }
+  activeCol = null;
+}
 
   function toggleColumnSpotlight(cellEl) {
     var colKey = cellEl && cellEl.dataset ? cellEl.dataset.col : "";
