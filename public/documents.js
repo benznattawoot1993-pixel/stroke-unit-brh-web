@@ -1,4 +1,4 @@
-/* คลังเอกสารและแบบประเมินประจำวอร์ด (#documents) — Stroke Unit BRH
+ /* คลังเอกสารและแบบประเมินประจำวอร์ด (#documents) — Stroke Unit BRH
    ข้อมูลจริงเก็บใน Firestore: ward_config/ward_documents  (ฟิลด์ items: array ของเอกสาร)
    ไฟล์จริงอยู่บน Google Drive (ลิงก์แชร์ "ทุกคนที่มีลิงก์") หรือ URL ไฟล์ https:// โดยตรง */
 import { getApps, getApp, initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
@@ -164,7 +164,7 @@ function driveId(url) {
 function normalizeUrl(raw) {
   let s = String(raw || "").trim();
   if (!s) return "";
-  if (!/^https?:\/\//i.test(s)) s = "https://" + s.replace(/^\/+/, "");
+ if (!/^https?:\/\//i.test(s)) s = "https://" + s.replace(/^\/+/, "");
   return s;
 }
 function linksFor(url) {
