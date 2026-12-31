@@ -732,12 +732,60 @@
     sync();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { setTimeout(boot, 0); });
-  else setTimeout(boot, 0);
+  else setTimeout(boot, 0);  
 
+  var activeCol = null;
+  var activeCell = null;
+
+  function clearSpotlight() {
+    document
+      .querySelectorAll(".col-spotlight, .col-spotlight-bottom")
+      .forEach(function (el) {
+        el.classList.remove("col-spotlight", "col-spotlight-bottom");
+      });
+
+    if (activeCell) {
+      activeCell.classList.remove("cell-spotlight-hit");
+      activeCell = null;
+    }
+    activeCol = null;
+  }
+
+  function toggleColumnSpotlight(cellEl) {
+    var colKey = cellEl && cellEl.dataset ? cellEl.dataset.col : "";
+    if (!colKey) return;
+
+    var sameCell = activeCell === cellEl;
+    clearSpotlight();
+    if (sameCell) return;
+
+    activeCol = colKey;
+    activeCell = cellEl;
+    cellEl.classList.add("cell-spotlight-hit");
+
+    var targets = Array.from(
+      document.querySelectorAll('[data-col="' + CSS.escape(colKey) + '"]')
+    ).filter(function (el) {
+      return el.offsetParent !== null;
+    });
+
+    targets.forEach(function (el, i) {
+      el.classList.add("col-spotlight");
+      if (i === targets.length - 1) {
+        el.classList.add("col-spotlight-bottom");
+      }
+    });
+  }
+
+  document.addEventListener("click", function (e) {
+    var cell = e.target.closest("td[data-col], [data-col]");
+    if (!cell) return;
+    toggleColumnSpotlight(cell);
+  });
   window.StrokeNurseRoster = {
     sync: sync,
     state: state,
     now: bangkokNow,
     setTheme: function (t) { state.theme = t === "light" ? "light" : "dark"; save(THEME_KEY, state.theme); applyTheme(); rerenderBook(); }
   };
-})();
+  
