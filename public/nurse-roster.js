@@ -618,25 +618,27 @@
 
   /* ---------- integration with number-book ---------- */
   function sync(root) {
-    root = root || document.getElementById("nbRoot");
-    if (!root) return;
-    applyTheme();
-    ensureDates();
-    var book = root.querySelector(".nb-bookopen");
-    if (!book) return; // cover is showing
-    var wrap = book.parentNode;
-    book.classList.add("nr-hasbar");
-    var old = book.querySelector(".nr-bar");
-    if (old) old.remove();
-    book.querySelectorAll(".nr-page").forEach(function (p) { p.remove(); });
-    book.insertAdjacentHTML("afterbegin", barHtml());
-    var roster = state.view === "roster";
-    wrap.classList.toggle("nr-roster-on", roster);
-    book.classList.toggle("nr-roster-on", roster);
-    if (roster) book.insertAdjacentHTML("beforeend", leftHtml() + rightHtml());
-  }
+  root = root || document.getElementById("nbRoot");
+  if (!root) return;
+  applyTheme();
+  ensureDates();
+  var book = root.querySelector(".nb-bookopen");
+  if (!book) return;
+  var wrap = book.parentNode;
+  book.classList.add("nr-hasbar");
+  var old = book.querySelector(".nr-bar");
+  if (old) old.remove();
+  book.insertAdjacentHTML("afterbegin", barHtml());
 
-  function rerenderBook() {
+  var roster = state.view === "roster";
+  var nextHtml = roster ? (leftHtml() + rightHtml()) : "";
+  if (roster && !nextHtml) return; // กันหน้าขาวถ้าข้อมูล/ตัววาดยังไม่พร้อม
+
+  book.querySelectorAll(".nr-page").forEach(function (p) { p.remove(); });
+  wrap.classList.toggle("nr-roster-on", roster);
+  book.classList.toggle("nr-roster-on", roster);
+  if (nextHtml) book.insertAdjacentHTML("beforeend", nextHtml);
+}
     var nb = window.StrokeNumberBook;
     if (nb && typeof nb.render === "function") nb.render();
     else sync();
