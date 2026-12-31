@@ -109,7 +109,7 @@ function renderWardCabinet3D(docsList = [], activeDrawerIdx = 0) {
   const grouped = W3D_LABELS.map((label, idx) => ({ idx, label, docs: [] }));
   docsList.forEach((d) => {
     const slot = w3dMatchDrawerIndex(d);
-    if (slot >= 0) grouped[slot].docs.push(d);
+    if (slot >= 0 && grouped[slot]) grouped[slot].docs.push(d);
   });
 
   leftCol.innerHTML = "";
@@ -119,31 +119,36 @@ function renderWardCabinet3D(docsList = [], activeDrawerIdx = 0) {
     const side = slot.idx % 2 === 0 ? "left" : "right";
     const el = document.createElement("div");
     el.className = "w3d-drawer" + (slot.idx === activeDrawerIdx ? " is-open" : "");
-    el.innerHTML = `
-      <span class="${side === "left" ? "w3d-handle-vintage" : "w3d-handle-dark"}"></span>
-      <span class="w3d-tag">${slot.idx + 1}. ${slot.label} (${slot.docs.length})</span>
-    `;
+    const handleCls = side === "left" ? "w3d-handle-vintage" : "w3d-handle-dark";
+    el.innerHTML =
+      '<span class="' + handleCls + '"></span>' +
+      '<span class="w3d-tag">' + (slot.idx + 1) + ". " + esc(slot.label) + " (" + slot.docs.length + ")</span>";
     el.onclick = () => renderWardCabinet3D(docsList, slot.idx);
     (side === "left" ? leftCol : rightCol).appendChild(el);
   });
 
   const current = grouped[activeDrawerIdx] || grouped[0];
-  panelTitle.textContent = `${current.idx + 1}. ${current.label}`;
-  panelBody.innerHTML = current.docs.length
-    ? current.docs.map((d) => {
-        const viewHref = w3dNormalizeDriveUrl(d.pdfUrl || d.url || "", "view");
-        const dlHref = w3dNormalizeDriveUrl(d.docxUrl || d.url || "", "download");
-        return `
-          <div class="w3d-doc-card">
-            <div style="font-weight:700;">${d.title || "เอกสาร"}</div>
-            <div class="w3d-actions">
-              ${viewHref ? `<a class="w3d-link w3d-link--view" href="${viewHref}" target="_blank" rel="noopener">เปิดอ่าน</a>` : ""}
-              ${dlHref ? `<a class="w3d-link w3d-link--dl" href="${dlHref}" target="_blank" rel="noopener">ดาวน์โหลด</a>` : ""}
-            </div>
-          </div>
-        `;
-      }).join("")
-    : `<div style="margin-top:8px;font-size:0.84rem;color:var(--w3d-muted);">ยังไม่มีเอกสารที่ผูกกับช่องนี้ (ตั้งค่า <code>drawerIndex: ${current.idx + 1}</code> ในฟอร์ม Admin)</div>`;
+  panelTitle.textContent = (current.idx + 1) + ". " + current.label;
+  if (!current.docs.length) {
+    panelBody.innerHTML = '<div style="margin-top:8px;font-size:0.84rem;color:var(--w3d-muted);">ยังไม่มีเอกสารที่ผูกกับช่องนี้</div>';
+    return;
+  }
+  panelBody.innerHTML = current.docs.map((d) => {
+    const viewHref = w3dNormalizeDriveUrl(d.pdfUrl || d.url || "", "view");
+    const dlHref = w3dNormalizeDriveUrl(d.docxUrl || d.url || "", "download");
+    const viewBtn = viewHref
+      ? '<a class="w3d-link w3d-link--view" href="' + esc(viewHref) + '" target="_blank" rel="noopener">เปิดอ่าน</a>'
+      : "";
+    const dlBtn = dlHref
+      ? '<a class="w3d-link w3d-link--dl" href="' + esc(dlHref) + '" target="_blank" rel="noopener">ดาวน์โหลด</a>'
+      : "";
+    return (
+      '<div class="w3d-doc-card">' +
+        '<div style="font-weight:700;">' + esc(d.title || "เอกสาร") + "</div>" +
+        '<div class="w3d-actions">' + viewBtn + dlBtn + "</div>" +
+      "</div>"
+    );
+  }).join("");
 }
 
 /* ---------- Google Drive / URL helpers ---------- */
