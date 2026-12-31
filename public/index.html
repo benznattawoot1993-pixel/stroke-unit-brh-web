@@ -55,6 +55,9 @@
   <button class="nav-toggle" id="navToggle" aria-label="เปิดเมนู" aria-expanded="false" aria-controls="navLinks">
     <span></span><span></span><span></span><span></span>
   </button>
+  <button type="button" id="openStrokeNotesBtn" class="sn-nav-btn">
+  📝 Stroke Nurse Notes
+</button>
     </div>
     <div class="announce" id="announceBar" hidden>
       <div class="container announce-inner"><span class="announce-tag">ประกาศ</span><span id="announceText"></span></div>
@@ -1471,6 +1474,180 @@
     wrapper.appendChild(heroImg);
   }
 })();
+</script>
+<!-- Modal กรอกรหัส PIN สำหรับเปิด Stroke Nurse Notes -->
+<div id="snPinModal" class="sn-modal-overlay" aria-hidden="true">
+  <div class="sn-modal-box" role="dialog" aria-modal="true" aria-labelledby="snPinTitle">
+    <h3 id="snPinTitle">ยืนยันรหัส PIN</h3>
+    <p class="sn-modal-desc">เฉพาะบุคลากรที่ได้รับอนุญาตสำหรับเปิดหน้า <strong>Stroke Nurse Notes</strong></p>
+    <input
+      type="password"
+      id="snPinInput"
+      inputmode="numeric"
+      maxlength="8"
+      placeholder="กรอกรหัส PIN"
+      autocomplete="off"
+    />
+    <div id="snPinError" class="sn-pin-error">รหัส PIN ไม่ถูกต้อง กรุณาลองใหม่</div>
+    <div class="sn-modal-actions">
+      <button type="button" id="snPinCancel" class="sn-btn-cancel">ยกเลิก</button>
+      <button type="button" id="snPinConfirm" class="sn-btn-confirm">เปิดใช้งาน</button>
+    </div>
+  </div>
+</div>
+
+<style>
+  .sn-nav-btn {
+    background: linear-gradient(135deg, #0b192c, #113255);
+    color: #38bdf8;
+    border: 1px solid #38bdf8;
+    border-radius: 10px;
+    padding: 8px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.12s ease, box-shadow 0.2s ease;
+  }
+  .sn-nav-btn:hover {
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.45);
+  }
+  .sn-nav-btn:active {
+    transform: scale(0.97);
+  }
+
+  .sn-modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(6, 14, 28, 0.78);
+    backdrop-filter: blur(4px);
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .sn-modal-overlay.is-open {
+    display: flex;
+  }
+  .sn-modal-box {
+    width: 100%;
+    max-width: 340px;
+    background: #0d1f38;
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    border-radius: 16px;
+    padding: 22px 20px;
+    color: #f8fafc;
+    text-align: center;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  }
+  .sn-modal-box h3 {
+    margin: 0 0 6px;
+    font-size: 18px;
+    color: #38bdf8;
+  }
+  .sn-modal-desc {
+    margin: 0 0 14px;
+    font-size: 13px;
+    color: #cbd5e1;
+  }
+  #snPinInput {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 11px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    background: #081426;
+    color: #ffffff;
+    font-size: 18px;
+    letter-spacing: 4px;
+    text-align: center;
+    outline: none;
+  }
+  #snPinInput:focus {
+    border-color: #38bdf8;
+    box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+  }
+  .sn-pin-error {
+    display: none;
+    margin-top: 8px;
+    font-size: 12px;
+    color: #fb7185;
+  }
+  .sn-modal-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .sn-btn-cancel,
+  .sn-btn-confirm {
+    flex: 1;
+    padding: 10px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+  }
+  .sn-btn-cancel {
+    background: #1e293b;
+    color: #cbd5e1;
+  }
+  .sn-btn-confirm {
+    background: #0ea5e9;
+    color: #ffffff;
+  }
+</style>
+
+<script>
+  (function () {
+    const CORRECT_PIN = "1234"; // เปลี่ยนรหัส PIN ตรงนี้ได้เลย
+    const TARGET_URL = "./stroke-nurse-notes.html";
+
+    const openBtn = document.getElementById("openStrokeNotesBtn");
+    const modal = document.getElementById("snPinModal");
+    const pinInput = document.getElementById("snPinInput");
+    const pinError = document.getElementById("snPinError");
+    const cancelBtn = document.getElementById("snPinCancel");
+    const confirmBtn = document.getElementById("snPinConfirm");
+
+    function openModal() {
+      pinInput.value = "";
+      pinError.style.display = "none";
+      modal.classList.add("is-open");
+      modal.setAttribute("aria-hidden", "false");
+      setTimeout(() => pinInput.focus(), 100);
+    }
+
+    function closeModal() {
+      modal.classList.remove("is-open");
+      modal.setAttribute("aria-hidden", "true");
+    }
+
+    function checkPin() {
+      if (pinInput.value.trim() === CORRECT_PIN) {
+        closeModal();
+        window.location.href = TARGET_URL;
+      } else {
+        pinError.style.display = "block";
+        pinInput.select();
+      }
+    }
+
+    if (openBtn) openBtn.addEventListener("click", openModal);
+    if (cancelBtn) cancelBtn.addEventListener("click", closeModal);
+    if (confirmBtn) confirmBtn.addEventListener("click", checkPin);
+    if (pinInput) {
+      pinInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") checkPin();
+        if (e.key === "Escape") closeModal();
+      });
+    }
+    if (modal) {
+      modal.addEventListener("click", function (e) {
+        if (e.target === modal) closeModal();
+      });
+    }
+  })();
 </script>
 </body>
 </html>
