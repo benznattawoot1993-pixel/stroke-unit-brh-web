@@ -1412,3 +1412,7 @@ header.nav .brand-emblem img.brand-logo {
     0 0 22px rgba(250, 204, 21, 0.55);
   z-index: 2;
 }
+  .sn-chip { padding:6px 12px;border-radius:999px;border:1px solid #3b5378;background:#132033;color:#e6eef8;font-size:13px;cursor:pointer; }
+  .sn-chip.pinned { border-color:#22d3ee;box-shadow:0 0 0 1px rgba(34,211,238,.25); }
+  .sn-chip.active { background:rgba(34,211,238,.2);border-color:#22d3ee;font-weight:600; }
+</style>
