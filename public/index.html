@@ -44,13 +44,17 @@
         <a href="#innovation">นวัตกรรม</a>
       </nav>
       <div class="nav-right">
-        <span class="status-pill" id="statusPill" data-state="connecting" role="status" aria-live="polite">
-          <span class="status-dot"></span><span id="statusText">กำลังเชื่อมต่อ Firestore…</span>
-        </span>
-        <button class="nav-toggle" id="navToggle" aria-label="เปิดเมนู" aria-expanded="false" aria-controls="navLinks">
-          <span></span><span></span><span></span>
-        </button>
-      </div>
+  <div class="weather-pill" id="weatherPill" aria-live="polite" title="สภาพอากาศ อ.เมืองบุรีรัมย์">
+    <span id="wxIcon">⛅</span>
+    <span id="wxTemp">--°C</span>
+    <span id="wxLabel">บุรีรัมย์</span>
+  </div>
+  <span class="status-pill" id="statusPill" data-state="connecting" role="status" aria-live="polite">
+    <span class="status-dot"></span><span id="statusText">กำลังเชื่อมต่อ Firestore...</span>
+  </span>
+  <button class="nav-toggle" id="navToggle" aria-label="เปิดเมนู" aria-expanded="false" aria-controls="navLinks">
+    <span></span><span></span><span></span><span></span>
+  </button>
     </div>
     <div class="announce" id="announceBar" hidden>
       <div class="container announce-inner"><span class="announce-tag">ประกาศ</span><span id="announceText"></span></div>
