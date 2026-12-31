@@ -292,7 +292,8 @@ if (sec) {
     if (!allDocs().length) { body.innerHTML = emptyState(); return; }
     const q = query.trim().toLowerCase();
     const list = sorted().filter((d) => (filter === "all" || d.category === filter) && (!q || (String(d.title) + " " + String(d.description || "")).toLowerCase().includes(q)));
-    body.innerHTML = list.length ? '<div class="doc-grid">' + list.map(card).join("") + '</div>' : '<div class="doc-noresult">ไม่พบเอกสารที่ตรงกับคำค้นหาหรือหมวดที่เลือก</div>';
+    body.innerHTML = list.length ? '<div class="doc-grid">' + list.map(card).join("") + '</div>' : '<div class="doc-noresult">ไม่พบเอกสารที่ตรงกับคำค้นหาหรือหมวดที่เลือก</
+    div>';renderWardCabinet3D(allDocs());
   }
 
   /* ---------- modal ---------- */
