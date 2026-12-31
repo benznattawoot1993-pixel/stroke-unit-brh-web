@@ -1156,6 +1156,78 @@
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', nudgeHeroVideo); else nudgeHeroVideo();
   })();
-  </script>
+  </script><script>
+// ==================== เอฟเฟกต์พิเศษ ส่งท้ายปีเก่า ต้อนรับปีใหม่ 2570 ====================
+(function initNewYear2570() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = now.getMonth() + 1;
+  const d = now.getDate();
+
+  const isEve = (y === 2026 && m === 12 && d === 31);
+  const isNewYear = (y === 2027 && m === 1 && (d === 1 || d === 2));
+  if (!isEve && !isNewYear) return;
+
+  const navRight = document.querySelector('.nav-right');
+  if (navRight && !document.getElementById('nyBadge')) {
+    const badge = document.createElement('span');
+    badge.id = 'nyBadge';
+    badge.style.cssText = 'display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;color:#fef08a;background:rgba(15,23,42,0.75);border:1px solid rgba(250,204,21,0.45);white-space:nowrap';
+    const updateText = () => {
+      const t = new Date();
+      const target = new Date('2027-01-01T00:00:00+07:00');
+      const diff = target - t;
+      if (diff <= 0) {
+        badge.textContent = '🎉 สวัสดีปีใหม่ 2570';
+      } else {
+        const hrs = Math.floor(diff / 3600000);
+        const mins = Math.floor((diff % 3600000) / 60000);
+        badge.textContent = `✨ อีก ${hrs} ชม. ${mins} น.`;
+      }
+    };
+    updateText();
+    setInterval(updateText, 30000);
+    navRight.prepend(badge);
+  }
+
+  const canvas = document.createElement('canvas');
+  canvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9999;';
+  document.body.appendChild(canvas);
+  const ctx = canvas.getContext('2d');
+  const resize = () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; };
+  resize();
+  window.addEventListener('resize', resize);
+
+  const colors = ['#facc15', '#fef08a', '#38bdf8', '#ffffff'];
+  const pieces = Array.from({ length: 45 }, () => ({
+    x: Math.random() * canvas.width,
+    y: -20 - Math.random() * canvas.height * 0.5,
+    r: 2.5 + Math.random() * 3.5,
+    vy: 1.5 + Math.random() * 2.2,
+    vx: (Math.random() - 0.5) * 1.2,
+    c: colors[Math.floor(Math.random() * colors.length)],
+    a: 0.75 + Math.random() * 0.25
+  }));
+
+  const start = performance.now();
+  function draw(t) {
+    const elapsed = t - start;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const fade = elapsed > 3200 ? Math.max(0, 1 - (elapsed - 3200) / 1000) : 1;
+    pieces.forEach(p => {
+      p.x += p.vx;
+      p.y += p.vy;
+      ctx.globalAlpha = p.a * fade;
+      ctx.fillStyle = p.c;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    if (elapsed < 4200) requestAnimationFrame(draw);
+    else { window.removeEventListener('resize', resize); canvas.remove(); }
+  }
+  requestAnimationFrame(draw);
+})();
+</script>
 </body>
 </html>
