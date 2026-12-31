@@ -192,7 +192,18 @@ if (sec) {
       '<div class="doc-count" id="docCount"></div></div>' +
     '<div class="doc-pills" role="tablist" id="docPills"></div>' +
     '<p class="doc-status" id="docStatus" role="status"></p>' +
-    '<div id="docBody"></div>' +
+   '<div id="docBody"></div>' +
+'<section id="wardCabinetSection" class="w3d-wrap">' +
+  '<div class="w3d-cols">' +
+    '<div id="w3dLeftCol" class="w3d-col"></div>' +
+    '<div id="w3dRightCol" class="w3d-col"></div>' +
+  '</div>' +
+  '<div class="w3d-panel">' +
+    '<h3 id="w3dActiveTitle"></h3>' +
+    '<div id="w3dActiveBody"></div>' +
+  '</div>' +
+'</section>' + 
+
     '<div class="doc-foot-hint"><span><b>สำหรับเจ้าหน้าที่:</b> เปิดดูบนมือถือหรือ iPad ได้ทันที และดาวน์โหลดไปพิมพ์ใช้ในวอร์ดได้</span><span>เพิ่ม / แก้ไข / ลบเอกสาร ได้เฉพาะ Admin</span></div>' +
   '</div>';
 
