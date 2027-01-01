@@ -1,0 +1,765 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>ส่งออกผล CPR • CPR RECORD / Nurse Notes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:Sarabun,'Noto Sans Thai',sans-serif;color:#fff;background:radial-gradient(1200px 800px at 20% 0%,#1b1650 0%,#0b0830 45%,#050418 100%);min-height:100vh;padding-bottom:120px}
+.top{display:flex;align-items:center;gap:14px;padding:14px 18px;border-bottom:1.5px solid rgba(34,230,255,.28);background:rgba(13,11,38,.85);position:sticky;top:0;z-index:20;backdrop-filter:blur(8px)}
+.ttl{font-size:24px;font-weight:700;line-height:1.15}
+.sub{font-size:14px;color:#9fb3d9}
+.brand{margin-left:auto;text-align:right}
+.brand .b1{font-size:16px;font-weight:800;color:#22E6FF;letter-spacing:2px;text-shadow:0 0 12px rgba(34,230,255,.6)}
+.brand .b2{font-size:12px;color:#9fb3d9}
+.demo{margin:12px 18px 0;padding:10px 14px;border-radius:14px;border:1.5px solid #FFC83D;background:rgba(255,200,61,.12);color:#FFE29A;font-size:15px;display:none}
+.demo.show{display:block}
+.err{margin:12px 18px 0;padding:10px 14px;border-radius:14px;border:1.5px solid #FF3B5C;background:rgba(255,59,92,.12);color:#ffb3c0;font-size:15px;display:none}
+.err.show{display:block}
+.wrap{padding:14px 18px 0;max-width:1400px;margin:0 auto}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mode{position:relative;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;background:rgba(13,11,38,.9);border:2px solid rgba(255,255,255,.12);cursor:pointer;text-align:left;color:#fff;font-family:inherit}
+.mode.on{border-color:#22E6FF;box-shadow:0 0 0 2px rgba(34,230,255,.25),0 0 26px rgba(34,230,255,.22);background:linear-gradient(135deg,rgba(28,36,96,.95),rgba(13,11,38,.95))}
+.mode .ic{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;flex:none;background:rgba(34,230,255,.12);border:1.5px solid rgba(34,230,255,.6)}
+.mode h3{margin:0;font-size:18px;font-weight:700;line-height:1.2}
+.mode p{margin:2px 0 0;font-size:13px;color:#aebde0;line-height:1.3}
+.radio{margin-left:auto;width:24px;height:24px;border-radius:50%;border:2.5px solid rgba(255,255,255,.35);flex:none}
+.mode.on .radio{border-color:#22E6FF;background:radial-gradient(circle,#22E6FF 0 6px,transparent 7px)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px;padding:10px 14px;border-radius:16px;background:rgba(13,11,38,.8);border:1.5px solid rgba(255,255,255,.1)}
+.tools .lbl{font-weight:700;color:#cfe0ff;margin-right:4px}
+.adj{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:#c9d4ee}
+.adj button{width:34px;height:34px;border-radius:10px;border:1.5px solid rgba(34,230,255,.5);background:rgba(34,230,255,.1);color:#22E6FF;font-size:20px;font-weight:700;cursor:pointer;font-family:inherit}
+.adj .val{min-width:44px;text-align:center;font-variant-numeric:tabular-nums;color:#fff;font-weight:600}
+.reset{margin-left:auto;padding:7px 14px;border-radius:12px;border:1.5px solid rgba(255,255,255,.25);background:transparent;color:#c9d4ee;cursor:pointer;font-family:inherit;font-size:14px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.chip{font-size:14px;padding:6px 14px;border-radius:30px;border:1.5px solid rgba(255,255,255,.25);color:#c9d4ee;font-weight:600;background:transparent;cursor:pointer;font-family:inherit}
+.chip.on{border-color:#39FF88;color:#39FF88;background:rgba(57,255,136,.12);box-shadow:0 0 12px rgba(57,255,136,.25)}
+.chip.auto{border-color:#FFC83D;color:#FFC83D;background:rgba(255,200,61,.1);cursor:default}
+.stage{margin-top:14px;display:flex;justify-content:center;background:#15133a;border-radius:18px;padding:14px;border:1.5px solid rgba(255,255,255,.1)}
+.frame{position:relative;width:100%;max-width:820px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.55);background:#fff}
+.frame canvas{display:block;width:100%;height:auto}
+.hint{margin:10px 4px 0;font-size:13px;color:#8fa2c9;text-align:center}
+.privacy{margin:6px 4px 0;font-size:13px;color:#7fe7a8;text-align:center}
+.bottom{position:fixed;left:0;right:0;bottom:0;display:flex;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(8,6,26,.96);border-top:1.5px solid rgba(34,230,255,.25);z-index:30}
+.btn{flex:1;min-height:64px;border-radius:18px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:18px;font-weight:700;border:none;cursor:pointer;font-family:inherit;padding:6px 8px}
+.btn .col{display:flex;flex-direction:column;line-height:1.15;text-align:left}
+.btn small{display:block;font-size:12px;font-weight:500;opacity:.85}
+.b-img{background:linear-gradient(180deg,#5ff0ff,#0fb6d6);color:#02202a;box-shadow:0 8px 26px rgba(34,230,255,.35)}
+.b-pdf{background:linear-gradient(180deg,#8CCBFF,#0B4FD6);color:#fff}
+.b-copy{background:rgba(255,255,255,.06);border:2px solid #39FF88;color:#39FF88}
+.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:#0f2a1c;border:1.5px solid #39FF88;color:#b9ffd6;padding:10px 18px;border-radius:14px;font-size:15px;display:none;z-index:40;max-width:90vw}
+.toast.show{display:block}
+#printArea{display:none}
+@media (max-width:720px){
+  .modes{grid-template-columns:1fr}
+  .mode p{font-size:12px}
+  .btn{font-size:14px;min-height:60px}
+  .btn .ico{display:none}
+  .ttl{font-size:20px}
+}
+@media print{
+  @page{size:A4 portrait;margin:0}
+  html,body{width:210mm;height:297mm;background:#fff!important;padding:0!important;margin:0!important;overflow:hidden}
+  body>*{display:none!important}
+  #printArea{display:block!important;position:absolute;left:0;top:0;width:210mm;height:297mm;margin:0;padding:0;overflow:hidden}
+  #printArea img{display:block;width:210mm;height:297mm;object-fit:fill}
+}
+</style>
+</head>
+<body>
+<div class="top">
+  <div><div class="ttl">ส่งออกผล CPR</div><div class="sub">หน้าส่งออกโดยเฉพาะ • เลือกเอกสาร แล้วเลือกรูปแบบไฟล์</div></div>
+  <div class="brand"><div class="b1">STROKE CODE BLUE</div><div class="b2">CPR LOG</div></div>
+</div>
+<div class="demo" id="demo">โหมดตัวอย่าง (Demo) • หน้านี้ยังไม่ได้รับข้อมูลจากแอป จึงแสดงข้อมูลตัวอย่างให้ลองใช้งาน ข้อมูลจริงจะมาจากปุ่มส่งออกในแอป CPR</div>
+<div class="err" id="err"></div>
+<div class="wrap">
+  <div class="modes">
+    <button class="mode on" id="modeForm" type="button">
+      <div class="ic">📄</div>
+      <div><h3>แบบฟอร์ม CPR RECORD โรงพยาบาล</h3><p>ลงข้อมูลที่บันทึกไว้ลงช่องในใบฟอร์มอัตโนมัติ • ช่องที่ไม่มีข้อมูลเว้นว่างไว้</p></div>
+      <div class="radio"></div>
+    </button>
+    <button class="mode" id="modeNote" type="button">
+      <div class="ic" style="background:rgba(192,132,252,.15);border-color:#C084FC">📝</div>
+      <div><h3>Nurse Notes หลังทำ CPR</h3><p>Focus Charting ตามมาตรฐาน ACLS • เลือกเทมเพลตกิจกรรมให้ตรงกับเคส</p></div>
+      <div class="radio"></div>
+    </button>
+  </div>
+
+  <div class="chips" id="chips" style="display:none"></div>
+
+  <div class="tools">
+    <span class="lbl">ปรับเลย์เอาต์</span>
+    <span class="adj">ขนาดตัวอักษร <button type="button" data-adj="fs" data-d="-1">−</button><span class="val" id="vFs">100%</span><button type="button" data-adj="fs" data-d="1">+</button></span>
+    <span class="adj">เลื่อนซ้าย-ขวา <button type="button" data-adj="dx" data-d="-1">−</button><span class="val" id="vDx">0</span><button type="button" data-adj="dx" data-d="1">+</button></span>
+    <span class="adj">เลื่อนขึ้น-ลง <button type="button" data-adj="dy" data-d="-1">−</button><span class="val" id="vDy">0</span><button type="button" data-adj="dy" data-d="1">+</button></span>
+    <button class="reset" type="button" id="resetAdj">คืนค่าเดิม</button>
+  </div>
+
+  <div class="stage"><div class="frame"><canvas id="view" width="2480" height="3508"></canvas></div></div>
+  <div class="hint">หมึกสีน้ำเงิน • เติมเฉพาะข้อมูลที่แอปบันทึกจริง • ปรับเลย์เอาต์ได้ก่อนพิมพ์หรือบันทึก</div>
+  <div class="privacy">🔒 ข้อมูลผู้ป่วยอยู่ในลิงก์ส่วนท้าย (#) เท่านั้น ไม่ถูกส่งหรือเก็บบนเซิร์ฟเวอร์</div>
+</div>
+
+<div class="bottom">
+  <button class="btn b-img" id="btnPng" type="button"><span class="ico" style="font-size:26px">🖼️</span><span class="col">บันทึกเป็นไฟล์ภาพ (PNG)<small>ไฟล์ภาพคมชัด • บันทึกลงเครื่อง / ส่ง LINE</small></span></button>
+  <button class="btn b-pdf" id="btnPdf" type="button"><span class="ico" style="font-size:26px">🖨️</span><span class="col">พิมพ์ / บันทึก PDF (A4)<small>ขนาด A4 ตามแบบฟอร์ม</small></span></button>
+  <button class="btn b-copy" id="btnCopy" type="button"><span class="ico" style="font-size:26px">📋</span><span class="col">คัดลอกข้อความลง HIS<small>ข้อความ Nurse Note สำหรับวางในระบบ</small></span></button>
+</div>
+<div class="toast" id="toast"></div>
+<div id="printArea"></div>
+
+<script>
+(function(){
+'use strict';
+var W = 2480, H = 3508;
+var TEMPLATE = 'assets/cpr/cpr_form_template.png';
+var INK = '#0F3D7A';
+
+// ---------------- data ----------------
+var DEMO = {
+  date: '28/12/2569', start: '09:15', end: '09:24', outcome: 'ROSC', firstRhythm: 'VF',
+  adrenalineCount: 3, shockCount: 2, otherDrugs: '',
+  timeline: [
+    '00:00 (09:15:00) เริ่ม CPR • เริ่มจับเวลา',
+    '00:00 (09:15:02) ECG: VF',
+    '01:00 (09:16:00) Procedure: Defibrillation 200 J',
+    '01:05 (09:16:05) Adrenaline 1 mg IV ครั้งที่ 1',
+    '02:00 (09:17:00) Procedure: Intubation ETT #7.5',
+    '04:00 (09:19:00) Procedure: Defibrillation 200 J',
+    '04:05 (09:19:05) Adrenaline 1 mg IV ครั้งที่ 2',
+    '05:00 (09:20:00) Check rhythm: PEA (ครั้งที่ 1)',
+    '07:00 (09:22:00) Adrenaline 1 mg IV ครั้งที่ 3',
+    '07:10 (09:22:10) Amiodarone 300 mg IV (dose 1)',
+    '09:00 (09:24:00) ROSC • คลำชีพจรได้ หยุด CPR',
+    '09:00 (09:24:05) ECG: Sinus'
+  ]
+};
+
+function b64urlDecode(s){
+  s = s.replace(/-/g,'+').replace(/_/g,'/');
+  while (s.length % 4) s += '=';
+  var bin = atob(s);
+  var bytes = new Uint8Array(bin.length);
+  for (var i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder('utf-8').decode(bytes);
+}
+function readHash(){
+  var h = window.location.hash || '';
+  if (h.charAt(0) === '#') h = h.slice(1);
+  var m = /(?:^|&)data=([^&]*)/.exec(h);
+  var tab = /(?:^|&)tab=(form|note)/.exec(h);
+  var out = {data:null, demo:false, tab: tab ? tab[1] : null, error:null};
+  if (!m || !m[1]) { out.data = DEMO; out.demo = true; return out; }
+  try {
+    var raw = m[1];
+    try { raw = decodeURIComponent(raw); } catch(e) {}
+    var obj = JSON.parse(b64urlDecode(raw));
+    if (!obj || typeof obj !== 'object') throw new Error('bad');
+    out.data = obj;
+    if (!out.tab && (obj.tab === 'note' || obj.tab === 'form')) out.tab = obj.tab;
+  } catch(e) {
+    out.data = DEMO; out.demo = true;
+    out.error = 'อ่านข้อมูลจากลิงก์ไม่ได้ จึงแสดงข้อมูลตัวอย่างแทน';
+  }
+  return out;
+}
+
+function str(v){ return (v === null || v === undefined) ? '' : String(v).trim(); }
+function num(v){ if (v === null || v === undefined || v === '') return null; var n = Number(v); return isFinite(n) ? n : null; }
+
+// ---------------- timeline parsing ----------------
+var TIME_RE = /\b(\d{1,2}):(\d{2})(?::(\d{2}))?\b/;
+function hhmm(h, m){ return (h.length < 2 ? '0'+h : h) + ':' + m; }
+function parseLine(line){
+  var s = str(line);
+  if (!s) return null;
+  if (/^สรุป CCF/.test(s)) return null;
+  var time = '';
+  var paren = /\((\d{1,2}):(\d{2})(?::(\d{2}))?\)/.exec(s);
+  if (paren) { time = hhmm(paren[1], paren[2]); s = (s.slice(0, paren.index) + ' ' + s.slice(paren.index + paren[0].length)); }
+  // drop leading elapsed timer "mm:ss" / "h:mm:ss" when clock was in parentheses, or always drop a leading elapsed if followed by text and a clock exists
+  s = s.replace(/^\s*\d{1,2}:\d{2}(?::\d{2})?\s*/, function(mm){ if (!time) { var p = mm.trim().split(':'); time = p.length === 3 ? '' : hhmm(p[0], p[1]); if (p.length === 3) time = hhmm(p[1], p[2]); } return ' '; });
+  if (!time) {
+    var end = /(\d{1,2}):(\d{2})(?::\d{2})?\s*(?:น\.)?\s*$/.exec(s);
+    if (end) { time = hhmm(end[1], end[2]); s = s.slice(0, end.index); }
+  }
+  s = s.replace(/\s+/g, ' ').replace(/^[\s•\-:]+|[\s•\-:]+$/g, '').trim();
+  // leading rhythm token e.g. "VF เริ่ม CPR"
+  var lead = /^(VF|pVT|VT|PEA|Asystole|Sinus)\b\s*(.*)$/i.exec(s);
+  var rhythm = '';
+  if (lead) { rhythm = normRhythm(lead[1]); if (lead[2]) s = lead[2]; }
+  return {time: time, text: s, rhythm: rhythm};
+}
+function normRhythm(r){
+  r = str(r);
+  var l = r.toLowerCase();
+  if (l === 'vf') return 'VF';
+  if (l === 'pvt' || l === 'vt') return 'pVT';
+  if (l === 'pea') return 'PEA';
+  if (l === 'asystole') return 'Asystole';
+  if (l === 'sinus') return 'Sinus';
+  return r;
+}
+function rhythmOf(ev){
+  if (ev.rhythm) return ev.rhythm;
+  var t = ev.text;
+  var m = /(?:ECG|EKG|rhythm|จังหวะ)\s*[:：]?\s*(VF|pVT|VT|PEA|Asystole|Sinus)\b/i.exec(t);
+  if (m) return normRhythm(m[1]);
+  if (/^(VF|pVT|PEA|Asystole|Sinus)$/i.test(t)) return normRhythm(t);
+  return '';
+}
+function isAdrenalineDose(t){
+  return /adrenaline|อะดรีนาลีน|epinephrine/i.test(t) && !/ตั้งเตือน|ถึงเวลา|เตือน/.test(t);
+}
+function isShock(t){ return /defibrillation|defib|shock|ช็อก|cardioversion/i.test(t); }
+function joulesOf(t){ var m = /(\d+(?:\.\d+)?)\s*(?:J\b|joules?|จูล)/i.exec(t); return m ? m[1] + ' J' : ''; }
+
+function buildModel(d){
+  var lines = Array.isArray(d.timeline) ? d.timeline : (typeof d.timeline === 'string' ? d.timeline.split(/\r?\n/) : []);
+  var evs = [];
+  lines.forEach(function(l){ var e = parseLine(l); if (e && (e.text || e.rhythm)) evs.push(e); });
+  // chronological? if clock goes backwards across midnight ignore; if most steps go backwards, reverse
+  var mins = evs.map(function(e){ if (!e.time) return null; var p = e.time.split(':'); return (+p[0]) * 60 + (+p[1]); });
+  var back = 0, fwd = 0;
+  for (var i = 1; i < mins.length; i++) { if (mins[i] === null || mins[i-1] === null) continue; var diff = mins[i] - mins[i-1]; if (diff < -600) diff += 1440; if (diff < 0) back++; else if (diff > 0) fwd++; }
+  if (back > fwd) evs.reverse();
+
+  var start = str(d.start), end = str(d.end);
+  var firstRhythm = normRhythm(d.firstRhythm);
+  var adr = [], shocks = [], drugs = [], rows = [];
+  var lastRhythm = '';
+  var outcome = str(d.outcome);
+  // rhythm recorded at the same minute applies to rows of that minute (e.g. ROSC then ECG: Sinus)
+  var rhythmAt = {};
+  evs.forEach(function(e){
+    var t = e.text;
+    var r = rhythmOf(e);
+    if (r) { lastRhythm = r; if (!firstRhythm) firstRhythm = r; }
+    if (!start && /เริ่ม CPR/.test(t) && !/ต่อ/.test(t) && e.time) start = e.time;
+    if (/ROSC/i.test(t) && !outcome) outcome = 'ROSC';
+    if (/เสียชีวิต|death|dead|ยุติการช่วยฟื้น/i.test(t) && !outcome) outcome = 'Dead';
+    if (isAdrenalineDose(t)) { adr.push(e.time); if (r && e.time) rhythmAt[e.time] = r; return; }
+    if (r && e.time) rhythmAt[e.time] = r;
+    if (/ตั้งเตือน|ถึงเวลาให้ยา/.test(t)) return;
+    var row = {time: e.time, ekg: r || lastRhythm, text: t, defib: ''};
+    if (/^ECG\s*[:：]/i.test(t) && r) row.text = 'ECG: ' + r;
+    if (isShock(t)) { shocks.push(e); row.defib = joulesOf(t); var n = shocks.length; if (!/ครั้งที่/.test(t)) row.text = t + ' (ครั้งที่ ' + n + ')'; }
+    if (/^Drug\s*:/i.test(t) || /amiodarone/i.test(t)) { drugs.push(t.replace(/^Drug\s*:\s*/i, '')); }
+    if (/^Drug\s*:/i.test(row.text)) row.text = row.text.replace(/^Drug\s*:\s*/i, 'Drug: ');
+    rows.push(row);
+  });
+  rows.forEach(function(row){ if (row.time && rhythmAt[row.time]) row.ekg = rhythmAt[row.time]; });
+  // rows before the first recorded rhythm take the first rhythm (e.g. เริ่ม CPR before ECG: VF)
+  var firstSeen = '';
+  for (var q = 0; q < rows.length; q++) { if (rows[q].ekg) { firstSeen = rows[q].ekg; break; } }
+  if (!firstSeen) firstSeen = firstRhythm;
+  for (var q2 = 0; q2 < rows.length && !rows[q2].ekg; q2++) { rows[q2].ekg = firstSeen; }
+  if (!firstRhythm && firstSeen) firstRhythm = firstSeen;
+  if (!end) {
+    for (var k = evs.length - 1; k >= 0; k--) { if (/ROSC|หยุด CPR|เสียชีวิต/i.test(evs[k].text) && evs[k].time) { end = evs[k].time; break; } }
+  }
+  var adrCount = num(d.adrenalineCount); if (adrCount === null && adr.length) adrCount = adr.length;
+  var shockCount = num(d.shockCount); if (shockCount === null && shocks.length) shockCount = shocks.length;
+  var other = str(d.otherDrugs);
+  if (!other && drugs.length) { var seen = {}; other = drugs.filter(function(x){ if (seen[x]) return false; seen[x] = 1; return true; }).join(', '); }
+  var total = null;
+  if (start && end) {
+    var a = start.split(':'), b = end.split(':');
+    var dm = ((+b[0]) * 60 + (+b[1])) - ((+a[0]) * 60 + (+a[1]));
+    if (dm < 0) dm += 1440;
+    total = dm;
+  }
+  var o = outcome.toLowerCase();
+  var outcomeKey = /rosc/.test(o) ? 'rosc' : (/dead|death|เสียชีวิต|expire/.test(o) ? 'dead' : '');
+  return {
+    date: str(d.date), start: start, end: end, outcome: outcome, outcomeKey: outcomeKey,
+    firstRhythm: firstRhythm, lastRhythm: lastRhythm || firstRhythm,
+    adr: adr, adrCount: adrCount, shockCount: shockCount, otherDrugs: other, total: total,
+    rows: rows, events: evs,
+    patientName: str(d.patientName), age: str(d.age), sex: str(d.sex), ward: str(d.ward), bed: str(d.bed), hn: str(d.hn), an: str(d.an),
+    chips: Array.isArray(d.chips) ? d.chips : null
+  };
+}
+
+// ---------------- CPR RECORD form ----------------
+var ROWS = [918,998,1077.5,1157.5,1237.5,1316.5,1396.5,1476.5,1555.5,1635.5,1715.5,1794.5,1874.5,1954.5,2033.5,2113.5];
+var templateImg = null;
+function loadTemplate(){
+  return new Promise(function(res, rej){
+    if (templateImg) return res(templateImg);
+    var im = new Image();
+    im.onload = function(){ templateImg = im; res(im); };
+    im.onerror = rej;
+    im.src = TEMPLATE;
+  });
+}
+function drawCheck(ctx, x1, y1, x2, y2){
+  var w = x2 - x1, h = y2 - y1, cx = (x1 + x2) / 2, cy = (y1 + y2) / 2;
+  var s = Math.max(w, h) * 1.25 / 40;
+  ctx.save();
+  ctx.translate(cx, cy - h * 0.06);
+  ctx.scale(s, s);
+  ctx.beginPath();
+  ctx.moveTo(7 - 20, 21 - 20); ctx.lineTo(16 - 20, 31 - 20); ctx.lineTo(34 - 20, 8 - 20);
+  ctx.strokeStyle = INK; ctx.lineWidth = 5.2; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.stroke();
+  ctx.restore();
+}
+// cls: u = centered, baseline at y; ul = left, baseline at y; c = centered middle; l = left middle
+function drawText(ctx, x, y, text, cls, size, maxW){
+  if (text === null || text === undefined || text === '') return;
+  text = String(text);
+  var fs = size;
+  ctx.font = '600 ' + fs + 'px Sarabun, "Noto Sans Thai", sans-serif';
+  if (maxW) { while (fs > 18 && ctx.measureText(text).width > maxW) { fs -= 1; ctx.font = '600 ' + fs + 'px Sarabun, "Noto Sans Thai", sans-serif'; } }
+  ctx.fillStyle = INK;
+  ctx.textAlign = (cls === 'u' || cls === 'c') ? 'center' : 'left';
+  ctx.textBaseline = (cls === 'u' || cls === 'ul') ? 'alphabetic' : 'middle';
+  // canvas alphabetic baseline sits slightly lower than CSS baseline box; nudge up to match preview
+  var yy = (cls === 'u' || cls === 'ul') ? y - fs * 0.02 : y + fs * 0.04;
+  ctx.fillText(text, x, yy);
+}
+
+function renderForm(canvas, M, adj){
+  var ctx = canvas.getContext('2d');
+  canvas.width = W; canvas.height = H;
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+  if (templateImg) ctx.drawImage(templateImg, 0, 0, W, H);
+  var fs = adj.fs;
+  ctx.save();
+  ctx.translate(adj.dx, adj.dy);
+  function t(x, y, text, cls, size, maxW){ drawText(ctx, x, y, text, cls, size * fs, maxW); }
+
+  // Header
+  var dt = [M.date, M.start].filter(Boolean).join(' ');
+  t(392, 265, dt, 'ul', 36, 290);
+  t(998, 264, M.start, 'u', 46, 180);
+
+  // BLS
+  if (M.start || M.rows.some(function(r){ return /เริ่ม CPR/.test(r.text); })) {
+    drawCheck(ctx, 484, 457, 513, 486);
+    t(774, 484, M.start, 'u', 42, 380);
+  }
+  // ECG
+  t(2146, 471, M.firstRhythm, 'u', 44, 320);
+
+  // Main table
+  var rows = M.rows;
+  var maxRows = ROWS.length - 1;
+  var shown = rows;
+  if (rows.length > maxRows) {
+    shown = rows.slice(0, maxRows - 1);
+    var rest = rows.slice(maxRows - 1).map(function(r){ return (r.time ? r.time + ' ' : '') + r.text; }).join(' | ');
+    shown.push({time: '', ekg: '', text: 'ต่อ: ' + rest, defib: ''});
+  }
+  shown.forEach(function(r, i){
+    var cy = (ROWS[i] + ROWS[i + 1]) / 2;
+    t(249, cy, r.time, 'c', 42);
+    t(499, cy, r.ekg, 'c', 42, 270);
+    t(672, cy, r.text, 'l', 42, 850);
+    t(1692, cy, r.defib, 'c', 42, 290);
+  });
+  M.adr.slice(0, 14).forEach(function(a, i){
+    var uy = 974.5 + (ROWS[i + 1] - ROWS[1]);
+    t(2201, uy - 4, a, 'u', 42, 220);
+  });
+
+  // CPR REPORT SUMMARY
+  t(557, 2297, M.start, 'u', 44, 200);
+  t(886, 2297, M.end, 'u', 44, 200);
+  if (M.total !== null) t(352, 2393, String(M.total), 'u', 44, 160);
+  if (M.outcomeKey === 'rosc') drawCheck(ctx, 344, 2460, 373, 2489);
+  if (M.outcomeKey === 'dead') drawCheck(ctx, 517, 2460, 546, 2489);
+  if (M.shockCount !== null) t(342, 2583, String(M.shockCount), 'u', 44, 150);
+  if (M.adrCount !== null) t(514, 2677, String(M.adrCount), 'u', 44, 150);
+  t(290, 2771, M.otherDrugs, 'ul', 42, 830);
+
+  // Footer patient info only if supplied
+  t(300, 3236, M.patientName, 'ul', 40, 900);
+  t(1330, 3236, M.age, 'ul', 40, 300);
+  t(1640, 3236, [M.ward, M.hn].filter(Boolean).join(' / '), 'ul', 40, 680);
+  t(260, 3332, M.an, 'ul', 40, 600);
+  ctx.restore();
+}
+
+// ---------------- Nurse Notes ----------------
+var CHIPS = [
+  {id:'vf', label:'VF / pVT (Shockable)'},
+  {id:'pea', label:'PEA / Asystole'},
+  {id:'rosc', label:'ROSC • Post-cardiac arrest care'},
+  {id:'dead', label:'เสียชีวิต'},
+  {id:'intub', label:'Intubation'},
+  {id:'amio', label:'Amiodarone'}
+];
+function autoChips(M){
+  var on = {};
+  var fr = (M.firstRhythm || '').toLowerCase();
+  if (fr === 'vf' || fr === 'pvt') on.vf = true;
+  if (fr === 'pea' || fr === 'asystole') on.pea = true;
+  if (M.outcomeKey === 'rosc') on.rosc = true;
+  if (M.outcomeKey === 'dead') on.dead = true;
+  var all = M.events.map(function(e){ return e.text; }).join(' ');
+  if (/intubation|ett/i.test(all)) on.intub = true;
+  if (/amiodarone/i.test(all) || /amiodarone/i.test(M.otherDrugs)) on.amio = true;
+  return on;
+}
+function noteContent(M, on){
+  var F = [], A = [], R = [];
+  F.push({b:true, t:'Focus: Cardiac arrest'});
+  var dl = [M.date, M.start ? 'เวลา ' + M.start + ' น.' : ''].filter(Boolean).join(' ');
+  if (dl) F.push({t: dl});
+  if (M.start) F.push({t: 'เริ่ม CPR เวลา ' + M.start + ' น.'});
+  if (M.firstRhythm) {
+    var tag = /^(VF|pVT)$/.test(M.firstRhythm) ? ' (Shockable rhythm)' : (/^(PEA|Asystole)$/.test(M.firstRhythm) ? ' (Non-shockable rhythm)' : '');
+    F.push({t: ''});
+    F.push({t: 'Monitor EKG แรกรับ: ' + M.firstRhythm + tag});
+  }
+  F.push({t: ''});
+  F.push({t: 'ปัญหา: ภาวะหัวใจหยุดเต้น ต้องได้รับการช่วยฟื้นคืนชีพทันที', b:true});
+
+  var n = 1;
+  A.push({t: (n++) + ') High-quality CPR: กดหน้าอก 100–120 ครั้ง/นาที ลึก 5–6 ซม. ปล่อยให้อกคืนตัวเต็มที่ สลับผู้กดทุก 2 นาที ติด monitor/defibrillator'});
+  if (on.vf) {
+    A.push({t: (n++) + ') VF/pVT: Defibrillation โดยเร็วที่สุด ทำ CPR ต่อทันที 2 นาทีหลังช็อก ตรวจ rhythm/ชีพจรทุก 2 นาที'});
+  }
+  if (on.pea) {
+    A.push({t: (n++) + ') PEA/Asystole: ทำ CPR ต่อเนื่อง ตรวจหาและแก้ไขสาเหตุที่รักษาได้ (Hs & Ts) ตรวจ rhythm ทุก 2 นาที'});
+  }
+  if (M.adrCount !== null || on.vf || on.pea) {
+    A.push({t: (n++) + ') ให้ Adrenaline 1 mg IV ทุก 3–5 นาที' + (M.adrCount !== null ? ' (ให้แล้ว ' + M.adrCount + ' ครั้ง)' : '')});
+  }
+  if (on.amio) A.push({t: (n++) + ') ให้ Amiodarone IV ตามแผนการรักษา เมื่อ VF/pVT ไม่ตอบสนองต่อการช็อก'});
+  if (on.intub) {
+    var it = M.events.filter(function(e){ return /intubation|ett/i.test(e.text); })[0];
+    A.push({t: (n++) + ') Airway: ' + (it ? it.text.replace(/^Procedure:\s*/i, '') + (it.time ? ' เวลา ' + it.time + ' น.' : '') : 'ใส่ท่อช่วยหายใจ (Intubation)') + ' ดูแลทางเดินหายใจและช่วยหายใจ'});
+  }
+  if (M.events.length) {
+    A.push({t: (n++) + ') บันทึกเหตุการณ์จากแอป:'});
+    M.events.forEach(function(e){
+      var tx = e.text.replace(/^Procedure:\s*/i, '').replace(/^Drug:\s*/i, '');
+      A.push({t: '   - ' + (e.time ? e.time + ' ' : '') + tx, sub:true});
+    });
+  }
+
+  if (M.outcomeKey === 'rosc') R.push({t:'ผลการช่วยฟื้นคืนชีพ: ROSC' + (M.end ? ' เวลา ' + M.end + ' น.' : ''), b:true});
+  else if (M.outcomeKey === 'dead') R.push({t:'ผลการช่วยฟื้นคืนชีพ: ไม่กลับมามีชีพจร (เสียชีวิต)' + (M.end ? ' เวลา ' + M.end + ' น.' : ''), b:true});
+  else if (M.end) R.push({t:'สิ้นสุดการบันทึก CPR เวลา ' + M.end + ' น.', b:true});
+  if (M.total !== null) R.push({t:'ระยะเวลา CPR รวม ' + M.total + ' นาที'});
+  if (M.adrCount !== null) R.push({t:'ให้ Adrenaline ' + M.adrCount + ' ครั้ง'});
+  if (M.shockCount !== null) R.push({t:'ช็อกไฟฟ้า ' + M.shockCount + ' ครั้ง'});
+  if (M.otherDrugs) R.push({t:'ยาอื่น ๆ: ' + M.otherDrugs});
+  if (M.lastRhythm) R.push({t:'EKG ล่าสุด: ' + M.lastRhythm});
+  if (on.rosc) {
+    R.push({t:''});
+    R.push({t:'แผน: Post-cardiac arrest care ตามแผนการรักษา', b:true});
+    ['- Monitor EKG, BP, SpO2 ต่อเนื่อง','- ดูแล airway / การหายใจ และ ETT','- ประเมินสัญญาณชีพและระบบประสาทต่อเนื่อง รายงานแพทย์เมื่อผิดปกติ','- ควบคุมระดับน้ำตาลตามแผนการรักษา','- ควบคุมอุณหภูมิ หลีกเลี่ยงไข้ ตามแผนการรักษา'].forEach(function(s){ R.push({t:s}); });
+  }
+  if (on.dead) {
+    R.push({t:''});
+    R.push({t:'การดูแลหลังเสียชีวิต', b:true});
+    ['- แพทย์แจ้งผลการรักษาแก่ญาติ','- ดูแลด้านจิตใจและให้ข้อมูลแก่ญาติ','- ดูแลศพตามมาตรฐานและบันทึกเวลาเสียชีวิต'].forEach(function(s){ R.push({t:s}); });
+  }
+  return {F:F, A:A, R:R};
+}
+function wrapText(ctx, text, maxW){
+  if (text === '') return [''];
+  if (ctx.measureText(text).width <= maxW) return [text];
+  var words;
+  try {
+    if (window.Intl && Intl.Segmenter) {
+      var seg = new Intl.Segmenter('th', {granularity:'word'});
+      words = Array.from(seg.segment(text)).map(function(x){ return x.segment; });
+    }
+  } catch(e) { words = null; }
+  if (!words) words = text.split(/(\s+)/);
+  var out = [], line = '';
+  function chars(tok){
+    // fallback: never split before Thai combining marks / following vowels
+    var parts = tok.match(/.?[\u0E30\u0E31\u0E33-\u0E3A\u0E47-\u0E4E]*/g) || [tok];
+    parts.forEach(function(ch){
+      if (!ch) return;
+      if (ctx.measureText(line + ch).width > maxW && line) { out.push(line); line = ''; }
+      line += ch;
+    });
+  }
+  words.forEach(function(tok){
+    if (ctx.measureText(line + tok).width <= maxW) { line += tok; return; }
+    if (line.trim()) { out.push(line.replace(/\s+$/, '')); line = ''; }
+    if (/^\s+$/.test(tok)) return;
+    if (ctx.measureText(tok).width <= maxW) { line = tok; } else { chars(tok); }
+  });
+  if (line) out.push(line);
+  return out.length ? out : [''];
+}
+function renderNote(canvas, M, on, adj){
+  var ctx = canvas.getContext('2d');
+  canvas.width = W; canvas.height = H;
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+  var C = noteContent(M, on);
+  var base = 40 * adj.fs;
+  var L = 150, Rr = W - 150;
+  var top = 170;
+  ctx.save();
+  ctx.translate(adj.dx, adj.dy);
+  ctx.fillStyle = '#111';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  ctx.font = '700 ' + (base * 1.6) + 'px Sarabun, "Noto Sans Thai", sans-serif';
+  ctx.fillText('โรงพยาบาลบุรีรัมย์', W / 2, top + 60);
+  ctx.font = '600 ' + (base * 1.2) + 'px Sarabun, "Noto Sans Thai", sans-serif';
+  ctx.fillText('บันทึกทางการพยาบาล (Nurse Note) – การช่วยฟื้นคืนชีพ (CPR)', W / 2, top + 130);
+
+  // meta box
+  var my = top + 180, mh = 190;
+  ctx.strokeStyle = '#333'; ctx.lineWidth = 3;
+  ctx.strokeRect(L, my, Rr - L, mh);
+  ctx.textAlign = 'left';
+  ctx.font = '400 ' + base + 'px Sarabun, "Noto Sans Thai", sans-serif';
+  var cols = [L + 30, L + 1000, L + 1600];
+  var r1 = my + 75, r2 = my + 150;
+  function meta(x, y, label, val, lineW){
+    ctx.font = '400 ' + base + 'px Sarabun, "Noto Sans Thai", sans-serif';
+    ctx.fillText(label, x, y);
+    var lw = ctx.measureText(label).width;
+    if (lineW) { ctx.beginPath(); ctx.moveTo(x + lw + 10, y + 10); ctx.lineTo(x + lw + 10 + lineW, y + 10); ctx.strokeStyle = '#777'; ctx.lineWidth = 2; ctx.stroke(); }
+    if (val) { ctx.font = '600 ' + base + 'px Sarabun, "Noto Sans Thai", sans-serif'; ctx.fillStyle = INK; ctx.fillText(val, x + lw + 20, y); ctx.fillStyle = '#111'; }
+  }
+  meta(cols[0], r1, 'ชื่อ-สกุล:', M.patientName, 620);
+  meta(cols[1], r1, 'อายุ:', M.age, 200);
+  meta(cols[2], r1, 'เพศ:', M.sex, 200);
+  meta(cols[0], r2, 'หอผู้ป่วย:', M.ward, 560);
+  meta(cols[1], r2, 'เตียง:', M.bed, 220);
+  meta(cols[2], r2, 'วันที่: ', M.date, 0);
+
+  // table
+  var ty = my + mh + 30;
+  var bottom = H - 330;
+  var headH = 90;
+  var xs = [L, L + (Rr - L) * 0.25, L + (Rr - L) * 0.66, Rr];
+  var pad = 22, lh = base * 1.38;
+
+  // shrink font if overflow
+  var scale = 1;
+  function layout(sz){
+    ctx.font = '400 ' + sz + 'px Sarabun, "Noto Sans Thai", sans-serif';
+    var colsL = [C.F, C.A, C.R].map(function(col, ci){
+      var maxW = xs[ci + 1] - xs[ci] - pad * 2;
+      var lines = [];
+      col.forEach(function(p){
+        ctx.font = (p.b ? '700 ' : '400 ') + sz + 'px Sarabun, "Noto Sans Thai", sans-serif';
+        wrapText(ctx, p.t, maxW).forEach(function(w){ lines.push({t:w, b:p.b}); });
+      });
+      return lines;
+    });
+    return colsL;
+  }
+  var sz = base, colsL, need;
+  for (var k = 0; k < 30; k++) {
+    colsL = layout(sz);
+    var maxLines = Math.max(colsL[0].length, colsL[1].length, colsL[2].length);
+    need = maxLines * sz * 1.38 + pad * 2;
+    if (ty + headH + need <= bottom) break;
+    sz -= 1.5;
+  }
+  lh = sz * 1.38;
+  var tableBottom = Math.max(bottom, ty + headH + need);
+  if (tableBottom > H - 250) tableBottom = H - 250;
+  ctx.fillStyle = '#e6e9ef';
+  ctx.fillRect(L, ty, Rr - L, headH);
+  ctx.strokeStyle = '#333'; ctx.lineWidth = 3;
+  ctx.strokeRect(L, ty, Rr - L, tableBottom - ty);
+  ctx.beginPath();
+  ctx.moveTo(L, ty + headH); ctx.lineTo(Rr, ty + headH);
+  ctx.moveTo(xs[1], ty); ctx.lineTo(xs[1], tableBottom);
+  ctx.moveTo(xs[2], ty); ctx.lineTo(xs[2], tableBottom);
+  ctx.stroke();
+  ctx.fillStyle = '#111';
+  ctx.font = '700 ' + (sz * 1.1) + 'px Sarabun, "Noto Sans Thai", sans-serif';
+  ctx.textAlign = 'center';
+  ['ข้อมูล/ปัญหา', 'กิจกรรมการพยาบาล', 'ประเมินผล'].forEach(function(h, i){ ctx.fillText(h, (xs[i] + xs[i + 1]) / 2, ty + headH * 0.68); });
+  ctx.textAlign = 'left';
+  colsL.forEach(function(lines, ci){
+    var x = xs[ci] + pad, y = ty + headH + pad + sz;
+    lines.forEach(function(ln){
+      ctx.font = (ln.b ? '700 ' : '400 ') + sz + 'px Sarabun, "Noto Sans Thai", sans-serif';
+      ctx.fillStyle = '#111';
+      ctx.fillText(ln.t, x, y);
+      y += lh;
+    });
+  });
+  // signatures
+  var sy = tableBottom + 110;
+  ctx.strokeStyle = '#333'; ctx.lineWidth = 3;
+  ctx.font = '400 ' + base + 'px Sarabun, "Noto Sans Thai", sans-serif';
+  ctx.textAlign = 'center'; ctx.fillStyle = '#111';
+  ['ผู้บันทึก', 'Team leader', 'แพทย์'].forEach(function(s, i){
+    var cx = L + (Rr - L) * (i + 0.5) / 3;
+    ctx.beginPath(); ctx.moveTo(cx - 220, sy); ctx.lineTo(cx + 220, sy); ctx.stroke();
+    ctx.fillText(s, cx, sy + 55);
+  });
+  ctx.restore();
+  return C;
+}
+function notePlainText(M, on){
+  var C = noteContent(M, on);
+  var L = [];
+  L.push('โรงพยาบาลบุรีรัมย์');
+  L.push('บันทึกทางการพยาบาล (Nurse Note) – การช่วยฟื้นคืนชีพ (CPR)');
+  L.push('ชื่อ-สกุล: ' + M.patientName + '    อายุ: ' + M.age + '    เพศ: ' + M.sex);
+  L.push('หอผู้ป่วย: ' + M.ward + '    เตียง: ' + M.bed + '    วันที่: ' + M.date);
+  L.push('');
+  L.push('[ข้อมูล/ปัญหา]');
+  C.F.forEach(function(p){ L.push(p.t); });
+  L.push('');
+  L.push('[กิจกรรมการพยาบาล]');
+  C.A.forEach(function(p){ L.push(p.t.replace(/^   /, '')); });
+  L.push('');
+  L.push('[ประเมินผล]');
+  C.R.forEach(function(p){ L.push(p.t); });
+  return L.join('\n').replace(/\n{3,}/g, '\n\n');
+}
+
+// ---------------- UI ----------------
+var parsed = readHash();
+var M = buildModel(parsed.data || {});
+var mode = parsed.tab === 'note' ? 'note' : 'form';
+var chipOn = autoChips(M);
+if (M.chips) { chipOn = {}; M.chips.forEach(function(c){ chipOn[c] = true; }); }
+var adj = {form:{fs:1, dx:0, dy:0}, note:{fs:1, dx:0, dy:0}};
+var view = document.getElementById('view');
+
+if (parsed.demo) document.getElementById('demo').classList.add('show');
+if (parsed.error) { var er = document.getElementById('err'); er.textContent = parsed.error; er.classList.add('show'); }
+
+function toast(msg){
+  var t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(function(){ t.classList.remove('show'); }, 2600);
+}
+function renderChips(){
+  var box = document.getElementById('chips');
+  box.innerHTML = '';
+  if (mode !== 'note') { box.style.display = 'none'; return; }
+  box.style.display = 'flex';
+  if (M.firstRhythm) {
+    var a = document.createElement('span'); a.className = 'chip auto'; a.textContent = 'เลือกอัตโนมัติจาก EKG: ' + M.firstRhythm; box.appendChild(a);
+  }
+  CHIPS.forEach(function(c){
+    var b = document.createElement('button'); b.type = 'button';
+    b.className = 'chip' + (chipOn[c.id] ? ' on' : '');
+    b.textContent = (chipOn[c.id] ? '✓ ' : '') + c.label;
+    b.onclick = function(){ chipOn[c.id] = !chipOn[c.id]; renderChips(); draw(); };
+    box.appendChild(b);
+  });
+}
+function updateAdjLabels(){
+  var a = adj[mode];
+  document.getElementById('vFs').textContent = Math.round(a.fs * 100) + '%';
+  document.getElementById('vDx').textContent = (a.dx > 0 ? '+' : '') + a.dx;
+  document.getElementById('vDy').textContent = (a.dy > 0 ? '+' : '') + a.dy;
+}
+function draw(){
+  if (mode === 'form') renderForm(view, M, adj.form);
+  else renderNote(view, M, chipOn, adj.note);
+  document.getElementById('modeForm').classList.toggle('on', mode === 'form');
+  document.getElementById('modeNote').classList.toggle('on', mode === 'note');
+  updateAdjLabels();
+}
+document.getElementById('modeForm').onclick = function(){ mode = 'form'; renderChips(); draw(); };
+document.getElementById('modeNote').onclick = function(){ mode = 'note'; renderChips(); draw(); };
+Array.prototype.forEach.call(document.querySelectorAll('[data-adj]'), function(b){
+  b.onclick = function(){
+    var a = adj[mode], k = b.getAttribute('data-adj'), d = +b.getAttribute('data-d');
+    if (k === 'fs') a.fs = Math.min(1.4, Math.max(0.6, Math.round((a.fs + d * 0.05) * 100) / 100));
+    if (k === 'dx') a.dx = Math.max(-120, Math.min(120, a.dx + d * 6));
+    if (k === 'dy') a.dy = Math.max(-120, Math.min(120, a.dy + d * 6));
+    draw();
+  };
+});
+document.getElementById('resetAdj').onclick = function(){ adj[mode] = {fs:1, dx:0, dy:0}; draw(); };
+
+function fileBase(){
+  var d = (M.date || '').replace(/[\/\s:]/g, '-');
+  return (mode === 'form' ? 'CPR_RECORD' : 'Nurse_Notes_CPR') + (d ? '_' + d : '') + (M.start ? '_' + M.start.replace(':', '') : '');
+}
+function downloadBlob(blob, name){
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url; a.download = name; a.rel = 'noopener';
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); }, 4000);
+}
+document.getElementById('btnPng').onclick = function(){
+  draw();
+  var name = fileBase() + '.png';
+  var file = null;
+  function fallback(){
+    try { view.toBlob(function(b){ if (b) { downloadBlob(b, name); toast('บันทึกไฟล์ภาพ PNG แล้ว'); } }, 'image/png'); }
+    catch(e) { toast('บันทึกภาพไม่สำเร็จ ลองใช้ปุ่มพิมพ์แทน'); }
+  }
+  if (view.toBlob) {
+    view.toBlob(function(b){
+      if (!b) return fallback();
+      try {
+        file = new File([b], name, {type:'image/png'});
+        var isiOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        if (isiOS && navigator.canShare && navigator.canShare({files:[file]})) {
+          navigator.share({files:[file], title:name}).then(function(){}, function(){});
+          return;
+        }
+      } catch(e) {}
+      downloadBlob(b, name); toast('บันทึกไฟล์ภาพ PNG แล้ว');
+    }, 'image/png');
+  } else fallback();
+};
+document.getElementById('btnPdf').onclick = function(){
+  draw();
+  var img = document.createElement('img');
+  img.onload = function(){
+    var area = document.getElementById('printArea');
+    area.innerHTML = ''; area.appendChild(img);
+    setTimeout(function(){ window.print(); }, 60);
+  };
+  img.src = view.toDataURL('image/png');
+};
+document.getElementById('btnCopy').onclick = function(){
+  var text = notePlainText(M, chipOn);
+  function ok(){ toast('คัดลอกข้อความ Nurse Note แล้ว นำไปวางใน HIS ได้เลย'); }
+  function legacy(){
+    var ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.focus(); ta.select();
+    try { document.execCommand('copy'); ok(); } catch(e) { toast('คัดลอกไม่สำเร็จ'); }
+    document.body.removeChild(ta);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, legacy);
+  else legacy();
+};
+window.addEventListener('hashchange', function(){ window.location.reload(); });
+function fillPrintArea(){
+  draw();
+  var area = document.getElementById('printArea');
+  area.innerHTML = '';
+  var img = document.createElement('img');
+  img.src = view.toDataURL('image/png');
+  area.appendChild(img);
+}
+window.addEventListener('beforeprint', fillPrintArea);
+
+window.__cprExport = {model: function(){ return M; }, mode: function(){ return mode; }, note: function(){ return notePlainText(M, chipOn); }, demo: parsed.demo};
+
+Promise.all([
+  loadTemplate().catch(function(){ toast('โหลดรูปแบบฟอร์มไม่สำเร็จ'); }),
+  (document.fonts && document.fonts.load) ? Promise.all([document.fonts.load('600 42px Sarabun'), document.fonts.load('700 42px Sarabun'), document.fonts.load('400 42px Sarabun')]).catch(function(){}) : Promise.resolve()
+]).then(function(){ renderChips(); draw(); });
+})();
+</script>
+</body>
+</html>

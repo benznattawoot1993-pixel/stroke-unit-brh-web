@@ -1,0 +1,523 @@
+/* ===== Interactive Orientation Map (Scoped: #orientation-map) ===== */
+#orientation-map .su-map-banner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  padding: 20px 26px;
+  border-radius: 24px;
+  background: linear-gradient(120deg, #2E1A36 0%, #492B54 48%, #6E3F86 100%);
+  color: #fff;
+  box-shadow: 0 18px 40px -22px rgba(73, 43, 84, 0.45);
+  overflow: hidden;
+}
+#orientation-map .su-map-banner::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: linear-gradient(90deg, transparent, #C8A252 20%, #F1DFC0 50%, #C8A252 80%, transparent);
+}
+#orientation-map .su-map-logos {
+  display: flex;
+  gap: 10px;
+  flex-shrink: 0;
+}
+#orientation-map .su-map-logo {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 0 3px rgba(200, 162, 82, 0.85);
+}
+#orientation-map .su-map-logo img {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+}
+#orientation-map .su-map-eyebrow {
+  font-family: "Prompt", "Sarabun", sans-serif;
+  font-weight: 500;
+  font-size: 12.5px;
+  letter-spacing: 2px;
+  color: #E8D3B0;
+}
+#orientation-map .su-map-title {
+  font-family: "Prompt", "Sarabun", sans-serif;
+  font-weight: 600;
+  font-size: clamp(20px, 2.6vw, 28px);
+  line-height: 1.3;
+  margin: 2px 0 0;
+  color: #fff;
+}
+#orientation-map .su-map-title .en {
+  font-weight: 500;
+  color: #F1DFC0;
+}
+#orientation-map .su-map-sub {
+  font-family: "Prompt", "Sarabun", sans-serif;
+  font-size: 15px;
+  color: #EFE3F3;
+  margin: 3px 0 0;
+}
+
+#orientation-map .su-map-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin: 18px 2px 14px;
+}
+#orientation-map .su-map-tabs {
+  display: inline-flex;
+  background: #fff;
+  border: 1px solid #E7D8EC;
+  border-radius: 999px;
+  padding: 5px;
+  box-shadow: 0 6px 16px rgba(73, 43, 84, 0.06);
+  flex-wrap: wrap;
+}
+#orientation-map .su-map-tab {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font-family: "Prompt", "Sarabun", sans-serif;
+  font-weight: 500;
+  font-size: 15.5px;
+  color: #492B54;
+  padding: 8px 20px;
+  border-radius: 999px;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+#orientation-map .su-map-tab[aria-selected="true"] {
+  background: linear-gradient(120deg, #492B54, #6E3F86);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(73, 43, 84, 0.25);
+}
+#orientation-map .su-map-hint {
+  font-size: 15px;
+  color: #6B5B73;
+}
+
+#orientation-map .su-map-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 370px;
+  gap: 18px;
+  align-items: start;
+}
+#orientation-map .su-map-card {
+  background: #fff;
+  border: 1px solid #EBDEF0;
+  border-radius: 24px;
+  box-shadow: 0 18px 40px -24px rgba(73, 43, 84, 0.28);
+  padding: 14px 12px 14px;
+  display: flex;
+  flex-direction: column;
+}
+#orientation-map .su-map-stage {
+  position: relative;
+  width: 100%;
+  container-type: inline-size;
+}
+#orientation-map .su-map-stage img.base {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+#orientation-map .su-map-stage svg.lead {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+#orientation-map .su-map-stage .bedno {
+  position: absolute;
+  transform: translate(-50%, -50%) rotate(-30deg) skewX(26deg);
+  font-family: "Prompt", "Sarabun", sans-serif;
+  font-weight: 700;
+  font-size: clamp(7.5px, 1.05cqw, 11.5px);
+  line-height: 1;
+  color: #FFFFFF;
+  text-shadow: 0 1px 2px rgba(10, 32, 74, 0.9), 0 0 3px rgba(10, 32, 74, 0.65);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  z-index: 2;
+  pointer-events: none;
+}
+#orientation-map .su-map-stage .room {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-family: "Prompt", "Sarabun", sans-serif;
+  font-weight: 600;
+  font-size: clamp(7px, 1.08cqw, 11.5px);
+  line-height: 1.15;
+  padding: 2px 5px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.94);
+  color: #492B54;
+  border: 1.5px solid #C8A252;
+  white-space: nowrap;
+  text-align: center;
+  box-shadow: 0 2px 6px rgba(46, 26, 54, 0.14);
+  z-index: 2;
+  pointer-events: none;
+}
+#orientation-map .su-map-stage .room small {
+  display: block;
+  font-size: 0.82em;
+  font-weight: 600;
+  color: #6E3F86;
+}
+#orientation-map .su-map-stage .mascot {
+  position: absolute;
+  width: 5.4%;
+  height: auto;
+  z-index: 3;
+  filter: drop-shadow(0 3px 5px rgba(46, 26, 54, 0.18));
+  pointer-events: none;
+}
+#orientation-map .su-map-stage .ent {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-family: "Prompt", "Sarabun", sans-serif;
+  font-weight: 600;
+  font-size: clamp(8px, 1.2cqw, 12.5px);
+  background: linear-gradient(100deg, #F6E7C8, #D8B67C);
+  color: #3B2640;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  padding: 2px 9px;
+  box-shadow: 0 2px 6px rgba(46, 26, 54, 0.2);
+  z-index: 3;
+  pointer-events: none;
+}
+#orientation-map .su-map-stage .out {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-family: "Prompt", "Sarabun", sans-serif;
+  font-weight: 600;
+  font-size: clamp(7.5px, 1.15cqw, 12px);
+  background: #fff;
+  color: #492B54;
+  border: 1.5px solid #C8A252;
+  border-radius: 9px;
+  padding: 2px 7px;
+  white-space: nowrap;
+  text-align: center;
+  line-height: 1.22;
+  box-shadow: 0 2px 6px rgba(46, 26, 54, 0.1);
+  z-index: 2;
+  pointer-events: none;
+}
+#orientation-map .su-map-stage .out span {
+  display: block;
+  font-size: 0.85em;
+  font-weight: 500;
+  color: #6E3F86;
+}
+#orientation-map .su-map-stage .pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: clamp(20px, 2.7cqw, 28px);
+  height: clamp(20px, 2.7cqw, 28px);
+  border-radius: 50%;
+  border: 2.5px solid #fff;
+  background: linear-gradient(145deg, #6E3F86, #492B54);
+  color: #fff;
+  font-family: "Prompt", "Sarabun", sans-serif;
+  font-weight: 700;
+  font-size: clamp(10px, 1.35cqw, 14px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 4;
+  box-shadow: 0 4px 10px rgba(46, 26, 54, 0.35);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+#orientation-map .su-map-stage .pin:hover {
+  transform: translate(-50%, -50%) scale(1.12);
+}
+#orientation-map .su-map-stage .pin.active {
+  background: linear-gradient(145deg, #D9B15E, #B4842E);
+  color: #2E1A36;
+  transform: translate(-50%, -50%) scale(1.2);
+  box-shadow: 0 0 0 4px rgba(200, 162, 82, 0.38), 0 6px 16px rgba(46, 26, 54, 0.38);
+  z-index: 5;
+}
+
+#orientation-map .su-map-rules {
+  margin-top: 14px;
+  background: linear-gradient(180deg, #FBF6EC, #FFFDF8);
+  border: 1.5px solid #E4C98A;
+  border-radius: 18px;
+  padding: 12px 15px 13px;
+}
+#orientation-map .su-map-rules h3 {
+  font-family: "Prompt", "Sarabun", sans-serif;
+  font-weight: 600;
+  font-size: 16px;
+  color: #6A4E16;
+  margin: 0 0 8px;
+}
+#orientation-map .su-map-rules h3::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 16px;
+  border-radius: 4px;
+  background: #C8A252;
+  margin-right: 8px;
+  vertical-align: -3px;
+}
+#orientation-map .su-map-rules ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+#orientation-map .su-map-rules li {
+  background: #fff;
+  border: 1px solid #EEDDB8;
+  border-radius: 11px;
+  padding: 7px 9px;
+  font-size: 13.5px;
+  line-height: 1.35;
+  color: #4A3B22;
+  font-weight: 500;
+}
+
+/* Side detail panel */
+#orientation-map .su-map-panel {
+  background: #fff;
+  border: 1px solid #EBDEF0;
+  border-radius: 24px;
+  box-shadow: 0 18px 40px -24px rgba(73, 43, 84, 0.28);
+  padding: 18px 18px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+#orientation-map .su-map-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#orientation-map .su-map-chip {
+  appearance: none;
+  border: 1px solid #E6D8EC;
+  background: #F9F5FB;
+  color: #492B54;
+  font-family: "Prompt", "Sarabun", sans-serif;
+  font-size: 12.5px;
+  font-weight: 500;
+  padding: 5px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+#orientation-map .su-map-chip i {
+  font-style: normal;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #492B54;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+#orientation-map .su-map-chip.active {
+  background: linear-gradient(120deg, #492B54, #6E3F86);
+  color: #fff;
+  border-color: transparent;
+}
+#orientation-map .su-map-chip.active i {
+  background: #E4C98A;
+  color: #2E1A36;
+}
+#orientation-map .su-map-phead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-top: 4px;
+}
+#orientation-map .su-map-pnum {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #6E3F86, #492B54);
+  color: #fff;
+  font-family: "Prompt", "Sarabun", sans-serif;
+  font-weight: 700;
+  font-size: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 3px rgba(200, 162, 82, 0.5);
+}
+#orientation-map .su-map-pname {
+  font-family: "Prompt", "Sarabun", sans-serif;
+  font-size: 19px;
+  font-weight: 600;
+  color: #2E1A36;
+  line-height: 1.25;
+}
+#orientation-map .su-map-pth {
+  font-size: 13.5px;
+  color: #6E3F86;
+  font-weight: 500;
+}
+#orientation-map .su-map-paud {
+  display: inline-block;
+  align-self: flex-start;
+  font-family: "Prompt", "Sarabun", sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #7A581B;
+  background: #FBF4E4;
+  border: 1px solid #E8D09B;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+#orientation-map .su-map-pdesc {
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: #33273A;
+  margin: 0;
+}
+#orientation-map .su-map-plist-title {
+  font-family: "Prompt", "Sarabun", sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  color: #492B54;
+  margin-top: 2px;
+}
+#orientation-map .su-map-plist {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #3F3347;
+}
+#orientation-map .su-map-mini {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+#orientation-map .su-map-mini button {
+  appearance: none;
+  text-align: left;
+  background: #fff;
+  border: 1px solid #EBDEF0;
+  border-radius: 16px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+#orientation-map .su-map-mini button:hover {
+  border-color: #C8A252;
+}
+#orientation-map .su-map-mini button.active {
+  border-color: #6E3F86;
+  background: #FBF7FD;
+  box-shadow: 0 6px 16px -10px rgba(73, 43, 84, 0.35);
+}
+#orientation-map .su-map-mini i {
+  font-style: normal;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #6E3F86, #492B54);
+  color: #fff;
+  font-family: "Prompt", "Sarabun", sans-serif;
+  font-weight: 700;
+  font-size: 13.5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+#orientation-map .su-map-mini button.active i {
+  background: linear-gradient(145deg, #D9B15E, #B4842E);
+  color: #2E1A36;
+}
+#orientation-map .su-map-mini b {
+  display: block;
+  font-family: "Prompt", "Sarabun", sans-serif;
+  font-size: 14px;
+  color: #2E1A36;
+  line-height: 1.25;
+}
+#orientation-map .su-map-mini span span {
+  display: block;
+  font-size: 12.5px;
+  color: #6B5B73;
+}
+
+@media (max-width: 1080px) {
+  #orientation-map .su-map-layout {
+    grid-template-columns: 1fr;
+  }
+  #orientation-map .su-map-rules ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  #orientation-map .su-map-rules ul,
+  #orientation-map .su-map-mini {
+    grid-template-columns: 1fr;
+  }
+}
+
+#orientation-map .su-map-stage .sink {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-family: "Prompt", "Sarabun", sans-serif;
+  font-weight: 600;
+  font-size: clamp(7px, 1cqw, 10.5px);
+  line-height: 1;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(236, 249, 255, 0.95);
+  color: #0E5A8A;
+  border: 1.5px solid #4CA6DC;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  box-shadow: 0 2px 5px rgba(14, 90, 138, 0.16);
+  z-index: 2;
+  pointer-events: none;
+}
+#orientation-map .su-map-stage .sink i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #1C90D6;
+  display: inline-block;
+}
