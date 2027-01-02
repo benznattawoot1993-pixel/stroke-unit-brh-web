@@ -1,4 +1,4 @@
-/* คลังเอกสารและแบบประเมินประจำวอร์ด (#documents) — Stroke Unit BRH
+ /* คลังเอกสารและแบบประเมินประจำวอร์ด (#documents) — Stroke Unit BRH
    ข้อมูลจริงเก็บใน Firestore: ward_config/ward_documents  (ฟิลด์ items: array ของเอกสาร)
    ไฟล์จริงอยู่บน Google Drive (ลิงก์แชร์ "ทุกคนที่มีลิงก์") หรือ URL ไฟล์ https:// โดยตรง */
 import { getApps, getApp, initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
@@ -58,6 +58,98 @@ const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 const isOwner = () => { try { return localStorage.getItem(OWNER_KEY) === "1"; } catch (_) { return false; } };
 const canManage = () => !!authUser || isOwner();
 const catInfo = (id) => CATS.find((c) => c[0] === id) || CATS[0];
+const W3D_LABELS = [
+  "Order doctor sheet",
+  "ใบเซต intervention",
+  "ใบบันทึกการพยาบาลผู้ป่วยวิกฤต",
+  "ใบบันทึก neuro sign",
+  "ใบแสดงความยินยอมรับการตรวจการรักษาและทำหัตถการ",
+  "ใบแสดงความยินยอมรับการตรวจการติดเชื้อ anti-HIV",
+  "ใบยินยอมตรวจเฉพาะทาง",
+  "ใบบันทึกการผ่าตัด",
+  "ใบบันทึกการเตรียมผ่าตัด",
+  "ใบ consult anesthetist",
+  "แบบประเมิน Braden score และบันทึกข้อมูลการเกิดแผลกดทับ",
+  "ใบพลิกตะแคงตัว",
+  "ใบ mass score",
+  "ใบประเมิน WAB bundle",
+  "ใบประเมิน WAB daily goal sheet",
+  "ใบประเมิน weaning protocol",
+  "ใบรายงานเหตุการณ์ใบแจ้งผู้ป่วยหาย"
+];
+
+function w3dExtractDriveId(url = "") {
+  const m = String(url).match(/\/d\/([a-zA-Z0-9_-]+)/) || String(url).match(/[?&]id=([a-zA-Z0-9_-]+)/);
+  return m ? m[1] : "";
+}
+
+function w3dNormalizeDriveUrl(url = "", mode = "view") {
+  const id = w3dExtractDriveId(url);
+  if (!id) return url || "";
+  return mode === "download"
+    ? `https://drive.google.com/uc?export=download&id=${id}`
+    : `https://drive.google.com/file/d/${id}/preview`;
+}
+
+function w3dMatchDrawerIndex(doc) {
+  const n = Number(doc?.drawerIndex);
+  if (Number.isInteger(n) && n >= 1 && n <= W3D_LABELS.length) return n - 1;
+  const hay = `${doc?.title || ""} ${doc?.description || ""}`.toLowerCase();
+  const found = W3D_LABELS.findIndex((lbl) => hay.includes(lbl.toLowerCase().slice(0, 12)));
+  return found >= 0 ? found : -1;
+}
+
+function renderWardCabinet3D(docsList = [], activeDrawerIdx = 0) {
+  const leftCol = document.getElementById("w3dLeftCol");
+  const rightCol = document.getElementById("w3dRightCol");
+  const panelTitle = document.getElementById("w3dActiveTitle");
+  const panelBody = document.getElementById("w3dActiveBody");
+  if (!leftCol || !rightCol || !panelTitle || !panelBody) return;
+
+  const grouped = W3D_LABELS.map((label, idx) => ({ idx, label, docs: [] }));
+  docsList.forEach((d) => {
+    const slot = w3dMatchDrawerIndex(d);
+    if (slot >= 0 && grouped[slot]) grouped[slot].docs.push(d);
+  });
+
+  leftCol.innerHTML = "";
+  rightCol.innerHTML = "";
+
+  grouped.forEach((slot) => {
+    const side = slot.idx % 2 === 0 ? "left" : "right";
+    const el = document.createElement("div");
+    el.className = "w3d-drawer" + (slot.idx === activeDrawerIdx ? " is-open" : "");
+    const handleCls = side === "left" ? "w3d-handle-vintage" : "w3d-handle-dark";
+    el.innerHTML =
+      '<span class="' + handleCls + '"></span>' +
+      '<span class="w3d-tag">' + (slot.idx + 1) + ". " + esc(slot.label) + " (" + slot.docs.length + ")</span>";
+    el.onclick = () => renderWardCabinet3D(docsList, slot.idx);
+    (side === "left" ? leftCol : rightCol).appendChild(el);
+  });
+
+  const current = grouped[activeDrawerIdx] || grouped[0];
+  panelTitle.textContent = (current.idx + 1) + ". " + current.label;
+  if (!current.docs.length) {
+    panelBody.innerHTML = '<div style="margin-top:8px;font-size:0.84rem;color:var(--w3d-muted);">ยังไม่มีเอกสารที่ผูกกับช่องนี้</div>';
+    return;
+  }
+  panelBody.innerHTML = current.docs.map((d) => {
+    const viewHref = w3dNormalizeDriveUrl(d.pdfUrl || d.url || "", "view");
+    const dlHref = w3dNormalizeDriveUrl(d.docxUrl || d.url || "", "download");
+    const viewBtn = viewHref
+      ? '<a class="w3d-link w3d-link--view" href="' + esc(viewHref) + '" target="_blank" rel="noopener">เปิดอ่าน</a>'
+      : "";
+    const dlBtn = dlHref
+      ? '<a class="w3d-link w3d-link--dl" href="' + esc(dlHref) + '" target="_blank" rel="noopener">ดาวน์โหลด</a>'
+      : "";
+    return (
+      '<div class="w3d-doc-card">' +
+        '<div style="font-weight:700;">' + esc(d.title || "เอกสาร") + "</div>" +
+        '<div class="w3d-actions">' + viewBtn + dlBtn + "</div>" +
+      "</div>"
+    );
+  }).join("");
+}
 
 /* ---------- Google Drive / URL helpers ---------- */
 function driveId(url) {
@@ -72,7 +164,7 @@ function driveId(url) {
 function normalizeUrl(raw) {
   let s = String(raw || "").trim();
   if (!s) return "";
-  if (!/^https?:\/\//i.test(s)) s = "https://" + s.replace(/^\/+/, "");
+ if (!/^https?:\/\//i.test(s)) s = "https://" + s.replace(/^\/+/, "");
   return s;
 }
 function linksFor(url) {
@@ -105,7 +197,18 @@ if (sec) {
       '<div class="doc-count" id="docCount"></div></div>' +
     '<div class="doc-pills" role="tablist" id="docPills"></div>' +
     '<p class="doc-status" id="docStatus" role="status"></p>' +
-    '<div id="docBody"></div>' +
+   '<div id="docBody"></div>' +
+'<section id="wardCabinetSection" class="w3d-wrap">' +
+  '<div class="w3d-cols">' +
+    '<div id="w3dLeftCol" class="w3d-col"></div>' +
+    '<div id="w3dRightCol" class="w3d-col"></div>' +
+  '</div>' +
+  '<div class="w3d-panel">' +
+    '<h3 id="w3dActiveTitle"></h3>' +
+    '<div id="w3dActiveBody"></div>' +
+  '</div>' +
+'</section>' + 
+
     '<div class="doc-foot-hint"><span><b>สำหรับเจ้าหน้าที่:</b> เปิดดูบนมือถือหรือ iPad ได้ทันที และดาวน์โหลดไปพิมพ์ใช้ในวอร์ดได้</span><span>เพิ่ม / แก้ไข / ลบเอกสาร ได้เฉพาะ Admin</span></div>' +
   '</div>';
 
@@ -195,6 +298,7 @@ if (sec) {
     const q = query.trim().toLowerCase();
     const list = sorted().filter((d) => (filter === "all" || d.category === filter) && (!q || (String(d.title) + " " + String(d.description || "")).toLowerCase().includes(q)));
     body.innerHTML = list.length ? '<div class="doc-grid">' + list.map(card).join("") + '</div>' : '<div class="doc-noresult">ไม่พบเอกสารที่ตรงกับคำค้นหาหรือหมวดที่เลือก</div>';
+renderWardCabinet3D(allDocs());
   }
 
   /* ---------- modal ---------- */
