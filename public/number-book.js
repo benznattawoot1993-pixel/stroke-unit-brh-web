@@ -470,11 +470,81 @@
   }
   function keyOf(r) { return r ? r.isoDate + "|" + r.shift : ""; }
 
+  // รูปผู้ส่งยอดเวรใช้รูปพื้นหลังสีม่วงชุดเดียวกับโครงสร้างบุคลากรและตารางเวร
+  function senderKey(name) {
+    return String(name || "").normalize("NFC").toLowerCase()
+      .replace(/[’']/g, "'")
+      .replace(/^(นางสาว|น\.ส\.|นส\.|นาย|นาง)\s*/, "")
+      .replace(/[\uFE0E\uFE0F\u200D]/g, "")
+      .replace(/[^\p{L}\p{M}\p{N}']+/gu, "");
+  }
+  var SENDER_DIRECTORY_ALIASES = {
+    "mai-chutimaporn": "ชุติมาพร", "chutimaporn": "ชุติมาพร",
+    "nanthiya_thy": "นันติญา", "nanthiya": "นันติญา",
+    "kodchakron oonoua": "กชกร", "kodchakron": "กชกร",
+    "เอิร์นรัชฎาภรณ์": "รัชฎาภรณ์",
+    "auearree": "เอื่ออารีย์",
+    "be-ur'nataon": "ณัฐอร", "nataon": "ณัฐอร",
+    "phonsinee": "พรสินี",
+    "thammanat": "ธรรมนาถ",
+    "kadwadee lonarai": "เกตุวดี", "kadwadee": "เกตุวดี",
+    "chutima": "ชุติมา",
+    "preeya": "ปรียา", "p": "ปรียา", "พรียา": "ปรียา",
+    "nattawut": "ณัฐวุฒิ"
+  };
+  var DIRECTORY_IDS = {
+    "วิไลพร":"01", "สุธีรญา":"02", "เอื่ออารีย์":"03", "ชุติมาพร":"04", "ลัดดาวัลย์":"05",
+    "ชนนิกานต์":"06", "ชุติมา":"07", "ปรียา":"08", "ณัฐอร":"09", "เกตุวดี":"10",
+    "ธรรมนาถ":"12", "ณัฐวุฒิ":"13", "สุพัตรา":"14", "สุภัทรา":"15", "ภานุมาส":"16",
+    "ภานุมาศ":"16", "คาราวดี":"17", "ศิริญญา":"18", "อรณิชา":"19", "โยธารักษ์":"20",
+    "สร้อยสุดา":"21", "สินินนาถ":"22", "สินินนา":"22", "รัชฎาภรณ์":"23", "ณัฐมล":"24",
+    "พรสินี":"25", "ศรุตา":"26", "หรรษา":"27", "ปนัดดา บุญมั่น":"28", "กุสุมา":"29",
+    "ปนัดดา เกียงเดิน":"30", "กชกร":"31", "กันติยา":"32", "หยดน้ำ":"33",
+    "นันติญา":"34", "วิชุดา":"35", "ปราณี":"37", "พรรณิภา":"38",
+    "ประทีป":"39", "รัตนนคร":"40", "กนกวรรณ":"41"
+  };
+  function directoryPhoto(rec) {
+    if (!rec) return "";
+    var known = KNOWN_SENDER_IDS[String(rec.userId || "").trim()];
+    if (known === "kadwadee") return "assets/staff/staff_10.webp";
+    if (known === "chutima") return "assets/staff/staff_07.webp";
+    var key = senderKey(rec.displayName);
+    if (!key) return "";
+    var aliases = Object.keys(SENDER_DIRECTORY_ALIASES);
+    var name = "";
+    for (var i = 0; i < aliases.length; i++) {
+      if (key === senderKey(aliases[i])) { name = SENDER_DIRECTORY_ALIASES[aliases[i]]; break; }
+    }
+    if (name) return "assets/staff/staff_" + DIRECTORY_IDS[name] + ".webp";
+    // ชื่อจริง: แยกตามคำแรก ไม่ให้ชื่อที่คล้ายกันหรือชื่อไม่ทราบผู้ส่งได้รูปผิดคน
+    var first = String(rec.displayName || "").normalize("NFC").trim()
+      .replace(/^(นางสาว|น\.ส\.|นส\.|นาย|นาง)\s*/, "").split(/\s+/)[0];
+    if (senderKey(first) === "ปนัดดา") {
+      if (key === "ปนัดดาบุญมั่น") return "assets/staff/staff_28.webp";
+      if (key === "ปนัดดาเกียงเดิน") return "assets/staff/staff_30.webp";
+      return "";
+    }
+    var fk = senderKey(first);
+    if (Object.prototype.hasOwnProperty.call(DIRECTORY_IDS, fk) && fk.indexOf(" ") === -1)
+      return "assets/staff/staff_" + DIRECTORY_IDS[fk] + ".webp";
+    if (key.indexOf("kadwadee") === 0) return "assets/staff/staff_10.webp";
+    return "";
+  }
   function avatarHtml(rec, cls) {
     var name = rec && rec.displayName ? rec.displayName : "";
     var initial = name ? esc(name.trim().charAt(0)) : "👤";
-    var img = rec && rec.pictureUrl && /^(https:\/\/|assets\/nb\/[a-z0-9_]+_avatar\.jpg$)/.test(rec.pictureUrl)
-      ? '<img src="' + esc(rec.pictureUrl) + '" alt="" referrerpolicy="no-referrer" loading="lazy" onerror="this.remove()" />'
+    var original = rec && rec.pictureUrl && /^(https:\/\/|assets\/nb\/[a-z0-9_]+_avatar\.jpg$)/.test(rec.pictureUrl)
+      ? rec.pictureUrl : "";
+    var directory = directoryPhoto(rec);
+    var src = directory || original;
+    var error = directory
+      ? 'this.onerror=function(){this.remove()};if(this.dataset.fallback){this.style.objectPosition="";this.style.background="";this.src=this.dataset.fallback}else{this.remove()}'
+      : "this.remove()";
+    var attrs = directory
+      ? ' style="object-position:50% 22%;background:#89769e"' + (original ? ' data-fallback="' + esc(original) + '"' : "")
+      : "";
+    var img = src
+      ? '<img src="' + esc(src) + '" alt="" referrerpolicy="no-referrer" loading="lazy"' + attrs + ' onerror="' + error + '" />'
       : "";
     return '<span class="nb-av ' + (cls || "") + '"><span>' + initial + "</span>" + img + "</span>";
   }
@@ -587,7 +657,7 @@
       "</div>" +
       '<div class="nb-cal"><div class="nb-wd"><div class="sun d0">อา</div><div class="d1">จ</div><div class="d2">อ</div><div class="d3">พ</div><div class="d4">พฤ</div><div class="d5">ศ</div><div class="sat d6">ส</div></div>' + renderCalendar() + "</div>" +
       '<div class="nb-legend">☀️ เช้า · 🌇 บ่าย · 🌙 ดึก · แตะรูปวงกลมเพื่อเปิดดูยอดเวรนั้น</div>' +
-      '<div class="nb-note">รูปวงกลม = รูปโปรไฟล์ LINE ผู้ส่ง · วงเส้นประ = ยังไม่ส่งยอด · 📌 = มีตารางประชุม/ตารางเวร</div>' +
+      '<div class="nb-note">รูปวงกลม = ผู้ส่งยอดเวร · วงเส้นประ = ยังไม่ส่งยอด · 📌 = มีตารางประชุม/ตารางเวร</div>' +
       meetingStripHtml() +
       card +
       '<div class="nb-pgnum">— สารบัญ —</div>' +
@@ -761,7 +831,7 @@
         bx("ญาติเจ้าหน้าที่", r.staffRelative, "", "", r.staffRelativeNote, "staff") + bx("พระภิกษุ", r.monk, "", "", r.monkNote, "monk") + bx("ต่างชาติ", r.foreign, "", "", r.foreignNote, "foreign") +
       "</div></div>" +
       '<div class="nb-sign"><div class="ava">' + avatar(r) + '<span class="ln">' + LINE_SVG + "</span></div>" +
-        '<div class="info"><small>ผู้บันทึกยอด · รูปโปรไฟล์ LINE ผู้ส่ง</small><b>' + esc(senderName) + "</b>" +
+        '<div class="info"><small>ผู้บันทึกยอด · ส่งผ่าน LINE</small><b>' + esc(senderName) + "</b>" +
         '<div class="ph">บอท LINE ประทับชื่อผู้ส่งรายงานยอดเวรในกลุ่มให้อัตโนมัติ</div></div>' +
         '<div class="nb-tstamp"><small>ประทับเวลาส่ง</small><b>' + esc(stamp) + "</b></div>" +
       "</div>" +
