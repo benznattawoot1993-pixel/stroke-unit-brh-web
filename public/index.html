@@ -1153,5 +1153,116 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', nudgeHeroVideo); else nudgeHeroVideo();
   })();
   </script>
+<!-- 1. ตัวปุ่ม AssistiveTouch (HTML) -->
+<div id="su-assistive-btn" class="su-assistive-btn" title="Smart Stroke Unit">
+  <img src="https://raw.githubusercontent.com/benznattawoot1993-pixel/stroke-unit-brh-web/main/public/assets/IMG_6402.jpeg" alt="Smart Stroke Unit AssistiveTouch">
+</div>
+
+<!-- 2. สไตล์กระจกใส + ขอบทองบางๆ (CSS) -->
+<style>
+  .su-assistive-btn {
+    position: fixed;
+    right: 16px;
+    bottom: 80px;
+    width: 64px;
+    height: 64px;
+    border-radius: 18px;
+    z-index: 9999;
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+    background: rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35),
+                inset 0 0 0 1px rgba(232, 198, 125, 0.45);
+    transition: transform 0.15s ease, opacity 0.25s ease, box-shadow 0.2s ease;
+    opacity: 0.92;
+  }
+
+  .su-assistive-btn img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 18px;
+    pointer-events: none;
+  }
+
+  .su-assistive-btn:active {
+    cursor: grabbing;
+    transform: scale(0.94);
+    opacity: 1;
+  }
+</style>
+
+<!-- 3. ระบบลาก + ดีดเข้าขอบจอ + กดเปิดเมนู (JS) -->
+<script>
+  (function () {
+    const btn = document.getElementById('su-assistive-btn');
+    if (!btn) return;
+
+    let isDragging = false;
+    let moved = false;
+    let startX = 0, startY = 0, initialLeft = 0, initialTop = 0;
+
+    const startDrag = (e) => {
+      isDragging = true;
+      moved = false;
+      const point = e.touches ? e.touches[0] : e;
+      const rect = btn.getBoundingClientRect();
+      startX = point.clientX;
+      startY = point.clientY;
+      initialLeft = rect.left;
+      initialTop = rect.top;
+      btn.style.transition = 'none';
+    };
+
+    const onDrag = (e) => {
+      if (!isDragging) return;
+      const point = e.touches ? e.touches[0] : e;
+      const dx = point.clientX - startX;
+      const dy = point.clientY - startY;
+
+      if (Math.abs(dx) > 5 || Math.abs(dy) > 5) moved = true;
+
+      const maxLeft = window.innerWidth - btn.offsetWidth - 8;
+      const maxTop = window.innerHeight - btn.offsetHeight - 8;
+      const newLeft = Math.max(8, Math.min(initialLeft + dx, maxLeft));
+      const newTop = Math.max(8, Math.min(initialTop + dy, maxTop));
+
+      btn.style.left = newLeft + 'px';
+      btn.style.top = newTop + 'px';
+      btn.style.right = 'auto';
+      btn.style.bottom = 'auto';
+    };
+
+    const endDrag = () => {
+      if (!isDragging) return;
+      isDragging = false;
+      btn.style.transition = 'all 0.25s cubic-bezier(0.25, 0.8, 0.25, 1)';
+
+      const rect = btn.getBoundingClientRect();
+      const mid = window.innerWidth / 2;
+      btn.style.left = (rect.left + rect.width / 2 < mid)
+        ? '12px'
+        : (window.innerWidth - rect.width - 12) + 'px';
+    };
+
+    btn.addEventListener('mousedown', startDrag);
+    window.addEventListener('mousemove', onDrag);
+    window.addEventListener('mouseup', endDrag);
+
+    btn.addEventListener('touchstart', startDrag, { passive: true });
+    window.addEventListener('touchmove', onDrag, { passive: true });
+    window.addEventListener('touchend', endDrag);
+
+    btn.addEventListener('click', () => {
+      if (!moved) {
+        // เปลี่ยนคำสั่งเปิดเมนู/ลิงก์ตรงนี้ได้ครับ
+        alert('เปิดเมนู Smart Stroke Unit');
+      }
+    });
+  })();
+</script>
 </body>
 </html>
