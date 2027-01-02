@@ -479,6 +479,17 @@
       .replace(/[^\p{L}\p{M}\p{N}']+/gu, "");
   }
   var SENDER_DIRECTORY_ALIASES = {
+    // ชื่อ LINE ที่ผู้ใช้แจ้งเมื่อ 2 ม.ค. 2570
+    "Aranya Sombat": "อรัญญา", // น.ส.อรัญญา สมบัติ — ยังไม่มีรูปในโครงสร้างบุคลากร
+    "Beam": "อรณิชา", // น.ส.อรณิชา ดวงเกิด
+    "GaGae": "พรรณิภา", // น.ส.พรรณิภา พวงจันทร์
+    "is am i": "วารุณี", // น.ส.วารุณี เพ็ญสุริยะ — ยังไม่มีรูปในโครงสร้างบุคลากร
+    "jomjam": "หรรษา", // น.ส.หรรษา ทรงศรี — ชั่วคราว รอผู้ใช้ยืนยัน
+    "Kantiya Worachet": "กันติยา", // น.ส.กันติยา วระเชษฐ
+    "Kaykai12": "สุนันธิณี", // น.ส.สุนันธิณี โคตุลามา — ยังไม่มีรูปในโครงสร้างบุคลากร
+    "Khongkwan": "กนกวรรณ", // น.ส.กนกวรรณ นาครินทร์
+    "มด": "สุพัตรา", // น.ส.สุพัตรา กระแสจันทร์
+    // ชุติมาพร: คงชื่อ LINE เดิม Mai-Chutimaporn ไว้ด้านล่าง เนื่องจากยังไม่ทราบชื่อ LINE ใหม่ที่แน่นอน
     "mai-chutimaporn": "ชุติมาพร", "chutimaporn": "ชุติมาพร",
     "nanthiya_thy": "นันติญา", "nanthiya": "นันติญา",
     "kodchakron oonoua": "กชกร", "kodchakron": "กชกร",
@@ -515,7 +526,7 @@
     for (var i = 0; i < aliases.length; i++) {
       if (key === senderKey(aliases[i])) { name = SENDER_DIRECTORY_ALIASES[aliases[i]]; break; }
     }
-    if (name) return "assets/staff/staff_" + DIRECTORY_IDS[name] + ".webp";
+    if (name) return DIRECTORY_IDS[name] ? "assets/staff/staff_" + DIRECTORY_IDS[name] + ".webp" : "";
     // ชื่อจริง: แยกตามคำแรก ไม่ให้ชื่อที่คล้ายกันหรือชื่อไม่ทราบผู้ส่งได้รูปผิดคน
     var first = String(rec.displayName || "").normalize("NFC").trim()
       .replace(/^(นางสาว|น\.ส\.|นส\.|นาย|นาง)\s*/, "").split(/\s+/)[0];
