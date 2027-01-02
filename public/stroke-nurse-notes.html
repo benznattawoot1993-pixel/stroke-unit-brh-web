@@ -6,13 +6,13 @@
 <link rel="icon" type="image/png" href="/assets/favicon.png" />
 <link rel="manifest" href="stroke-nurse-notes.webmanifest" />
 <style id="snnLockStyle">
-  html.snn-locked, html.snn-locked body { overflow: hidden !important; background: #071426 !important; }
+  html.snn-locked, html.snn-locked body { overflow: hidden !important; background: #ffffff !important; }
   html.snn-locked body > :not(#snnLock) { display: none !important; }
   #snnLock {
     position: fixed; inset: 0; z-index: 2147483647;
     display: flex; flex-direction: column;
-    background: radial-gradient(circle at top right, #0e2a4d 0%, #071426 60%);
-    color: #eef6ff; overflow-y: auto;
+    background: #ffffff;
+    color: #111111; overflow-y: auto;
     padding: calc(16px + env(safe-area-inset-top,0px)) 16px calc(20px + env(safe-area-inset-bottom,0px));
     font-family: -apple-system, BlinkMacSystemFont, "Sarabun", "Noto Sans Thai", "Segoe UI", Roboto, sans-serif;
   }
@@ -20,31 +20,31 @@
   #snnLock .snn-lock-top { display:flex; justify-content:flex-start; }
   #snnLock .snn-lock-card {
     width: 100%; max-width: 450px; margin: auto;
-    background: #0c1f3a; border: 1px solid #1e3e6b; border-radius: 20px;
+    background: #ffffff; border: 1px solid #cfcfcf; border-radius: 8px;
     padding: 24px 22px; text-align: center;
-    box-shadow: 0 18px 50px rgba(0,0,0,.45);
+    box-shadow: none;
   }
   #snnLock .snn-lock-icon {
     width: 52px; height: 52px; margin: 0 auto 12px; border-radius: 14px;
-    display:grid; place-items:center; background: rgba(34,211,238,.14);
-    border:1px solid rgba(34,211,238,.45); color:#22d3ee;
+    display:grid; place-items:center; background: #eaf0fd;
+    border:1px solid #c7d4f5; color:#1d4ed8;
   }
-  #snnLock h2 { margin:0 0 8px; font-size:21px; line-height:1.4; color:#eef6ff; }
-  #snnLock .snn-lock-desc { margin:0 0 16px; color:#98b4d4; font-size:13px; }
+  #snnLock h2 { margin:0 0 8px; font-size:21px; line-height:1.4; color:#111111; }
+  #snnLock .snn-lock-desc { margin:0 0 16px; color:#4d4d4d; font-size:13px; }
   #snnLock #snnLockInput {
-    width:100%; min-height:52px; border-radius:12px; border:1px solid #1e3e6b;
-    background:#071426; color:#eef6ff; font-size:26px; letter-spacing:10px;
+    width:100%; min-height:52px; border-radius:12px; border:1px solid #bdbdbd;
+    background:#ffffff; color:#111111; font-size:26px; letter-spacing:10px;
     text-align:center; padding:8px 12px; font-family:inherit;
   }
-  #snnLock #snnLockInput::placeholder { font-size:16px; letter-spacing:0; color:#98b4d4; }
-  #snnLock #snnLockInput:focus { outline:2px solid #22d3ee; outline-offset:1px; border-color:#22d3ee; }
-  #snnLock .snn-lock-msg { min-height:22px; margin:8px 0; color:#f87171; font-size:14px; }
+  #snnLock #snnLockInput::placeholder { font-size:16px; letter-spacing:0; color:#4d4d4d; }
+  #snnLock #snnLockInput:focus { outline:2px solid #1d4ed8; outline-offset:1px; border-color:#1d4ed8; }
+  #snnLock .snn-lock-msg { min-height:22px; margin:8px 0; color:#b42318; font-size:14px; }
   #snnLock .snn-keypad { display:grid; grid-template-columns:repeat(3,1fr); gap:9px; margin-bottom:12px; }
   #snnLock .snn-keypad button {
-    min-height:50px; font-size:21px; background:#102747; color:#eef6ff;
-    border:1px solid #1e3e6b; border-radius:12px; touch-action:manipulation;
+    min-height:50px; font-size:21px; background:#ffffff; color:#111111;
+    border:1px solid #bdbdbd; border-radius:12px; touch-action:manipulation;
   }
-  #snnLock .snn-keypad button:active { background:#164e63; }
+  #snnLock .snn-keypad button:active { background:#eaf0fd; }
   #snnLock .snn-keypad .snn-small { font-size:15px; }
   #snnLock #snnLockSubmit { width:100%; min-height:48px; font-size:16px; }
   #snnLock .snn-shake { animation: snnShake .45s; }
@@ -327,21 +327,22 @@
 <title>Stroke Nurse Notes — Focus Charting (Offline)</title>
 <style>
   :root {
-    --bg: #071426;
-    --bg-elev: #0c1f3a;
-    --card: #102747;
-    --card-2: #0a1b33;
-    --line: #1e3e6b;
-    --text: #eef6ff;
-    --muted: #98b4d4;
-    --accent: #22d3ee;
-    --accent-2: #0ea5e9;
-    --accent-soft: rgba(34, 211, 238, 0.14);
-    --ok: #34d399;
-    --warn: #fbbf24;
-    --danger: #f87171;
-    --radius: 14px;
-    --shadow: 0 10px 30px rgba(0, 0, 0, 0.32);
+    color-scheme: light;
+    --bg: #ffffff;
+    --bg-elev: #ffffff;
+    --card: #ffffff;
+    --card-2: #ffffff;
+    --line: #cfcfcf;
+    --text: #111111;
+    --muted: #4d4d4d;
+    --accent: #1d4ed8;
+    --accent-2: #1d4ed8;
+    --accent-soft: #eaf0fd;
+    --ok: #1f2937;
+    --warn: #333333;
+    --danger: #b42318;
+    --radius: 6px;
+    --shadow: none;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
@@ -646,6 +647,76 @@
   .shift-sub { font-size:12px; color: var(--muted); font-weight:700; margin-top:8px; }
   .offline-status { font-size:11px; color: var(--muted); }
   @media (max-width:600px){ .clin-in { max-width:140px; } }
+</style>
+<meta name="theme-color" content="#ffffff" />
+<meta name="color-scheme" content="light" />
+<style id="paperTheme">
+  /* Paper charting theme: white background, dark text */
+  html, body { background: #ffffff; color: #111111; }
+  .topbar { background: #ffffff; backdrop-filter: none; border-bottom: 1px solid #bdbdbd; padding-top: calc(8px + env(safe-area-inset-top,0px)); padding-bottom: 8px; }
+  .logo-dot { background: #1d4ed8; color: #ffffff; box-shadow: none; border-radius: 4px; }
+  .brand h1, .col-head h2, .output-head h2, .adm-sec h3, .action-group h4, .clin-ctx-head b { color: #111111; }
+  .badge-offline { color: #333333; background: #ffffff; border: 1px solid #c7c7c7; border-radius: 4px; }
+  button { border-radius: 5px; }
+  button.primary { background: #1d4ed8; color: #ffffff; border-color: #1d4ed8; box-shadow: none; }
+  button.primary:hover { background: #1e40af; border-color: #1e40af; }
+  button.danger { color: #991b1b; background: #ffffff; border-color: #c7c7c7; }
+  a.notes-back { background: #ffffff; color: #1d4ed8; border: 1px solid #bdbdbd; border-radius: 5px; }
+  a.notes-back:hover { background: #eaf0fd; border-color: #1d4ed8; }
+  .context-card, .adm-panel, .adm-sec, .col-card, .diag-item, .action-group, .output-wrap, .out-box {
+    background: #ffffff; border-color: #cfcfcf; box-shadow: none; border-radius: 5px;
+  }
+  .col-head { background: #f3f3f3; border-bottom: 1px solid #cfcfcf; }
+  .pill, .tab { color: #222222; background: #ffffff; border-radius: 5px; }
+  .pill.active, .tab.active { background: #1d4ed8; color: #ffffff; border-color: #1d4ed8; }
+  input:not([type="checkbox"]):not([type="radio"]), select, textarea {
+    background-color: #ffffff; color: #111111; -webkit-text-fill-color: #111111;
+    border-color: #bdbdbd; border-radius: 4px;
+  }
+  input::placeholder, textarea::placeholder { color: #666666; -webkit-text-fill-color: #666666; opacity: 1; }
+  input:focus, select:focus, textarea:focus { border-color: #1d4ed8; box-shadow: 0 0 0 2px rgba(29,78,216,.15); }
+  input[type="checkbox"], input[type="radio"] { accent-color: #1d4ed8; }
+  option { background: #ffffff; color: #111111; }
+  .diag-item.selected { background: #f8faff; border-color: #1d4ed8; }
+  .phase-tag { background: #f3f3f3; color: #333333; border: 1px solid #d0d0d0; border-radius: 3px; }
+  .sub-item { color: #222222; }
+  .clin-support-title, .clin-extra-head { color: #111111; }
+  .clin-so-head { color: #333333; }
+  .clin-chip { color: #222222; background: #ffffff; border-color: #bdbdbd; border-radius: 4px; }
+  .clin-chip.on { background: #1d4ed8; color: #ffffff; border-color: #1d4ed8; }
+  .clin-item.on { background: #f3f6fe; }
+  .clin-flags { border: 1px solid #999999; border-left: 4px solid #1d4ed8; background: #fafafa; border-radius: 4px; }
+  .clin-flags-head, .clin-flag label { color: #111111; }
+  .clin-flag input { accent-color: #1d4ed8; }
+  .field label, .clin-f, .pill-label, .shift-sub { color: #333333; }
+
+  .output-wrap { border: 1px solid #999999; padding: 16px; }
+  .output-grid { gap: 0; border: 1px solid #777777; }
+  .out-box { border: 0; border-right: 1px solid #aaaaaa; border-radius: 0; padding: 0; overflow: hidden; }
+  .out-box:last-child { border-right: 0; }
+  .out-box-head { background: #f1f1f1; border-bottom: 1px solid #aaaaaa; padding: 7px 10px; margin-bottom: 0; }
+  .out-box-head span { color: #111111; }
+  .out-box textarea, #shiftOut, #admOut, .adm-output textarea {
+    background: #ffffff;
+    color: #000000; -webkit-text-fill-color: #000000;
+    font-family: "Sarabun", "TH Sarabun New", "Noto Sans Thai", Tahoma, sans-serif;
+    font-size: 14px; line-height: 1.75;
+    border: 1px solid #999999; border-radius: 0; padding: 12px;
+  }
+  .out-box textarea { border: 0; display: block; width: 100%; }
+  @media (max-width: 980px) {
+    .output-grid { border: 0; gap: 10px; }
+    .out-box { border: 1px solid #999999; }
+  }
+  .toast { background: #ffffff; color: #111111; border: 1px solid #999999; border-radius: 5px; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+  @media print {
+    .topbar .actions, a.notes-back { display: none; }
+    html, body { background: #ffffff !important; color: #000000 !important; }
+  }
+  .logo-dot { flex: 0 0 36px; }
+  input.clin-in[type="number"] { width: 76px; min-width: 64px; }
+  #snnLock #snnLockInput::placeholder { -webkit-text-fill-color: #555555; color: #555555; }
+  #snnLock h2 { text-wrap: balance; }
 </style>
 </head>
 <body>

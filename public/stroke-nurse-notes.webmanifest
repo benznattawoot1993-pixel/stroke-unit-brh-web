@@ -4,7 +4,7 @@
   "start_url": "./stroke-nurse-notes",
   "scope": "./stroke-nurse-notes",
   "display": "standalone",
-  "background_color": "#071426",
-  "theme_color": "#071426",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
   "icons": [{ "src": "./assets/favicon.png", "sizes": "192x192", "type": "image/png" }]
 }
