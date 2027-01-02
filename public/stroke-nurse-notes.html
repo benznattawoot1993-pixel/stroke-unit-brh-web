@@ -285,8 +285,9 @@
   a.notes-back:active { transform:scale(.97); }
   .notes-back-icon { font-size:24px; line-height:1; margin-top:-2px; }
   @media (min-width:1100px) {
-    .topbar-inner { display:grid; grid-template-columns:auto minmax(0,1fr) auto; }
-    .topbar-start { display:contents; }
+    .topbar-inner { display:flex; flex-wrap:wrap; align-items:center; }
+    .topbar-start { display:flex; flex:1 1 460px; min-width:420px; }
+    .brand h1 { white-space:nowrap; }
   }
   @media (max-width:600px) {
     .topbar { padding-top:calc(8px + env(safe-area-inset-top,0px)); padding-bottom:8px; }
@@ -2772,7 +2773,7 @@ clinDef("trach_comm",
 
     const br = g("breath");
     if (br) {
-      let b = br === "Room air" ? "หายใจ room air" : "หายใจ on " + br + (g("lpm") && br !== "HFNC" ? " " + g("lpm") + " LPM" : "");
+      let b = br === "Room air" ? "หายใจ room air" : "หายใจ on " + br + (g("lpm") && (br === "O2 cannula" || br === "O2 mask with bag") ? " " + g("lpm") + " LPM" : "");
       if (br === "HFNC") b += (g("lpm") ? " flow " + g("lpm") + " LPM" : "") + (g("hfncFio2") ? " FiO2 " + g("hfncFio2") : "");
       if (br === "Ventilator" && g("ventMode")) {
         b += " mode " + g("ventMode");
