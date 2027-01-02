@@ -155,7 +155,7 @@
     var b = base(p);
     return b === "ด" ? "night" : b === "ช" ? "morning" : b === "บ" ? "afternoon" : "";
   }
-  var SPECIAL = { "ปช": "ประชุม", "ชF": "Float", "ช*": "Float", "ดs": "ดs" };
+  var SPECIAL = { "ปช": "ประชุม", "ชF": "Float", "ช*": "Float", "ดs": "ดึก Supervisor" };
 
   /* ---------- helpers ---------- */
   function esc(s) {
@@ -211,7 +211,7 @@
     if (c === "ด") return "ดึก";
     if (c === "ช") return "เช้า";
     if (c === "บ") return "บ่าย";
-    if (c === "ดs") return "";
+    if (c === "ดs") return "ดึก Supervisor";
     return SPECIAL[c] || "";
   }
   function shortName(n) { return n; }
@@ -335,6 +335,7 @@
   }
 
   function dayBadge(c) {
+    if (c === "ดs") return '<span class="nr-badge c-d ss-supervisor-day" title="ดึก Supervisor ของโรงพยาบาล 00:00–08:00">ดึก <small>Supervisor</small></span>';
     if (!c) return '<span class="nr-badge c-none">–</span>';
     var ps = parts(c);
     var ot = ps.some(isOt);
@@ -398,7 +399,7 @@
     h += "</div></div>";
     h += '<div class="nr-legend"><span class="lg"><i class="c-d">ด</i>ดึก</span><span class="lg"><i class="c-m">ช</i>เช้า</span><span class="lg"><i class="c-a">บ</i>บ่าย</span>' +
       '<span class="lg"><i class="c-o">off</i>หยุด</span><span class="lg"><i class="c-ot">(ช)</i>OT ★</span>' +
-      (real ? '<span class="lg"><i class="c-lv">พัก</i>ลาพัก</span><span class="lg"><i class="c-mt">ปช</i>ไปประชุม</span><span class="lg"><i class="c-fl">ชF</i>Float</span>' +
+      (real ? '<span class="lg"><i class="c-lv">พัก</i>ลาพัก</span><span class="lg"><i class="c-mt">ปช</i>ไปประชุม</span><span class="lg"><i class="c-fl">ชF</i>Float</span><span class="lg"><i class="c-d">ดs</i>ดึก Supervisor</span>' +
         '<span class="lg"><i class="c-ref">Rช</i>Refer</span><span class="lg"><span class="nr-mdot inline"></span>📌 ประชุม</span>' : "") +
       '<span class="sep">|</span>' +
       '<span class="lg"><span class="nr-livedot"></span>วันนี้ / เวรที่กำลังขึ้นอยู่</span></div>';
@@ -415,7 +416,7 @@
       avatar(n, 28) + '<span class="nm">' + esc(shortName(n)) + "</span>" +
       (me && !ref ? '<span class="me-tag">เลือกอยู่</span>' : "") +
       (ref ? '<span class="nr-ref" title="เวร Refer ' + ref + '">🚑 ' + ref + "</span>" : "") +
-      '<span class="nr-code ' + codeClass(code) + (ot ? " ot" : "") + '">' + esc(code) + "</span></button>";
+      '<span class="nr-code ' + codeClass(code) + (ot ? " ot" : "") + '">' + esc(code === "ดs" ? "ดึก Supervisor" : code) + "</span></button>";
   }
 
   var SECTIONS = [
@@ -525,11 +526,47 @@
     return h;
   }
 
+  /* ---------- ยกเวร แลกเวร และพยาบาลเฉพาะทาง ---------- */
+  var swapUI = null;
+  function ownNurseIndex() {
+    var gate = window.StrokeStaffGate;
+    var user = gate && typeof gate.currentUser === "function" ? gate.currentUser() : null;
+    if (!user || !user.name) return -1;
+    function norm(n) {
+      return String(n || "").normalize("NFC").replace(/^(นางสาว|น\.ส\.|นาง|นาย)\s*/, "").replace(/\s+/g, "").trim();
+    }
+    var n = norm(user.name);
+    for (var i = 0; i < STAFF.length; i++) if (norm(STAFF[i].name) === n) return i;
+    var matches = [];
+    STAFF.forEach(function (s, i) {
+      var first = String(s.name).replace(/^(นางสาว|น\.ส\.|นาง|นาย)\s*/, "").split(/\s+/)[0];
+      if (norm(first) === n) matches.push(i);
+    });
+    if (matches.length === 1) return matches[0];
+    // ผู้ดูแลระบบที่ไม่ได้อยู่ในตารางเวรสามารถจัดการเวรของบุคลากรที่เลือกได้
+    if (user.admin && STAFF[state.nurse]) return state.nurse;
+    return -1;
+  }
+  if (window.StrokeShiftSwap && window.ShiftSwapLogic && window.SpecialtyRoster) {
+    swapUI = window.StrokeShiftSwap.bind({
+      staff: function () { return STAFF; },
+      month: function () { return REAL_MONTH; },
+      me: ownNurseIndex,
+      refer: referOf,
+      meetings: function () { return MEETINGS; },
+      allowed: function () { return rosterAllowed(); },
+      avatar: avatar, codeClass: codeClass, isOt: isOt,
+      role: function (k) { var c = catOf(k); return c ? c.label : ""; }
+    });
+  }
+
   function matrixHtml() {
     var mk = state.monthKey;
     var real = isReal(mk);
     var now = bangkokNow();
-    var dim = 31;
+    var dim = daysInMonth(Number(mk.slice(0, 4)), Number(mk.slice(5, 7)));
+    var ss = real && swapUI ? swapUI : null;
+    if (ss) ss.refresh();
     var tab = real ? state.mtab : "matrix";
     var h = '<div class="nr-modal" data-nr="close-modal"><div class="nr-dialog nr-matrix" role="dialog" aria-modal="true" aria-label="ตารางรวมทั้งเดือน">' +
       '<div class="nr-dlg-h"><b>' + (tab === "meetings" ? "📅 ตารางประชุมประจำเดือน · " : "📋 ตารางเวรรวมทั้งเดือน · ") + monthTitle(mk) + "</b>" + statusBadge(mk) +
@@ -561,11 +598,12 @@
         var s = STAFF[i];
         if (s.cat !== cat.key) continue;
         no++;
-        rowsH += '<tr class="' + (i === state.nurse ? "me" : "") + '"><th class="nm"><button type="button" data-nr="nurse" data-idx="' + i + '">' + avatar(s.name, 22) + "<span>" + no + ". " + esc(s.name) + "</span></button></th>";
+        rowsH += '<tr class="' + (i === state.nurse ? "me" : "") + '"><th class="nm"><button type="button" data-nr="nurse" data-idx="' + i + '">' + avatar(s.name, 22) + "<span>" + no + ". " + esc(s.name) + "</span>" + (ss ? ss.icon(i) : "") + "</button></th>";
         for (var d2 = 1; d2 <= dim; d2++) {
           var iso2 = mk + "-" + pad(d2);
           var rf = real ? referOf(i, d2) : "";
           rowsH += '<td class="' + (iso2 === now.iso ? "today" : "") + '"><div class="nr-mstack">' + parts(codeAt(mk, i, d2)).map(function (c) {
+            if (ss) return ss.cell(c, i, d2, ss.isOwn(i));
             return '<span class="nr-mc ' + codeClass(c) + (isOt(c) ? " ot" : "") + '">' + esc(c) + "</span>";
           }).join("") + (rf ? '<span class="nr-mref">' + rf + "</span>" : "") + "</div></td>";
         }
@@ -574,7 +612,7 @@
       }
       if (rowsH) h += (real ? '<tr class="nr-tcat"><th class="nm">' + cat.label + " (" + catCount(cat.key) + ')</th><td colspan="34"></td></tr>' : "") + rowsH;
     });
-    h += "</tbody></table></div></div></div>";
+    h += "</tbody>" + (ss ? ss.footer() : "") + "</table></div>" + (ss ? ss.legend() : "") + "</div></div>";
     return h;
   }
 
@@ -616,13 +654,22 @@
     var host = modalHost();
     var themeCls = state.theme === "dark" ? " nb-dark" : " nb-light";
     host.className = "nr-modalhost" + themeCls;
+    if (state.modal !== "matrix" && swapUI) swapUI.close(false);
+    var prevScroll = host.querySelector(".nr-matrix .nr-matrix-scroll");
+    var keepScroll = prevScroll && state.modal === "matrix" ? [prevScroll.scrollTop, prevScroll.scrollLeft] : null;
     if (state.modal === "matrix") host.innerHTML = matrixHtml();
     else if (state.modal === "photo") host.innerHTML = photoHtml();
     else host.innerHTML = "";
+    if (state.modal === "matrix" && swapUI) {
+      var newScroll = host.querySelector(".nr-matrix .nr-matrix-scroll");
+      if (newScroll && keepScroll) { newScroll.scrollTop = keepScroll[0]; newScroll.scrollLeft = keepScroll[1]; }
+      swapUI.measureFooter();
+    }
     document.documentElement.classList.toggle("nr-lock", !!state.modal);
   }
 
   function lockRoster() {
+    if (typeof swapUI !== "undefined" && swapUI) swapUI.close(false);
     state.modal = "";
     state.menuOpen = false;
     var host = document.getElementById("nrModalHost");

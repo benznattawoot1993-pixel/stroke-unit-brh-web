@@ -662,6 +662,7 @@
 
   window.StrokeStaffGate = {
     isUnlocked: function (sectionId) { return sectionId ? canAccess(sectionId) : !!session; },
+    currentUser: function () { return canAccess("number-book") ? { name: session.name || "", admin: !!session.admin } : null; },
     logout: logout,
     wardRoster: function () { return WARD_ROSTER_49.map(function (p) { return { name: p.name, group: p.group }; }); },
     matchWardRoster: matchWardRoster

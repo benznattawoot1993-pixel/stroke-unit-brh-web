@@ -774,3 +774,17 @@ body[data-sb-view="number-book"] #strokeeAssistant .stk-bubble{display:none !imp
 }
 
 .nr-nc .nr-ref{font-size:10px;padding:2px 4px}
+
+
+/* ป้องกันรูปผู้ส่งยอดในปฏิทินซ้อนกันเมื่อช่องวันแคบ */
+.nb-cal{container-type:inline-size;container-name:nbcal}
+.nb-slots .nb-av,.nb-slots .nb-empty{max-width:100%;box-sizing:border-box}
+@container nbcal (max-width: 760px){
+  .nb-day{padding-left:2px;padding-right:2px}
+  .nb-slots{grid-template-columns:minmax(0,1fr);gap:4px;margin-top:5px}
+  .nb-slot{display:flex;flex-direction:row;justify-content:center;align-items:center;gap:4px;width:100%;padding:1px 0}
+  .nb-slot small{flex:0 0 9px;font-size:10px;text-align:center}
+  .nb-slots .nb-av{width:28px;height:28px}
+  .nb-slots .nb-empty{width:10px;height:10px;margin-left:9px;margin-right:9px}
+  span.nb-slot small{opacity:.65}
+}
