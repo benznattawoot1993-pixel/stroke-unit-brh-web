@@ -414,7 +414,18 @@
     "Ud341a314f8582ca5c5e01b5d88b8510f": "kadwadee",
     "U519265cc86934180bd33c0fde510decc": "chutima"
   };
+  // เครื่องส่วนกลางของหอผู้ป่วย: ใช้ตรา Stroke Unit แทนรูปบุคคล
+  function isWardDeviceSender(rec) {
+    if (!rec) return false;
+    var n = String(rec.displayName || "").toLowerCase();
+    if (n.indexOf("stroke web bot") !== -1) return false;
+    return n.indexOf("stroke unit") !== -1;
+  }
   function applyKnownSender(r) {
+    if (isWardDeviceSender(r)) {
+      r.displayName = "เครื่องวอร์ด · Stroke Unit";
+      return r;
+    }
     var n = String(r.displayName || "").trim().toLowerCase().replace(/\.+$/, "");
     if (n === "preeya" || n === "p" || n === "ปรียา" || n === "พรียา") {
       r.displayName = "ปรียา";
@@ -577,6 +588,10 @@
     return "";
   }
   function avatarHtml(rec, cls) {
+    if (isWardDeviceSender(rec)) {
+      return '<span class="nb-av ' + (cls || "") + '" title="เครื่องวอร์ด · Stroke Unit" aria-label="เครื่องวอร์ด · Stroke Unit">' +
+        '<span>SU</span><img src="assets/nb/stroke_unit_ward.webp?v=ward1" alt="เครื่องวอร์ด · Stroke Unit" loading="lazy" style="object-fit:cover;object-position:50% 50%;background:#89769e" onerror="this.remove()" /></span>';
+    }
     var name = rec && rec.displayName ? rec.displayName : "";
     var initial = name ? esc(name.trim().charAt(0)) : "👤";
     var original = rec && rec.pictureUrl && /^(https:\/\/|assets\/nb\/[a-z0-9_]+_avatar\.jpg$)/.test(rec.pictureUrl)
