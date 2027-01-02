@@ -72,6 +72,14 @@
   var idleTimer = null;
   var lastStaffView = null;
   var tab = "roster";
+  var numberBookTab = "login";
+
+  function canAccess(id) {
+    if (!session) return false;
+    if (id !== "number-book") return true;
+    if (session.roster) return false;
+    return session.pinVerified === true || (session.admin === true && session.trustedOwner === true);
+  }
   var rosterDraft = "";
 
   function esc(s) {
@@ -211,6 +219,20 @@
     if (!sec) return;
     sec.classList.toggle("sg-locked", hidden);
     var bar = sec.querySelector(":scope > .sg-bar");
+    if (id === "number-book") {
+      document.body.classList.toggle("sg-nb-locked", hidden);
+      Array.prototype.forEach.call(sec.children, function (child) {
+        if (!child.classList.contains("sg-gate")) child.inert = hidden;
+      });
+      if (hidden) {
+        var modal = document.getElementById("nrModalHost");
+        if (modal) modal.innerHTML = "";
+        document.documentElement.classList.remove("nr-lock");
+        sec.querySelectorAll(":scope > .sg-welcome-toast").forEach(function (el) { el.remove(); });
+        document.querySelectorAll(".nb-toast").forEach(function (el) { el.remove(); });
+        if (window.StrokeNurseRoster && window.StrokeNurseRoster.lock) window.StrokeNurseRoster.lock();
+      }
+    }
     if (session && !hidden) {
       if (!bar) {
         bar = document.createElement("div");
@@ -232,16 +254,20 @@
 
   function gateHtml(sectionId, message) {
     var options = ROSTER.map(function (n) { return '<option value="' + esc(n) + '">' + esc(n) + "</option>"; }).join("");
-    var rosterTab = tab === "roster";
-    var login = tab === "login";
+    var pinOnly = sectionId === "number-book";
+    var activeTab = pinOnly ? (numberBookTab === "request" ? "request" : "login") : tab;
+    var rosterTab = !pinOnly && activeTab === "roster";
+    var login = activeTab === "login";
     return '<div class="sg-kicker">STROKE UNIT · STAFF ONLY</div>' +
       "<h2>โหมดเจ้าหน้าที่</h2>" +
       '<p class="sg-lead">ส่วนนี้สำหรับเจ้าหน้าที่หอผู้ป่วยโรคหลอดเลือดสมองเท่านั้น (' + esc(STAFF_VIEWS[sectionId] || "") + ') หน้าอื่นของเว็บไซต์เปิดดูได้ตามปกติ</p>' +
-      '<p class="sg-roster-hint"><b>เจ้าหน้าที่ที่มีรายชื่อในตารางเวรของวอร์ด (49 คน)</b> พิมพ์ชื่อ-นามสกุลเพื่อเข้าใช้งานได้ทันที ไม่ต้องรอ Admin อนุมัติ</p>' +
+      (pinOnly
+        ? '<p class="sg-lead">เข้าสู่ระบบด้วยชื่อและ PIN ของคุณ หากยังไม่มีสิทธิ์ กรุณากด “ขอสิทธิ์เข้าใช้งาน” และตั้ง PIN 6 หลัก จากนั้นรอคุณณัฐวุฒิอนุมัติ</p><div class="sg-tabs">'
+        : '<p class="sg-roster-hint"><b>เจ้าหน้าที่ที่มีรายชื่อในตารางเวรของวอร์ด (49 คน)</b> พิมพ์ชื่อ-นามสกุลเพื่อเข้าใช้งานได้ทันที ไม่ต้องรอ Admin อนุมัติ</p>' +
       '<div class="sg-tabs sg-tabs-3">' +
-        '<button type="button" class="' + (rosterTab ? "active" : "") + '" data-sg="tab" data-tab="roster">เข้าด้วยชื่อในตารางเวร</button>' +
+        '<button type="button" class="' + (rosterTab ? "active" : "") + '" data-sg="tab" data-tab="roster">เข้าด้วยชื่อในตารางเวร</button>') +
         '<button type="button" class="' + (login ? "active" : "") + '" data-sg="tab" data-tab="login">เข้าสู่ระบบด้วย PIN</button>' +
-        '<button type="button" class="' + (tab === "request" ? "active" : "") + '" data-sg="tab" data-tab="request">ขอสิทธิ์เข้าใช้งาน</button>' +
+        '<button type="button" class="' + (activeTab === "request" ? "active" : "") + '" data-sg="tab" data-tab="request">ขอสิทธิ์เข้าใช้งาน</button>' +
       "</div>" +
       (rosterTab
         ? '<form data-sg="roster-form" data-section="' + sectionId + '">' +
@@ -267,11 +293,15 @@
       '<p class="sg-msg' + (message && /ไม่|ผิด|หมด|รอ|ยัง|ซ้ำ/.test(message) ? " err" : "") + '" data-sg-msg>' + esc(message || "") + "</p>";
   }
 
+  var numberBookWasOpen = false;
   function renderGates(message) {
+    var numberBookOpen = canAccess("number-book");
+    var newlyOpened = numberBookOpen && !numberBookWasOpen;
+    numberBookWasOpen = numberBookOpen;
     Object.keys(STAFF_VIEWS).forEach(function (id) {
       var gate = ensureGate(id);
       if (!gate) return;
-      if (session) {
+      if (canAccess(id)) {
         gate.hidden = true;
         gate.innerHTML = "";
         setContentHidden(id, false);
@@ -281,6 +311,10 @@
         setContentHidden(id, true);
       }
     });
+    if (newlyOpened) {
+      if (window.StrokeNumberBook && window.StrokeNumberBook.render) window.StrokeNumberBook.render();
+      else if (window.StrokeNurseRoster) window.StrokeNurseRoster.sync();
+    }
   }
 
   function apiGet(params) {
@@ -336,7 +370,7 @@
   }
 
   function unlock(result, sectionId) {
-    session = { name: result.name, admin: !!result.admin, lastActive: Date.now(), note: result.note || "", pinAdmin: !!result.admin };
+    session = { name: result.name, admin: !!result.admin, pinVerified: true, lastActive: Date.now(), note: result.note || "", pinAdmin: !!result.admin };
     if (session.admin && (isOwnerLoginName(result.name) || isOwnerLoginName(result.requestedName))) {
       try { localStorage.setItem(OWNER_KEY, "1"); } catch (_) {}
       session.trustedOwner = true;
@@ -364,6 +398,7 @@
 
 
   function unlockByRoster(person, sectionId) {
+    if (sectionId !== "assignment-map") return;
     session = {
       name: person.name,
       role: GROUP_LABEL[person.group] || "",
@@ -382,7 +417,7 @@
 
   function showWelcome(sectionId) {
     if (!session || !session.roster) return;
-    ["number-book", "assignment-map"].forEach(function (id) {
+    ["assignment-map"].forEach(function (id) {
       var sec = sectionOf(id);
       if (!sec) return;
       var old = sec.querySelector(":scope > .sg-welcome-toast");
@@ -473,7 +508,12 @@
     if (!btn) return;
     var act = btn.getAttribute("data-sg");
     if (act === "tab") {
-      tab = btn.getAttribute("data-tab") || "login";
+      var tabGate = btn.closest(".sg-gate");
+      if (tabGate && tabGate.getAttribute("data-sg-for") === "number-book") {
+        numberBookTab = btn.getAttribute("data-tab") === "request" ? "request" : "login";
+      } else {
+        tab = btn.getAttribute("data-tab") || "login";
+      }
       renderGates("");
     } else if (act === "logout") {
       logout("", true);
@@ -497,6 +537,12 @@
     ev.preventDefault();
     var msg = form.parentNode.querySelector("[data-sg-msg]");
     if (kind === "roster-form") {
+      var rosterGate = form.closest(".sg-gate");
+      var assignmentSection = sectionOf("assignment-map");
+      if (!rosterGate || !assignmentSection || rosterGate.parentNode !== assignmentSection || form.getAttribute("data-section") !== "assignment-map") {
+        if (msg) { msg.textContent = "กรุณาเข้าสู่ระบบด้วย PIN หรือขอสิทธิ์เข้าใช้งาน"; msg.classList.add("err"); }
+        return;
+      }
       var input = form.querySelector('[name="rosterName"]');
       var typed = input ? input.value : "";
       rosterDraft = typed;
@@ -615,7 +661,7 @@
   startGate();
 
   window.StrokeStaffGate = {
-    isUnlocked: function () { return !!session; },
+    isUnlocked: function (sectionId) { return sectionId ? canAccess(sectionId) : !!session; },
     logout: logout,
     wardRoster: function () { return WARD_ROSTER_49.map(function (p) { return { name: p.name, group: p.group }; }); },
     matchWardRoster: matchWardRoster

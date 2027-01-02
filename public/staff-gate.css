@@ -30,4 +30,7 @@
 .sg-status { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: #f3ece4; }
 
 #number-book.sg-locked > :not(.sg-gate),
-#assignment-map.sg-locked > :not(.sg-gate) { display: none !important; }
+#assignment-map.sg-locked > :not(.sg-gate),
+body:has(#number-book.sg-locked) #nrModalHost,
+body.sg-nb-locked #nrModalHost,
+body.sg-nb-locked .nb-toast { display: none !important; }

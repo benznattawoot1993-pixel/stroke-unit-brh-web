@@ -602,12 +602,17 @@
       "</div></div>";
   }
 
+  function rosterAllowed() {
+    return !!(window.StrokeStaffGate && window.StrokeStaffGate.isUnlocked("number-book"));
+  }
+
   function modalHost() {
     var el = document.getElementById("nrModalHost");
     if (!el) { el = document.createElement("div"); el.id = "nrModalHost"; document.body.appendChild(el); }
     return el;
   }
   function renderModal() {
+    if (!rosterAllowed()) { lockRoster(); return; }
     var host = modalHost();
     var themeCls = state.theme === "dark" ? " nb-dark" : " nb-light";
     host.className = "nr-modalhost" + themeCls;
@@ -617,8 +622,25 @@
     document.documentElement.classList.toggle("nr-lock", !!state.modal);
   }
 
+  function lockRoster() {
+    state.modal = "";
+    state.menuOpen = false;
+    var host = document.getElementById("nrModalHost");
+    if (host && host.innerHTML) host.innerHTML = "";
+    document.documentElement.classList.remove("nr-lock");
+    document.querySelectorAll("#number-book .nr-bar, #number-book .nr-page").forEach(function (el) { el.remove(); });
+    document.querySelectorAll("#number-book .nr-roster-on, #number-book .nr-hasbar").forEach(function (el) {
+      el.classList.remove("nr-roster-on", "nr-hasbar");
+    });
+  }
+
   /* ---------- integration with number-book ---------- */
   function sync(root) {
+    if (!rosterAllowed()) {
+      lockRoster();
+      applyTheme();
+      return;
+    }
     root = root || document.getElementById("nbRoot");
     if (!root) return;
     applyTheme();
@@ -646,6 +668,7 @@
   function onClick(e) {
     var btn = e.target.closest("[data-nr]");
     if (!btn) return;
+    if (!rosterAllowed()) { lockRoster(); return; }
     var act = btn.getAttribute("data-nr");
     if (act === "close-modal") {
       if (btn.classList.contains("nr-modal") && e.target !== btn) return;
@@ -700,6 +723,7 @@
   }
 
   document.addEventListener("click", function (e) {
+    if (!rosterAllowed()) return;
     if (e.target.closest("[data-nr]")) { onClick(e); return; }
     if (state.menuOpen && !e.target.closest(".nr-pickwrap")) { state.menuOpen = false; sync(); }
   });
@@ -713,6 +737,7 @@
   // ตรวจเวลาไทยทุก 60 วินาที เพื่อสลับไฟกระพริบเมื่อเปลี่ยนเวร (00:00 / 08:00 / 16:00) และเมื่อขึ้นวันใหม่
   var lastKey = "";
   function tick() {
+    if (!rosterAllowed()) return;
     var now = bangkokNow();
     var key = now.iso + "|" + now.shift;
     if (key !== lastKey) {
@@ -737,6 +762,7 @@
 
   window.StrokeNurseRoster = {
     sync: sync,
+    lock: function () { lockRoster(); },
     state: state,
     now: bangkokNow,
     setTheme: function (t) { state.theme = t === "light" ? "light" : "dark"; save(THEME_KEY, state.theme); applyTheme(); rerenderBook(); }
