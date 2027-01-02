@@ -97,11 +97,13 @@
     {"day":22,"topic":"TCWN","attendees":["นายธรรมนาถ จรดรัมย์"],"room":"ห้องประชุม 902 อาคารเฉลิมพระเกียรติชั้น 9"},
     {"day":28,"topic":"ประชุมกลุ่มการพยาบาล","attendees":["นางสาววิไลพร คำจันทร์วงศ์"],"room":"ห้องประชุม 901 อาคารเฉลิมพระเกียรติชั้น 9"}
   ];
-  function meetingOn(day) { return MEETINGS.filter(function (m) { return m.day === day; })[0] || null; }
+  function meetingOn(day) { if (state.monthKey !== REAL_MONTH) return null; return MEETINGS.filter(function (m) { return m.day === day; })[0] || null; }
   function referOn(day) {
+    if (state.monthKey !== REAL_MONTH) return [];
     return (REFER[day] || []).slice().sort(function (a, b) { return a.code === b.code ? 0 : a.code === "Rช" ? -1 : 1; });
   }
   function referOf(idx, day) {
+    if (state.monthKey !== REAL_MONTH) return "";
     var hit = (REFER[day] || []).filter(function (r) { return r.idx === idx; })[0];
     return hit ? hit.code : "";
   }
@@ -120,6 +122,7 @@
   var PASTEL = ["#F8D7E8", "#FDE7C7", "#D9F2E3", "#D9E8FB", "#E7DDF8", "#FBE3D6", "#E4F4C9", "#F7D6D6"];
 
   /* ---------- ข้อมูลตัวอย่าง ธันวาคม 2569 (deterministic) ---------- */
+  var REMOTE = {};
   var SAMPLE_MONTH = "2026-12";
   var PATTERN = ["ด","ด","off","ช","ช","บ","บ","ด","ด","ช","(ช)","off","บ","ด","ด","ช","ช","บ","บ","off","ด","ช","บ","ด","ช","บ","ด","ด","ช","บ","off"];
   var OVERRIDES = {
@@ -139,10 +142,11 @@
     { key: SAMPLE_MONTH, pill: "ธ.ค. 69 (ตัวอย่าง)", real: false },
     { key: REAL_MONTH, pill: "ม.ค. 70 (ตารางจริง ✨)", real: true }
   ];
-  function isReal(mk) { return mk === REAL_MONTH; }
-  function hasRoster(mk) { return mk === SAMPLE_MONTH || mk === REAL_MONTH; }
-  function staffCount(mk) { return isReal(mk) ? STAFF.length : 36; }
+  function isReal(mk) { return mk === REAL_MONTH || !!REMOTE[mk]; }
+  function hasRoster(mk) { return mk === SAMPLE_MONTH || mk === REAL_MONTH || !!REMOTE[mk]; }
+  function staffCount(mk) { return REMOTE[mk] ? REMOTE[mk].length : (isReal(mk) ? STAFF.length : 36); }
   function codeAt(mk, idx, day) {
+    if (REMOTE[mk]) return REMOTE[mk][idx] ? (REMOTE[mk][idx][day - 1] || "") : "";
     if (mk === REAL_MONTH) return STAFF[idx] ? STAFF[idx].days[day - 1] : "";
     if (mk === SAMPLE_MONTH) return idx < 36 ? sampleCode(idx, day) : "";
     return "";
@@ -622,6 +626,7 @@
     ["07_pn_na_01-11", "ผู้ช่วยฯ/พนง. 1"], ["08_na_12-13_totals", "ผู้ช่วยฯ/พนง. 2"], ["09_meetings", "ตารางประชุม"]
   ].map(function (x) { return { src: "assets/roster/2570_01/" + x[0] + ".jpg", label: x[1] }; });
   function photoPages() {
+    if (REMOTE[state.monthKey]) return [];
     return isReal(state.monthKey) ? JAN_PAGES : [{ src: ROSTER_IMG, label: "ธันวาคม 2569" }];
   }
   function photoHtml() {
@@ -806,6 +811,71 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { setTimeout(boot, 0); });
   else setTimeout(boot, 0);
+
+
+  /* ---------- ตารางเวรที่เผยแพร่จากหน้าผู้ดูแล (Firestore: rosters/YYYY-MM) ----------
+     ถ้ามีเอกสารของเดือนนั้น ใช้ข้อมูลจาก Firestore ก่อน ถ้าไม่มีหรืออ่านไม่ได้ ใช้ข้อมูลเดิมในไฟล์นี้ */
+  var REMOTE_META = {};
+  (function loadPublishedRosters() {
+    var base = "https://firestore.googleapis.com/v1/projects/cpr-46b94/databases/(default)/documents/rosters";
+    var key = "AIzaSyDlRwxUHcXJkpYlJyjN4VXQ3Y1-Jj9zBEM";
+    function val(v) {
+      if (!v) return null;
+      if ("stringValue" in v) return v.stringValue;
+      if ("integerValue" in v) return Number(v.integerValue);
+      if ("booleanValue" in v) return v.booleanValue;
+      if ("arrayValue" in v) return (v.arrayValue.values || []).map(val);
+      if ("mapValue" in v) {
+        var o = {}, f = v.mapValue.fields || {};
+        Object.keys(f).forEach(function (k) { o[k] = val(f[k]); });
+        return o;
+      }
+      return null;
+    }
+    function apply(mk, doc) {
+      var f = doc.fields || {};
+      var staff = val(f.staff);
+      if (!Array.isArray(staff) || !staff.length) return false;
+      var byName = {};
+      staff.forEach(function (row) { if (row && row.name) byName[row.name] = row.days || []; });
+      var grid = STAFF.map(function (s) {
+        var days = byName[s.name];
+        return Array.isArray(days) ? days.map(function (c) { return String(c || ""); }) : s.days.slice();
+      });
+      REMOTE[mk] = grid;
+      REMOTE_META[mk] = { revision: val(f.revision) || 1, publishedAt: val(f.publishedAt) || "" };
+      if (mk === REAL_MONTH) {
+        STAFF.forEach(function (s, i) { if (grid[i]) s.days = grid[i].slice(); });
+      }
+      if (!MONTHS.some(function (x) { return x.key === mk; })) {
+        var m = Number(mk.slice(5, 7)), y = Number(mk.slice(0, 4)) + 543;
+        MONTHS.push({ key: mk, pill: TH_MONTHS_SHORT[m - 1] + " " + String(y).slice(2) + " (ตารางจริง ✨)", real: true });
+        MONTHS.sort(function (a, b) { return a.key < b.key ? -1 : a.key > b.key ? 1 : 0; });
+      }
+      return true;
+    }
+    function monthsToTry() {
+      var now = bangkokNow();
+      var y = Number(now.iso.slice(0, 4)), m = Number(now.iso.slice(5, 7));
+      var out = [];
+      for (var i = -1; i <= 3; i++) {
+        var d = new Date(Date.UTC(y, m - 1 + i, 1));
+        out.push(d.getUTCFullYear() + "-" + pad(d.getUTCMonth() + 1));
+      }
+      return out;
+    }
+    if (!window.fetch) return;
+    Promise.all(monthsToTry().map(function (mk) {
+      return fetch(base + "/" + mk + "?key=" + key, { cache: "no-store" }).then(function (res) {
+        if (!res.ok) return null;
+        return res.json().then(function (doc) { return { mk: mk, doc: doc }; });
+      }).catch(function () { return null; });
+    })).then(function (rows) {
+      var changed = false;
+      rows.forEach(function (r) { if (r && apply(r.mk, r.doc)) changed = true; });
+      if (changed) rerenderBook();
+    }).catch(function () {});
+  })();
 
   window.StrokeNurseRoster = {
     sync: sync,

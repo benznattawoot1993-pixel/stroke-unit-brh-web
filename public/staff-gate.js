@@ -245,6 +245,7 @@
             ? '<span class="sg-welcome">' + esc(session.welcome || ("ยืนยันสิทธิ์สำเร็จ — ยินดีต้อนรับ " + session.name)) + '</span>' + (session.role ? ' <span class="sg-role">· ' + esc(session.role) + "</span>" : "")
             : "เข้าสู่ระบบแล้ว: " + esc(session.name) + (session.admin ? " · Admin" : "")) + '</span>' +
         (session.admin ? '<button type="button" data-sg="admin">จัดการสิทธิ์เจ้าหน้าที่ (Admin)</button>' : "") +
+        (session.admin && id === "number-book" ? '<a class="sg-roster-admin-link" href="roster-admin.html">📅 จัดการตารางเวรรายเดือน</a>' : "") +
         '<button type="button" data-sg="logout">ออกจากโหมดเจ้าหน้าที่</button>';
       bar.hidden = false;
     } else if (bar) {

@@ -34,3 +34,4 @@
 body:has(#number-book.sg-locked) #nrModalHost,
 body.sg-nb-locked #nrModalHost,
 body.sg-nb-locked .nb-toast { display: none !important; }
+.sg-bar a.sg-roster-admin-link{border:1.5px solid #C8A252;background:linear-gradient(120deg,#492B54,#6E3F86);color:#fff;border-radius:999px;padding:7px 14px;font:inherit;font-weight:600;text-decoration:none;display:inline-flex;align-items:center}
