@@ -414,6 +414,18 @@
     "Ud341a314f8582ca5c5e01b5d88b8510f": "kadwadee",
     "U519265cc86934180bd33c0fde510decc": "chutima"
   };
+  // ผู้ส่งที่ผู้ใช้ยืนยันจากรายการยอดเวร 28 ธ.ค. 2569 – 2 ม.ค. 2570
+  var SENDER_ID_STAFF = {
+    "U4f0ccb95f45ce08502a4d12f1e022530": ["ศิริญญา", "18"], // น.ส.ศิริญญา จันทร์บุบผา
+    "U2b6c4e1891189a163df15924a812aa44": ["ภานุมาส", "16"], // นายภานุมาส ประสานรัมย์
+    "Ub629304a8c70491c46d4f6789126e382": ["พรสินี", "25"], // น.ส.พรสินี เการัมย์
+    "U4ee9c5c56042ed6b8242d144d0ab1c27": ["หรรษา", "27"], // น.ส.หรรษา ทรงศรี
+    "U5ccffac671f1d5ad59af0a2868c1c113": ["ปรียา", "08"] // น.ส.ปรียา แปลงดี
+  };
+  function senderStaffById(r) {
+    var id = String(r && r.userId || "").trim();
+    return Object.prototype.hasOwnProperty.call(SENDER_ID_STAFF, id) ? SENDER_ID_STAFF[id] : null;
+  }
   // เครื่องส่วนกลางของหอผู้ป่วย: ใช้ตรา Stroke Unit แทนรูปบุคคล
   function isWardDeviceSender(rec) {
     if (!rec) return false;
@@ -422,6 +434,11 @@
     return n.indexOf("stroke unit") !== -1;
   }
   function applyKnownSender(r) {
+    var staffById = senderStaffById(r);
+    if (staffById) {
+      r.displayName = staffById[0];
+      return r;
+    }
     if (isWardDeviceSender(r)) {
       r.displayName = "เครื่องวอร์ด · Stroke Unit";
       return r;
@@ -559,6 +576,8 @@
     "ประทีป":"39", "รัตนนคร":"40", "กนกวรรณ":"41"
   };
   function directoryPhoto(rec) {
+    var staffById = rec ? senderStaffById(rec) : null;
+    if (staffById) return "assets/staff/staff_" + staffById[1] + ".webp";
     if (!rec) return "";
     var known = KNOWN_SENDER_IDS[String(rec.userId || "").trim()];
     if (known === "kadwadee") return "assets/staff/staff_10.webp";
