@@ -1,5 +1,5 @@
 /* Stroke Nurse Notes offline service worker. Scope limited to the notes page. */
-const VERSION = "snn-v4-watermark-20270102";
+const VERSION = "snn-v5-history7-20270102";
 const CACHE = "stroke-nurse-notes-" + VERSION;
 const PAGE_ASSETS = [
   "./stroke-nurse-notes",

@@ -754,6 +754,37 @@
     body::before, #snnLock::before { content: none !important; display: none !important; }
   }
 </style>
+<style id="historyStyle">
+  #panelHistory h2, .hist-dialog h2 { margin:0 0 5px; font-size:18px; color:#111; }
+  .hist-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:10px; padding-bottom:10px; border-bottom:1px solid #cfcfcf; }
+  .hist-note, .hist-meta { font-size:12px; color:#444; margin:5px 0 10px; }
+  .hist-warning { font-size:12px; color:#444; margin:10px 0; }
+  .hist-error { font-size:12px; color:#b42318; margin:8px 0 0; }
+  .hist-filters { display:grid; grid-template-columns:2fr 1fr 1fr 1fr auto; gap:8px; margin:12px 0; align-items:end; }
+  .hist-filters input, .hist-filters select { width:100%; min-height:38px; }
+  #histList { display:grid; gap:10px; }
+  .hist-entry { border:1px solid #cfcfcf; border-radius:5px; padding:12px; background:rgba(255,255,255,.85); }
+  .hist-entry-title { display:flex; flex-wrap:wrap; gap:8px; align-items:center; font-size:15px; color:#111; }
+  .hist-tag { border:1px solid #cfcfcf; border-radius:3px; padding:1px 7px; font-size:11px; background:#f3f3f3; }
+  .hist-meta { margin-bottom:6px; }
+  .hist-excerpt { white-space:pre-line; overflow:hidden; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; margin:0 0 10px; font-size:13px; color:#222; overflow-wrap:anywhere; }
+  .hist-empty { padding:24px 10px; text-align:center; color:#444; border:1px dashed #bdbdbd; }
+  .hist-save-btn { color:#1d4ed8; border-color:#1d4ed8; }
+  .hist-modal { position:fixed; inset:0; z-index:200; background:rgba(0,0,0,.35); display:flex; align-items:center; justify-content:center; padding:14px; }
+  .hist-modal.hidden { display:none !important; }
+  .hist-dialog { width:100%; max-width:720px; max-height:90vh; overflow:auto; background:#fff; color:#111; border:1px solid #aaa; border-radius:6px; padding:18px; box-shadow:0 8px 30px rgba(0,0,0,.18); }
+  .hist-form-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .hist-form-grid input, .hist-form-grid select { width:100%; min-height:40px; }
+  .hist-preview { white-space:pre-wrap; overflow-wrap:anywhere; background:#fff; color:#111; border:1px solid #aaa; padding:12px; font-family:"Sarabun","Noto Sans Thai",Tahoma,sans-serif; font-size:14px; line-height:1.7; margin:8px 0 14px; }
+  .hist-preview-small { max-height:180px; overflow:auto; font-size:13px; }
+  .hist-dialog-actions { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:8px; margin-top:12px; }
+  @media (max-width:700px) {
+    .hist-filters, .hist-form-grid { grid-template-columns:1fr 1fr; }
+    .hist-filters > label:first-child { grid-column:1 / -1; }
+    .hist-dialog { padding:14px; }
+  }
+  @media print { #panelHistory, #histModal, #tabHistory, .hist-save-btn { display:none !important; } }
+</style>
 </head>
 <body>
 <div id="snnLock" role="dialog" aria-modal="true" aria-labelledby="snnLockTitle">
@@ -1651,6 +1682,7 @@ function copyTableTSV() {
 function saveDraft() {
   const fields = {};
   document.querySelectorAll("input[id], select[id]").forEach(el => {
+    if (el.closest("[data-hist-ui], #snnLock")) return;
     fields[el.id] = el.type === "checkbox" ? el.checked : el.value;
   });
   try {
@@ -2972,6 +3004,10 @@ clinDef("trach_comm",
     const el = document.getElementById(id);
     if (el) el.addEventListener("input", updateEditNote);
   });
+  window.clinResetEdits = function () {
+    ["outCol1", "outCol2", "outCol3"].forEach(id => { lastGen[id] = document.getElementById(id).value; });
+  };
+  window.clinRenderFlags = renderClinFlags;
   window.clinRegenerate = function () {
     ["outCol1", "outCol2", "outCol3"].forEach(id => { if (lastGen[id] != null) document.getElementById(id).value = lastGen[id]; });
     renderOutputs();
@@ -2994,7 +3030,7 @@ clinDef("trach_comm",
     if (!state.clin) state.clin = {};
   };
 
-  window.ClinNotes = { CLIN, dxClin, ctxState, computeFlags, contextSentence };
+  window.ClinNotes = { CLIN, dxClin, ctxState, computeFlags, contextSentence, syncContextUI, updateEditNote };
 })();
 
 
@@ -3389,7 +3425,21 @@ clinDef("trach_comm",
     origInit2.apply(this, arguments);
     renderShift();
   };
-  window.ShiftAssess = { build: buildShiftNote, render: renderShift };
+  window.ShiftAssess = {
+    build: buildShiftNote,
+    render: renderShift,
+    restore: function (text) {
+      const generated = buildShiftNote();
+      lastShiftGen = generated;
+      renderShift();
+      const el = document.getElementById("shiftOut");
+      lastShiftGen = generated;
+      if (el) {
+        el.value = typeof text === "string" ? text : generated;
+        S().outText = el.value;
+      }
+    }
+  };
 })();
 
 
@@ -3426,7 +3476,7 @@ clinDef("trach_comm",
       const dlBack = doc.querySelector("#snnLockBack");
       if (dlBack) dlBack.setAttribute("href", "https://cpr-46b94.web.app/");
       // reset dynamic containers so the file opens fresh (drafts stay in localStorage of this browser)
-      doc.querySelectorAll("#clinCtxCard, #panelShift, #tabShift").forEach(e => e.remove());
+      doc.querySelectorAll("#clinCtxCard, #panelShift, #tabShift, #panelHistory, #tabHistory, #histModal, .hist-save-btn").forEach(e => e.remove());
       const icon = doc.querySelector('link[rel="icon"]');
       if (icon) {
         try {
@@ -3589,6 +3639,638 @@ init();
   });
   window.addEventListener("pageshow", function () { leavingConfirmed = false; });
 })();
+</script>
+<script id="historyScript">
+
+/* ===== ประวัติบันทึกในเครื่อง ===== */
+(function historyBoot() {
+  const DAYS = 7;
+  const MAX_AGE = DAYS * 24 * 60 * 60 * 1000;
+  const LS_KEY = "stroke_nurse_notes_history_v1";
+  const NURSE_KEY = "stroke_nurse_notes_nurse_v1";
+  const FORMAT = "stroke-nurse-notes-history";
+  const SHIFT_NAMES = ["เช้า", "บ่าย", "ดึก"];
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const clone = x => JSON.parse(JSON.stringify(x));
+  const $ = id => document.getElementById(id);
+  const locked = () => document.documentElement.classList.contains("snn-locked");
+  const pad = n => String(n).padStart(2, "0");
+  const localDate = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  function autoShift() {
+    const h = new Date().getHours();
+    if (h >= 8 && h < 16) return "เช้า";
+    if (h >= 16) return "บ่าย";
+    return "ดึก";
+  }
+  function uid() {
+    if (window.crypto && crypto.getRandomValues) {
+      const a = new Uint8Array(16); crypto.getRandomValues(a);
+      return Array.from(a, x => x.toString(16).padStart(2, "0")).join("");
+    }
+    return Date.now().toString(36) + Math.random().toString(36).slice(2);
+  }
+
+  let dbPromise = null;
+  let useLocal = location.protocol === "file:" || !window.indexedDB;
+  function openDB() {
+    if (dbPromise) return dbPromise;
+    dbPromise = new Promise((resolve, reject) => {
+      let done = false;
+      const timer = setTimeout(() => { done = true; reject(new Error("IndexedDB timeout")); }, 3000);
+      try {
+        const req = indexedDB.open("stroke_nurse_notes_history", 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains("entries")) db.createObjectStore("entries", { keyPath: "id" });
+        };
+        req.onsuccess = () => {
+          clearTimeout(timer);
+          if (done) { req.result.close(); return; }
+          done = true;
+          const db = req.result;
+          db.onversionchange = () => { db.close(); dbPromise = null; };
+          resolve(db);
+        };
+        req.onerror = () => { clearTimeout(timer); done = true; reject(req.error); };
+        req.onblocked = () => { clearTimeout(timer); done = true; reject(new Error("IndexedDB blocked")); };
+      } catch (e) { clearTimeout(timer); done = true; reject(e); }
+    });
+    return dbPromise;
+  }
+  async function idb(mode, fn) {
+    const db = await openDB();
+    return await new Promise((resolve, reject) => {
+      let result;
+      const tx = db.transaction("entries", mode);
+      const st = tx.objectStore("entries");
+      const req = fn(st);
+      if (req) req.onsuccess = () => { result = req.result; };
+      tx.oncomplete = () => resolve(result);
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error || new Error("IndexedDB aborted"));
+    });
+  }
+  function lsRead() {
+    const raw = localStorage.getItem(LS_KEY);
+    if (!raw) return [];
+    const arr = JSON.parse(raw);
+    if (!Array.isArray(arr)) throw new Error("Invalid history");
+    return arr;
+  }
+  function lsWrite(arr) { localStorage.setItem(LS_KEY, JSON.stringify(arr)); }
+
+  let migrationDone = false;
+  async function prepare() {
+    if (useLocal) return;
+    try {
+      await openDB();
+      if (!migrationDone) {
+        const pending = lsRead();
+        if (pending.length) {
+          await idb("readwrite", st => { pending.forEach(e => st.put(e)); });
+          localStorage.removeItem(LS_KEY);
+        }
+        migrationDone = true;
+      }
+    } catch (e) {
+      let opened = true;
+      try { await openDB(); } catch (err) { opened = false; }
+      if (opened) throw e;
+      useLocal = true;
+    }
+  }
+  async function rawAll() {
+    await prepare();
+    return useLocal ? lsRead() : await idb("readonly", st => st.getAll());
+  }
+  async function putMany(items) {
+    if (!items.length) return;
+    await prepare();
+    if (useLocal) {
+      const map = new Map(lsRead().map(e => [e.id, e]));
+      items.forEach(e => map.set(e.id, e));
+      lsWrite(Array.from(map.values()));
+    } else {
+      await idb("readwrite", st => { items.forEach(e => st.put(e)); });
+    }
+  }
+  async function removeIds(ids) {
+    if (!ids.length) return;
+    await prepare();
+    if (useLocal) {
+      const set = new Set(ids);
+      lsWrite(lsRead().filter(e => !set.has(e.id)));
+    } else {
+      await idb("readwrite", st => { ids.forEach(id => st.delete(id)); });
+    }
+  }
+  function expired(e) {
+    if (!e || !Number(e.createdAt)) return true;
+    return Date.now() - Number(e.createdAt) > MAX_AGE;
+  }
+  async function all() {
+    const entries = await rawAll();
+    const old = entries.filter(expired).map(e => e.id);
+    if (old.length) await removeIds(old);
+    return entries.filter(e => !expired(e)).sort((a, b) => Number(b.createdAt) - Number(a.createdAt));
+  }
+
+  let entries = [];
+  let currentTab = "charting";
+  let lastContentTab = "charting";
+  let snapshot = null;
+
+  function formFields() {
+    const fields = {};
+    document.querySelectorAll("main input[id], main select[id], main textarea[id]").forEach(el => {
+      if (el.closest("#panelHistory, #histModal, #snnLock")) return;
+      if (["outCol1", "outCol2", "outCol3", "shiftOut"].includes(el.id)) return;
+      if (el.type === "file" || el.type === "button" || el.type === "submit") return;
+      fields[el.id] = (el.type === "checkbox" || el.type === "radio") ? el.checked : el.value;
+    });
+    return fields;
+  }
+  function focusText(cols) {
+    return "=== 1. ปัญหา / ข้อมูลสนับสนุน ===\n" + cols[0] +
+      "\n\n=== 2. กิจกรรมการพยาบาล ===\n" + cols[1] +
+      "\n\n=== 3. สรุปผล / ประเมินซ้ำ ===\n" + cols[2];
+  }
+  function capture(mode) {
+    const cols = ["outCol1", "outCol2", "outCol3"].map(id => $(id) ? $(id).value : "");
+    const sh = $("shiftOut") ? $("shiftOut").value : "";
+    return {
+      mode: mode,
+      text: mode === "shift" ? sh : focusText(cols),
+      cols: cols,
+      shiftText: sh,
+      empty: mode === "shift" ? !sh.trim() : !cols[0].trim(),
+      state: clone(state),
+      fields: formFields()
+    };
+  }
+
+  function modeLabel(m) { return m === "shift" ? "ประเมินต้นเวร" : "Focus"; }
+  function dateLabel(d) {
+    if (!d) return "";
+    const p = d.split("-");
+    if (p.length !== 3) return d;
+    return Number(p[2]) + "/" + Number(p[1]) + "/" + (Number(p[0]) + 543);
+  }
+  function shiftOptions(selected, allLabel) {
+    return (allLabel ? '<option value="">' + allLabel + '</option>' : "") +
+      SHIFT_NAMES.map(s => '<option value="' + s + '"' + (s === selected ? " selected" : "") + ">" + s + "</option>").join("");
+  }
+
+  function guard() {
+    if (locked()) throw new Error("กรุณากรอก PIN ก่อนใช้งานประวัติ");
+  }
+  function err(e) {
+    showToast(e && e.message ? "ดำเนินการไม่สำเร็จ: " + e.message : "ดำเนินการไม่สำเร็จ");
+  }
+
+  let panel, modal;
+  function build() {
+    if ($("panelHistory")) return;
+    const tabs = document.querySelector(".tabs");
+    const tab = document.createElement("button");
+    tab.type = "button"; tab.className = "tab"; tab.id = "tabHistory";
+    tab.textContent = "ประวัติ";
+    tab.onclick = () => switchTab("history");
+    tabs.appendChild(tab);
+
+    panel = document.createElement("section");
+    panel.id = "panelHistory";
+    panel.className = "adm-panel hidden";
+    panel.setAttribute("data-hist-ui", "1");
+    panel.innerHTML =
+      '<div class="hist-head"><div><h2>ประวัติบันทึกในเครื่องนี้</h2>' +
+      '<p class="hist-note">บันทึกอยู่เฉพาะในอุปกรณ์นี้ · <b>เก็บไว้ 7 วัน แล้วลบอัตโนมัติ</b></p></div>' +
+      '<div class="actions"><button type="button" id="histExport">ส่งออก (.json)</button>' +
+      '<button type="button" id="histImport">นำเข้า (.json)</button>' +
+      '<input type="file" id="histImportFile" accept=".json,application/json" hidden></div></div>' +
+      '<div class="hist-filters">' +
+      '<label class="clin-f"><span>ค้นหา</span><input type="search" id="histSearch" placeholder="เตียง ชื่อพยาบาล หรือข้อความ"></label>' +
+      '<label class="clin-f"><span>พยาบาล</span><select id="histFilterNurse"><option value="">ทั้งหมด</option></select></label>' +
+      '<label class="clin-f"><span>วันที่</span><input type="date" id="histFilterDate"></label>' +
+      '<label class="clin-f"><span>เวร</span><select id="histFilterShift">' + shiftOptions("", "ทุกเวร") + '</select></label>' +
+      '<div class="hist-clear"><button type="button" id="histClearFilters">ล้างตัวกรอง</button></div></div>' +
+      '<div id="histCount" class="hist-note"></div><div id="histList"></div>';
+    $("panelCharting").parentNode.insertBefore(panel, $("panelCharting"));
+
+    modal = document.createElement("div");
+    modal.id = "histModal";
+    modal.className = "hist-modal hidden";
+    modal.setAttribute("data-hist-ui", "1");
+    modal.innerHTML = '<div class="hist-dialog" role="dialog" aria-modal="true" aria-labelledby="histDialogTitle"><div id="histDialogBody"></div></div>';
+    document.body.appendChild(modal);
+    modal.addEventListener("click", e => {
+      if (e.target === modal || e.target.closest("[data-hist-close]")) closeModal();
+    });
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && !modal.classList.contains("hidden")) closeModal();
+    });
+
+    ["histSearch", "histFilterNurse", "histFilterDate", "histFilterShift"].forEach(id => {
+      $(id).addEventListener("input", drawList);
+      $(id).addEventListener("change", () => {
+        // Blurring a search field fires change just before a button click.
+        // Do not replace the button between mousedown and mouseup.
+        if (id !== "histSearch" && drawnFilters !== filterSignature()) drawList();
+      });
+    });
+    $("histClearFilters").onclick = () => {
+      ["histSearch", "histFilterNurse", "histFilterDate", "histFilterShift"].forEach(id => $(id).value = "");
+      drawList();
+    };
+    $("histExport").onclick = exportData;
+    $("histImport").onclick = () => { if (!locked()) $("histImportFile").click(); };
+    $("histImportFile").onchange = importData;
+    panel.addEventListener("click", onListAction);
+
+    const focusHead = Array.from(document.querySelectorAll(".output-wrap"))
+      .find(w => w.querySelector("#outCol1"));
+    if (focusHead) addSaveButton(focusHead.querySelector(".output-head .actions"), "focus", "histSaveFocus");
+
+    const shiftPanel = $("panelShift");
+    const addShift = () => {
+      const copy = $("shiftCopy");
+      if (copy && !$("histSaveShift")) copy.insertAdjacentElement("afterend", makeSaveButton("shift", "histSaveShift"));
+    };
+    if (shiftPanel) {
+      addShift();
+      new MutationObserver(addShift).observe(shiftPanel, { childList: true });
+    }
+  }
+
+  function makeSaveButton(mode, id) {
+    const b = document.createElement("button");
+    b.type = "button"; b.id = id; b.className = "hist-save-btn";
+    b.textContent = "บันทึกลงประวัติ";
+    b.onclick = () => openSave(mode === "auto" ? (lastContentTab === "shift" ? "shift" : "focus") : mode);
+    return b;
+  }
+  function addSaveButton(parent, mode, id) {
+    if (!parent || $(id)) return;
+    const b = makeSaveButton(mode, id);
+    if (parent.firstElementChild) parent.firstElementChild.insertAdjacentElement("afterend", b);
+    else parent.appendChild(b);
+  }
+
+  function openModal(html) {
+    if (locked()) return;
+    $("histDialogBody").innerHTML = html;
+    modal.classList.remove("hidden");
+    const close = modal.querySelector("[data-hist-close]");
+    if (close) close.focus({ preventScroll: true });
+  }
+  function closeModal() {
+    if (!modal) return;
+    modal.classList.add("hidden");
+    $("histDialogBody").innerHTML = "";
+    snapshot = null;
+  }
+
+  function nurses() {
+    return Array.from(new Set(entries.map(e => e.nurse).filter(Boolean))).sort((a, b) => a.localeCompare(b, "th"));
+  }
+
+
+  async function openSave(mode) {
+    if (locked()) return;
+    try {
+      const cap = capture(mode);
+      if (cap.empty) {
+        showToast(mode === "shift" ? "ยังไม่มีข้อความประเมินต้นเวรให้บันทึก" : "ยังไม่มีบันทึก กรุณาเลือกปัญหาอย่างน้อย 1 ข้อ");
+        return;
+      }
+      try { entries = await all(); } catch (e) { entries = []; }
+      if (locked()) return;
+      let nurse = "";
+      try { nurse = localStorage.getItem(NURSE_KEY) || ""; } catch (e) {}
+      const shift = mode === "shift" && state.shift && SHIFT_NAMES.includes(state.shift.shift) ? state.shift.shift : autoShift();
+      openModal(
+        '<form id="histSaveForm" autocomplete="off">' +
+        '<h2 id="histDialogTitle">บันทึกลงประวัติ</h2>' +
+        '<p class="hist-note">บันทึกเฉพาะในอุปกรณ์นี้ · เก็บไว้ 7 วัน แล้วลบอัตโนมัติ</p>' +
+        '<div class="hist-form-grid">' +
+        '<label class="clin-f"><span>ชื่อพยาบาลผู้บันทึก</span><input type="text" id="histNurse" list="histNurseList" maxlength="100" required value="' + esc(nurse) + '"></label>' +
+        '<datalist id="histNurseList">' + nurses().map(n => '<option value="' + esc(n) + '"></option>').join("") + '</datalist>' +
+        '<label class="clin-f"><span>ชื่อเรียกเคส เช่น เตียง</span><input type="text" id="histLabel" maxlength="80" placeholder="เช่น เตียง A5"></label>' +
+        '<label class="clin-f"><span>วันที่</span><input type="date" id="histDate" required value="' + localDate(new Date()) + '"></label>' +
+        '<label class="clin-f"><span>เวร</span><select id="histShift">' + shiftOptions(shift) + '</select></label>' +
+        '</div>' +
+        '<p class="hist-warning">ไม่จำเป็นต้องกรอก HN หรือชื่อผู้ป่วย และกรุณาอย่าบันทึกข้อมูลที่ระบุตัวผู้ป่วยได้ครบถ้วน เช่น ชื่อ-นามสกุล HN หรือเลขบัตรประชาชน</p>' +
+        '<p class="hist-note">รูปแบบ: ' + modeLabel(mode) + '</p>' +
+        '<pre class="hist-preview hist-preview-small">' + esc(cap.text) + '</pre>' +
+        '<p id="histSaveError" class="hist-error" role="alert"></p>' +
+        '<div class="hist-dialog-actions"><button type="button" data-hist-close>ยกเลิก</button><button type="submit" class="primary" id="histConfirmSave">บันทึก</button></div>' +
+        '</form>'
+      );
+      snapshot = cap;
+      $("histSaveForm").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        if (locked()) return;
+        const btn = $("histConfirmSave");
+        btn.disabled = true;
+        try {
+          const n = $("histNurse").value.trim();
+          if (!n) throw new Error("กรุณากรอกชื่อพยาบาล");
+          const entry = {
+            id: uid(),
+            createdAt: Date.now(),
+            nurse: n,
+            date: $("histDate").value,
+            shift: $("histShift").value,
+            mode: cap.mode,
+            label: $("histLabel").value.trim(),
+            text: cap.text,
+            cols: cap.cols,
+            shiftText: cap.shiftText,
+            form: { state: cap.state, fields: cap.fields }
+          };
+          await putMany([entry]);
+          try { localStorage.setItem(NURSE_KEY, n); } catch (err2) {}
+          closeModal();
+          showToast("บันทึกลงประวัติในเครื่องนี้แล้ว");
+          if (currentTab === "history") await refresh();
+        } catch (error) {
+          if ($("histSaveError")) $("histSaveError").textContent = "บันทึกไม่สำเร็จ: " + (error && error.message ? error.message : "พื้นที่จัดเก็บไม่เพียงพอ");
+          btn.disabled = false;
+        }
+      });
+    } catch (e) { err(e); }
+  }
+
+  async function refresh() {
+    if (!panel || locked()) return;
+    try {
+      entries = await all();
+      if (locked()) return;
+      const sel = $("histFilterNurse");
+      const prev = sel.value;
+      const list = nurses();
+      sel.innerHTML = '<option value="">ทั้งหมด</option>' + list.map(n => '<option value="' + esc(n) + '">' + esc(n) + '</option>').join("");
+      sel.value = list.includes(prev) ? prev : "";
+      drawList();
+    } catch (e) {
+      $("histList").innerHTML = '<p class="hist-error">เปิดประวัติไม่ได้: ' + esc(e.message || e) + '</p>';
+    }
+  }
+
+  let drawnFilters = "";
+  function filterSignature() {
+    return JSON.stringify(["histSearch", "histFilterNurse", "histFilterDate", "histFilterShift"].map(id => $(id).value));
+  }
+  function drawList() {
+    drawnFilters = filterSignature();
+    if (!panel || locked()) return;
+    const q = $("histSearch").value.trim().toLowerCase();
+    const nurse = $("histFilterNurse").value;
+    const date = $("histFilterDate").value;
+    const shift = $("histFilterShift").value;
+    const shown = entries.filter(e => {
+      if (expired(e)) return false;
+      if (nurse && e.nurse !== nurse) return false;
+      if (date && e.date !== date) return false;
+      if (shift && e.shift !== shift) return false;
+      if (q && ![e.nurse, e.label, e.text, e.date, dateLabel(e.date), e.shift, modeLabel(e.mode)].join("\n").toLowerCase().includes(q)) return false;
+      return true;
+    });
+    $("histCount").textContent = "แสดง " + shown.length + " จาก " + entries.length + " รายการ";
+    if (!shown.length) {
+      $("histList").innerHTML = '<p class="hist-empty">' + (entries.length ? "ไม่พบรายการที่ตรงกับตัวกรอง" : "ยังไม่มีประวัติบันทึก กด \"บันทึกลงประวัติ\" ข้างปุ่มคัดลอกเพื่อเก็บรายการ") + '</p>';
+      return;
+    }
+    $("histList").innerHTML = shown.map(e =>
+      '<article class="hist-entry" data-hist-id="' + esc(e.id) + '">' +
+      '<div class="hist-entry-title"><b>' + esc(e.label || "ไม่ได้ระบุเคส") + '</b><span class="hist-tag">' + esc(modeLabel(e.mode)) + '</span></div>' +
+      '<div class="hist-meta">' + esc(dateLabel(e.date)) + ' · เวร' + esc(e.shift) + ' · ' + esc(e.nurse) + '</div>' +
+      '<p class="hist-excerpt">' + esc((e.mode === "focus" && e.cols && e.cols[0] ? e.cols[0] : e.text).split("\n").map(x => x.trim()).filter(Boolean).join("\n")) + '</p>' +
+      '<div class="actions">' +
+      '<button type="button" data-hist-action="view">ดู</button>' +
+      '<button type="button" data-hist-action="copy">คัดลอก</button>' +
+      '<button type="button" data-hist-action="load">โหลดกลับมาแก้</button>' +
+      '<button type="button" class="danger" data-hist-action="delete">ลบ</button>' +
+      '</div></article>'
+    ).join("");
+  }
+
+  async function onListAction(e) {
+    const b = e.target.closest("[data-hist-action]");
+    if (!b || locked()) return;
+    const card = b.closest("[data-hist-id]");
+    const id = card && card.getAttribute("data-hist-id");
+    try {
+      const list = await all();
+      entries = list;
+      const entry = list.find(x => x.id === id);
+      if (locked()) return;
+      if (!entry) { await refresh(); showToast("ไม่พบรายการนี้ หรือรายการถูกลบแล้ว"); return; }
+      const action = b.getAttribute("data-hist-action");
+      if (action === "view") view(entry);
+      else if (action === "copy") copyText(entry.text, "คัดลอกบันทึกจากประวัติแล้ว");
+      else if (action === "load") restore(entry);
+      else if (action === "delete") {
+        if (!window.confirm("ต้องการลบบันทึกนี้จากประวัติใช่ไหมครับ?")) return;
+        await removeIds([entry.id]);
+        closeModal();
+        await refresh();
+        showToast("ลบบันทึกแล้ว");
+      }
+    } catch (error) { err(error); }
+  }
+
+  function view(e) {
+    openModal(
+      '<h2 id="histDialogTitle">' + esc(e.label || "ประวัติบันทึก") + '</h2>' +
+      '<p class="hist-meta">' + esc(dateLabel(e.date)) + ' · เวร' + esc(e.shift) + ' · ' + esc(e.nurse) + ' · ' + esc(modeLabel(e.mode)) + '</p>' +
+      '<pre class="hist-preview" id="histViewText">' + esc(e.text) + '</pre>' +
+      '<div class="hist-dialog-actions"><button type="button" data-hist-close>ปิด</button>' +
+      '<button type="button" id="histViewCopy">คัดลอก</button>' +
+      '<button type="button" class="primary" id="histViewLoad">โหลดกลับมาแก้</button></div>'
+    );
+    $("histViewCopy").onclick = () => { if (!locked()) copyText(e.text, "คัดลอกบันทึกจากประวัติแล้ว"); };
+    $("histViewLoad").onclick = () => { try { restore(e); } catch (error) { err(error); } };
+  }
+
+  function restore(e) {
+    guard();
+    if (!window.confirm("ต้องการโหลดบันทึกนี้กลับมาแก้ไขใช่ไหมครับ? ข้อมูลที่อยู่ในฟอร์มปัจจุบันจะถูกแทนที่ ส่วนรายการเดิมในประวัติยังคงอยู่")) return;
+    const data = clone(e.form);
+
+    // Clear current manual edits so the saved form can replace them.
+    ["outCol1", "outCol2", "outCol3"].forEach(id => $(id).value = "");
+    if (window.clinResetEdits) window.clinResetEdits();
+
+    state = data.state || { caseType: "Ischemic", phase: "ALL", selected: {} };
+    state.selected = state.selected || {};
+    const fields = data.fields || {};
+    document.querySelectorAll("main input[id], main select[id], main textarea[id]").forEach(el => {
+      if (el.closest("#panelHistory, #histModal, #snnLock")) return;
+      if (["outCol1", "outCol2", "outCol3", "shiftOut"].includes(el.id) || el.type === "file") return;
+      if (Object.prototype.hasOwnProperty.call(fields, el.id)) {
+        const v = fields[el.id];
+        if (el.type === "checkbox" || el.type === "radio") el.checked = !!v;
+        else el.value = v == null ? "" : v;
+      } else if (el.id.startsWith("adm")) {
+        if (el.type === "checkbox") el.checked = false;
+        else if (el.tagName === "SELECT") el.selectedIndex = 0;
+        else el.value = "";
+      }
+    });
+
+    ["caseTypeGroup", "phaseGroup"].forEach((gid, i) => {
+      const grp = $(gid);
+      if (grp) grp.querySelectorAll(".pill").forEach(p => p.classList.toggle("active", p.dataset.val === state[i === 0 ? "caseType" : "phase"]));
+    });
+    toggleVentFields();
+    if (window.ClinNotes && window.ClinNotes.syncContextUI) window.ClinNotes.syncContextUI();
+    renderDiagList();
+    renderColumns();
+    renderOutputs();
+    if (window.clinRenderFlags) window.clinRenderFlags();
+
+    if (Array.isArray(e.cols)) ["outCol1", "outCol2", "outCol3"].forEach((id, i) => {
+      if (typeof e.cols[i] === "string") $(id).value = e.cols[i];
+    });
+    if (window.ClinNotes.updateEditNote) window.ClinNotes.updateEditNote();
+
+    let shiftText = e.mode === "shift" ? e.text : e.shiftText;
+    if (window.ShiftAssess && window.ShiftAssess.restore) window.ShiftAssess.restore(shiftText);
+
+    saveDraft();
+    closeModal();
+    switchTab(e.mode === "shift" ? "shift" : "charting");
+    showToast("โหลดบันทึกกลับมาแก้ไขแล้ว หากต้องการเก็บฉบับใหม่ ให้กดบันทึกลงประวัติอีกครั้ง");
+    const tabs = document.querySelector(".tabs");
+    if (tabs) tabs.scrollIntoView({ block: "start" });
+  }
+
+  async function exportData() {
+    try {
+      guard();
+      const list = await all();
+      guard();
+      const payload = { format: FORMAT, version: 1, exportedAt: new Date().toISOString(), entries: list };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+      const a = document.createElement("a");
+      const url = URL.createObjectURL(blob);
+      a.href = url;
+      a.download = "stroke-nurse-notes-history-" + localDate(new Date()) + ".json";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      showToast("ส่งออกประวัติ " + list.length + " รายการแล้ว");
+    } catch (e) { err(e); }
+  }
+
+  function validEntry(e) {
+    return e && typeof e === "object" && !Array.isArray(e) &&
+      typeof e.id === "string" && e.id.length > 0 && e.id.length <= 200 &&
+      typeof e.nurse === "string" && typeof e.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(e.date) &&
+      SHIFT_NAMES.includes(e.shift) && (e.mode === "focus" || e.mode === "shift") &&
+      typeof e.text === "string" && Number.isFinite(Number(e.createdAt)) &&
+      e.form && typeof e.form === "object" && e.form.state && typeof e.form.state === "object" &&
+      e.form.state.selected && typeof e.form.state.selected === "object";
+  }
+
+  async function importData(ev) {
+    const input = ev.target;
+    const file = input.files && input.files[0];
+    input.value = "";
+    if (!file || locked()) return;
+    try {
+      const data = JSON.parse(await file.text());
+      guard();
+      if (!data || data.format !== FORMAT || !Array.isArray(data.entries)) throw new Error("ไฟล์นี้ไม่ใช่ไฟล์สำรองประวัติของ Stroke Nurse Notes");
+      if (!data.entries.every(validEntry)) throw new Error("พบรายการในไฟล์ที่มีรูปแบบไม่ถูกต้อง จึงยังไม่ได้นำเข้า");
+      const existing = await all();
+      guard();
+      const ids = new Set(existing.map(e => e.id));
+      let old = 0, duplicate = 0;
+      const incoming = [];
+      data.entries.forEach(e => {
+        if (expired(e)) { old++; return; }
+        if (ids.has(e.id)) { duplicate++; return; }
+        ids.add(e.id);
+        incoming.push({
+          id: e.id,
+          createdAt: Number(e.createdAt),
+          nurse: e.nurse,
+          date: e.date,
+          shift: e.shift,
+          mode: e.mode,
+          label: typeof e.label === "string" ? e.label : "",
+          text: e.text,
+          cols: Array.isArray(e.cols) ? e.cols.slice(0, 3).map(x => typeof x === "string" ? x : "") : [],
+          shiftText: typeof e.shiftText === "string" ? e.shiftText : "",
+          form: { state: e.form.state, fields: e.form.fields && typeof e.form.fields === "object" ? e.form.fields : {} }
+        });
+      });
+      if (incoming.length && !window.confirm("ต้องการนำเข้าประวัติ " + incoming.length + " รายการเพิ่มจากที่มีอยู่ใช่ไหมครับ?")) return;
+      guard();
+      await putMany(incoming);
+      if (locked()) return;
+      await refresh();
+      let msg = "นำเข้าแล้ว " + incoming.length + " รายการ";
+      if (old) msg += " · ข้ามรายการที่เกิน 7 วัน " + old + " รายการ";
+      if (duplicate) msg += " · ข้ามรายการที่มีอยู่แล้ว " + duplicate + " รายการ";
+      showToast(msg);
+      $("histCount").textContent += " — " + msg;
+    } catch (e) {
+      err(e instanceof SyntaxError ? new Error("อ่านไฟล์ JSON ไม่ได้") : e);
+    }
+  }
+
+  function start() {
+    build();
+    const previous = switchTab;
+    switchTab = function (tab) {
+      if (tab === "history") {
+        if (locked()) return;
+        previous("charting");
+        ["panelCharting", "panelAdmission", "panelShift"].forEach(id => { if ($(id)) $(id).classList.add("hidden"); });
+        document.querySelectorAll(".tabs .tab").forEach(t => t.classList.toggle("active", t.id === "tabHistory"));
+        panel.classList.remove("hidden");
+        currentTab = "history";
+        refresh();
+      } else {
+        previous.apply(this, arguments);
+        panel.classList.add("hidden");
+        $("tabHistory").classList.remove("active");
+        currentTab = tab;
+        lastContentTab = tab;
+      }
+    };
+    try { window.switchTab = switchTab; } catch (e) {}
+
+    new MutationObserver(() => {
+      if (locked()) {
+        closeModal();
+        if ($("histList")) $("histList").innerHTML = "";
+      } else if (currentTab === "history") {
+        refresh();
+      }
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+
+    all().catch(() => {});
+    setInterval(() => {
+      if (currentTab === "history" && !locked()) refresh();
+      else all().catch(() => {});
+    }, 60 * 60 * 1000);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) {
+        if (currentTab === "history" && !locked()) refresh();
+        else all().catch(() => {});
+      }
+    });
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+  else start();
+})();
+
 </script>
 </body>
 </html>
