@@ -1,5 +1,5 @@
 /* Stroke Nurse Notes offline service worker. Scope limited to the notes page. */
-const VERSION = "snn-v1-20270102";
+const VERSION = "snn-v2-pin-20270102";
 const CACHE = "stroke-nurse-notes-" + VERSION;
 const PAGE_ASSETS = [
   "./stroke-nurse-notes",
@@ -7,7 +7,7 @@ const PAGE_ASSETS = [
   "./assets/favicon.png"
 ];
 self.addEventListener("install", event => {
-  event.waitUntil(caches.open(CACHE).then(c => Promise.all(PAGE_ASSETS.map(u => c.add(u).catch(() => null)))).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(CACHE).then(c => Promise.all(PAGE_ASSETS.map(u => c.add(new Request(u, { cache: "reload" })).catch(() => null)))).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", event => {
   event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith("stroke-nurse-notes-") && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));

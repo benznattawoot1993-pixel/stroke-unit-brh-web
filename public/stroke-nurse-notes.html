@@ -5,6 +5,325 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <link rel="icon" type="image/png" href="/assets/favicon.png" />
 <link rel="manifest" href="stroke-nurse-notes.webmanifest" />
+<style id="snnLockStyle">
+  html.snn-locked, html.snn-locked body { overflow: hidden !important; background: #071426 !important; }
+  html.snn-locked body > :not(#snnLock) { display: none !important; }
+  #snnLock {
+    position: fixed; inset: 0; z-index: 2147483647;
+    display: flex; flex-direction: column;
+    background: radial-gradient(circle at top right, #0e2a4d 0%, #071426 60%);
+    color: #eef6ff; overflow-y: auto;
+    padding: calc(16px + env(safe-area-inset-top,0px)) 16px calc(20px + env(safe-area-inset-bottom,0px));
+    font-family: -apple-system, BlinkMacSystemFont, "Sarabun", "Noto Sans Thai", "Segoe UI", Roboto, sans-serif;
+  }
+  html:not(.snn-locked) #snnLock { display: none !important; }
+  #snnLock .snn-lock-top { display:flex; justify-content:flex-start; }
+  #snnLock .snn-lock-card {
+    width: 100%; max-width: 450px; margin: auto;
+    background: #0c1f3a; border: 1px solid #1e3e6b; border-radius: 20px;
+    padding: 24px 22px; text-align: center;
+    box-shadow: 0 18px 50px rgba(0,0,0,.45);
+  }
+  #snnLock .snn-lock-icon {
+    width: 52px; height: 52px; margin: 0 auto 12px; border-radius: 14px;
+    display:grid; place-items:center; background: rgba(34,211,238,.14);
+    border:1px solid rgba(34,211,238,.45); color:#22d3ee;
+  }
+  #snnLock h2 { margin:0 0 8px; font-size:21px; line-height:1.4; color:#eef6ff; }
+  #snnLock .snn-lock-desc { margin:0 0 16px; color:#98b4d4; font-size:13px; }
+  #snnLock #snnLockInput {
+    width:100%; min-height:52px; border-radius:12px; border:1px solid #1e3e6b;
+    background:#071426; color:#eef6ff; font-size:26px; letter-spacing:10px;
+    text-align:center; padding:8px 12px; font-family:inherit;
+  }
+  #snnLock #snnLockInput::placeholder { font-size:16px; letter-spacing:0; color:#98b4d4; }
+  #snnLock #snnLockInput:focus { outline:2px solid #22d3ee; outline-offset:1px; border-color:#22d3ee; }
+  #snnLock .snn-lock-msg { min-height:22px; margin:8px 0; color:#f87171; font-size:14px; }
+  #snnLock .snn-keypad { display:grid; grid-template-columns:repeat(3,1fr); gap:9px; margin-bottom:12px; }
+  #snnLock .snn-keypad button {
+    min-height:50px; font-size:21px; background:#102747; color:#eef6ff;
+    border:1px solid #1e3e6b; border-radius:12px; touch-action:manipulation;
+  }
+  #snnLock .snn-keypad button:active { background:#164e63; }
+  #snnLock .snn-keypad .snn-small { font-size:15px; }
+  #snnLock #snnLockSubmit { width:100%; min-height:48px; font-size:16px; }
+  #snnLock .snn-shake { animation: snnShake .45s; }
+  @keyframes snnShake {
+    0%,100% { transform:translateX(0); } 20%,60% { transform:translateX(-10px); }
+    40%,80% { transform:translateX(10px); }
+  }
+  @media (max-height:740px) {
+    #snnLock { padding-top:calc(8px + env(safe-area-inset-top,0px)); padding-bottom:8px; }
+    #snnLock .snn-lock-card { padding:14px 20px; max-width:420px; }
+    #snnLock .snn-lock-icon { display:none; }
+    #snnLock .snn-keypad { gap:6px; margin-bottom:8px; }
+    #snnLock .snn-keypad button { min-height:42px; }
+  }
+  @media print {
+    html.snn-locked body > :not(#snnLock) { display:none !important; }
+  }
+</style>
+<script id="snnLockScript">
+(function () {
+  var root = document.documentElement;
+
+    /* Client-side PIN check for Nurse Notes. Deters casual access; not strong security. */
+    var SNN_PIN_SALT = "99605ead5d58fd465ed6f0d70a72c3e9";
+    var SNN_PIN_HASH = "733515c29991e083f8517a9f70ac32ea9d973be20e70e59ef351b4a925088a19";
+    var SNN_UNLOCK_KEY = "stroke_nurse_notes_unlocked_v1";
+
+    function snnSha256Fallback(text) {
+      var K = [
+        0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+        0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+        0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+        0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+        0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+        0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+        0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+        0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+      ];
+      var H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+      var bytes = Array.from(new TextEncoder().encode(text));
+      var bitLen = bytes.length * 8;
+      bytes.push(0x80);
+      while (bytes.length % 64 !== 56) bytes.push(0);
+      var hi = Math.floor(bitLen / 0x100000000), lo = bitLen >>> 0;
+      for (var b = 3; b >= 0; b--) bytes.push((hi >>> (b * 8)) & 255);
+      for (var c = 3; c >= 0; c--) bytes.push((lo >>> (c * 8)) & 255);
+      function rr(x, n) { return (x >>> n) | (x << (32 - n)); }
+      for (var off = 0; off < bytes.length; off += 64) {
+        var w = new Array(64);
+        for (var i = 0; i < 16; i++) {
+          w[i] = (bytes[off+i*4] << 24) | (bytes[off+i*4+1] << 16) | (bytes[off+i*4+2] << 8) | bytes[off+i*4+3];
+        }
+        for (var j = 16; j < 64; j++) {
+          var s0 = rr(w[j-15],7) ^ rr(w[j-15],18) ^ (w[j-15] >>> 3);
+          var s1 = rr(w[j-2],17) ^ rr(w[j-2],19) ^ (w[j-2] >>> 10);
+          w[j] = (w[j-16] + s0 + w[j-7] + s1) | 0;
+        }
+        var a=H[0], bb=H[1], cc=H[2], d=H[3], e=H[4], f=H[5], g=H[6], h=H[7];
+        for (var t = 0; t < 64; t++) {
+          var S1 = rr(e,6) ^ rr(e,11) ^ rr(e,25);
+          var ch = (e & f) ^ (~e & g);
+          var t1 = (h + S1 + ch + K[t] + w[t]) | 0;
+          var S0 = rr(a,2) ^ rr(a,13) ^ rr(a,22);
+          var maj = (a & bb) ^ (a & cc) ^ (bb & cc);
+          var t2 = (S0 + maj) | 0;
+          h=g; g=f; f=e; e=(d+t1)|0; d=cc; cc=bb; bb=a; a=(t1+t2)|0;
+        }
+        H[0]=(H[0]+a)|0; H[1]=(H[1]+bb)|0; H[2]=(H[2]+cc)|0; H[3]=(H[3]+d)|0;
+        H[4]=(H[4]+e)|0; H[5]=(H[5]+f)|0; H[6]=(H[6]+g)|0; H[7]=(H[7]+h)|0;
+      }
+      return H.map(function(x){ return (x >>> 0).toString(16).padStart(8,"0"); }).join("");
+    }
+
+    async function snnVerifyPin(pin) {
+      var text = SNN_PIN_SALT + ":" + pin;
+      var hash;
+      try {
+        if (window.crypto && window.crypto.subtle && window.crypto.subtle.digest) {
+          var buf = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+          hash = Array.from(new Uint8Array(buf)).map(function(x){ return x.toString(16).padStart(2,"0"); }).join("");
+        } else {
+          hash = snnSha256Fallback(text);
+        }
+      } catch (err) {
+        hash = snnSha256Fallback(text);
+      }
+      return hash === SNN_PIN_HASH;
+    }
+
+  var IDLE_MS = 30 * 60 * 1000;
+  var locked = true;
+  var ready = false;
+  var busy = false;
+  var lastWrite = 0;
+  var hiddenEls = [];
+  var memoryUnlocked = false;
+
+  root.classList.add("snn-locked");
+
+  var memLast = 0;
+  function writeSession() {
+    var now = Date.now();
+    lastWrite = now;
+    try { sessionStorage.setItem(SNN_UNLOCK_KEY, String(now)); } catch (e) {}
+  }
+  function save() { writeSession(); memLast = Date.now(); memoryUnlocked = true; }
+  function clear() {
+    memoryUnlocked = false;
+    try { sessionStorage.removeItem(SNN_UNLOCK_KEY); } catch (e) {}
+  }
+  function sessionValid() {
+    var t;
+    try {
+      var raw = sessionStorage.getItem(SNN_UNLOCK_KEY);
+      t = raw ? Number(raw) : 0;
+    } catch (e) {
+      t = memoryUnlocked ? memLast : 0;
+    }
+    if (!t || !isFinite(t)) return false;
+    var age = Date.now() - t;
+    return age >= -60000 && age < IDLE_MS;
+  }
+
+  function hideContent() {
+    if (!document.body) return;
+    Array.prototype.forEach.call(document.body.children, function (el) {
+      if (el.id === "snnLock" || el.tagName === "SCRIPT" || el.tagName === "STYLE") return;
+      if (hiddenEls.indexOf(el) < 0) {
+        hiddenEls.push(el);
+        el.setAttribute("data-snn-hidden", "1");
+        if (el.hasAttribute("aria-hidden")) el.setAttribute("data-snn-prev-aria", el.getAttribute("aria-hidden"));
+        if (el.hasAttribute("inert")) el.setAttribute("data-snn-prev-inert", "1");
+      }
+      el.setAttribute("aria-hidden", "true");
+      el.setAttribute("inert", "");
+    });
+  }
+  function restoreEl(el) {
+    if (el.hasAttribute("data-snn-hidden")) {
+      if (el.hasAttribute("data-snn-prev-aria")) el.setAttribute("aria-hidden", el.getAttribute("data-snn-prev-aria"));
+      else el.removeAttribute("aria-hidden");
+      if (!el.hasAttribute("data-snn-prev-inert")) el.removeAttribute("inert");
+      el.removeAttribute("data-snn-hidden");
+      el.removeAttribute("data-snn-prev-aria");
+      el.removeAttribute("data-snn-prev-inert");
+    }
+  }
+
+  function setMsg(text) {
+    var m = document.getElementById("snnLockMsg");
+    if (m) m.textContent = text || "";
+  }
+  function lock(message) {
+    locked = true;
+    clear();
+    root.classList.add("snn-locked");
+    var overlay = document.getElementById("snnLock");
+    if (overlay) overlay.setAttribute("aria-hidden", "false");
+    var input = document.getElementById("snnLockInput");
+    if (input) input.value = "";
+    setMsg(message || "");
+    if (document.activeElement && document.activeElement !== document.body && !(overlay && overlay.contains(document.activeElement))) {
+      try { document.activeElement.blur(); } catch (e) {}
+    }
+    hideContent();
+  }
+  function unlock() {
+    locked = false;
+    root.classList.remove("snn-locked");
+    var overlay = document.getElementById("snnLock");
+    if (overlay) overlay.setAttribute("aria-hidden", "true");
+    var input = document.getElementById("snnLockInput");
+    if (input) { try { input.blur(); } catch(e) {} input.value = ""; }
+    setMsg("");
+    Array.prototype.forEach.call(document.querySelectorAll("[data-snn-hidden]"), restoreEl);
+    hiddenEls = [];
+  }
+  function checkIdle() {
+    if (!locked && !sessionValid()) lock("ไม่ได้ใช้งานครบ 30 นาที กรุณากรอก PIN อีกครั้ง");
+  }
+  function activity() {
+    if (locked) return;
+    if (!sessionValid()) {
+      lock("ไม่ได้ใช้งานครบ 30 นาที กรุณากรอก PIN อีกครั้ง");
+      return;
+    }
+    if (Date.now() - lastWrite > 1000) save();
+  }
+
+  async function submit(e) {
+    if (e) e.preventDefault();
+    if (busy) return;
+    var input = document.getElementById("snnLockInput");
+    var pin = (input.value || "").trim().replace(/[๐-๙]/g, function (ch) { return String("๐๑๒๓๔๕๖๗๘๙".indexOf(ch)); });
+    busy = true;
+    var ok = false;
+    try { ok = pin.length > 0 && await snnVerifyPin(pin); } catch (err) { ok = false; }
+    busy = false;
+    if (ok) {
+      save();
+      unlock();
+    } else {
+      input.value = "";
+      setMsg("รหัส PIN ไม่ถูกต้อง กรุณาลองใหม่");
+      var card = document.getElementById("snnLockCard");
+      card.classList.remove("snn-shake");
+      void card.offsetWidth;
+      card.classList.add("snn-shake");
+      if (!window.matchMedia || !window.matchMedia("(pointer: coarse)").matches) {
+        try { input.focus({ preventScroll: true }); } catch (err) { input.focus(); }
+      }
+    }
+  }
+
+  function initLock() {
+    if (ready) return;
+    ready = true;
+    var overlay = document.getElementById("snnLock");
+    var input = document.getElementById("snnLockInput");
+    var form = document.getElementById("snnLockForm");
+    var back = document.getElementById("snnLockBack");
+    if (location.protocol === "file:") back.setAttribute("href", "https://cpr-46b94.web.app/");
+    back.addEventListener("click", function (e) {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      if (location.protocol === "file:") window.location.assign("https://cpr-46b94.web.app/");
+      else window.location.assign("/");
+    });
+    form.addEventListener("submit", submit);
+    overlay.querySelectorAll("[data-snn-key]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var k = btn.getAttribute("data-snn-key");
+        if (k === "clear") input.value = "";
+        else if (k === "del") input.value = input.value.slice(0, -1);
+        else if (input.value.length < 8) input.value += k;
+      });
+    });
+
+    if (sessionValid()) unlock();
+    else {
+      var expired = false;
+      try { expired = !!sessionStorage.getItem(SNN_UNLOCK_KEY); } catch (e) {}
+      lock(expired ? "ไม่ได้ใช้งานครบ 30 นาที กรุณากรอก PIN อีกครั้ง" : "");
+    }
+    if (window.MutationObserver) {
+      new MutationObserver(function () { if (locked) hideContent(); }).observe(document.body, { childList: true });
+    }
+  }
+
+  ["pointerdown","keydown","touchstart","wheel","input","scroll"].forEach(function (type) {
+    window.addEventListener(type, activity, { capture: true, passive: true });
+  });
+  document.addEventListener("visibilitychange", function () {
+    if (!ready) return;
+    checkIdle();
+  });
+  window.addEventListener("pageshow", function () {
+    if (!ready) return;
+    checkIdle();
+  });
+  window.addEventListener("focus", function () { if (ready) checkIdle(); });
+  setInterval(function () { if (ready) checkIdle(); }, 5000);
+
+  document.addEventListener("keydown", function (e) {
+    if (!locked) return;
+    if (e.key !== "Tab") return;
+    var overlay = document.getElementById("snnLock");
+    if (!overlay) return;
+    var items = Array.prototype.filter.call(overlay.querySelectorAll("a[href],button,input"), function (el) { return !el.disabled; });
+    if (!items.length) return;
+    var first = items[0], last = items[items.length - 1];
+    if (!overlay.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+    else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+
+  document.addEventListener("DOMContentLoaded", initLock);
+})();
+</script>
 <title>Stroke Nurse Notes — Focus Charting (Offline)</title>
 <style>
   :root {
@@ -330,6 +649,22 @@
 </style>
 </head>
 <body>
+<div id="snnLock" role="dialog" aria-modal="true" aria-labelledby="snnLockTitle">
+  <div class="snn-lock-top">
+    <a id="snnLockBack" class="notes-back" href="/" aria-label="กลับหน้าหลัก"><span class="notes-back-icon" aria-hidden="true">‹</span><span>กลับหน้าหลัก</span></a>
+  </div>
+  <form id="snnLockForm" autocomplete="off" style="display:contents">
+   <div class="snn-lock-card" id="snnLockCard">
+    <div class="snn-lock-icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></svg></div>
+    <h2 id="snnLockTitle">กรอก PIN เพื่อเข้า Stroke Nurse Notes</h2>
+    <p class="snn-lock-desc">เฉพาะบุคลากรที่ได้รับอนุญาต<br>ระบบจะล็อกเมื่อไม่ได้ใช้งาน 30 นาที</p>
+    <input id="snnLockInput" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="กรอกรหัส PIN" aria-label="รหัส PIN" autocomplete="off" enterkeyhint="go" />
+    <div id="snnLockMsg" class="snn-lock-msg" role="alert" aria-live="polite"></div>
+    <div class="snn-keypad"><button type="button" data-snn-key="1">1</button><button type="button" data-snn-key="2">2</button><button type="button" data-snn-key="3">3</button><button type="button" data-snn-key="4">4</button><button type="button" data-snn-key="5">5</button><button type="button" data-snn-key="6">6</button><button type="button" data-snn-key="7">7</button><button type="button" data-snn-key="8">8</button><button type="button" data-snn-key="9">9</button><button type="button" class="snn-small" data-snn-key="clear">ล้างค่า</button><button type="button" data-snn-key="0">0</button><button type="button" class="snn-small" data-snn-key="del" aria-label="ลบตัวเลขล่าสุด">ลบ</button></div>
+    <button type="submit" id="snnLockSubmit" class="primary">เข้าสู่ระบบ</button>
+   </div>
+  </form>
+</div>
 
 <header class="topbar">
   <div class="topbar-inner">
@@ -2975,6 +3310,14 @@ clinDef("trach_comm",
   window.downloadOfflineNotes = async function () {
     try {
       const doc = document.documentElement.cloneNode(true);
+      // Offline copy always starts behind the PIN lock.
+      doc.classList.add("snn-locked");
+      const dlLock = doc.querySelector("#snnLock");
+      if (dlLock) dlLock.setAttribute("aria-hidden", "false");
+      const dlInput = doc.querySelector("#snnLockInput");
+      if (dlInput) dlInput.removeAttribute("value");
+      const dlBack = doc.querySelector("#snnLockBack");
+      if (dlBack) dlBack.setAttribute("href", "https://cpr-46b94.web.app/");
       // reset dynamic containers so the file opens fresh (drafts stay in localStorage of this browser)
       doc.querySelectorAll("#clinCtxCard, #panelShift, #tabShift").forEach(e => e.remove());
       const icon = doc.querySelector('link[rel="icon"]');
