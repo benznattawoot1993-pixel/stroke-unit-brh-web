@@ -2,7 +2,8 @@
 <html lang="th">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<link rel="icon" type="image/png" href="/assets/favicon.png" />
 <title>Stroke Nurse Notes — Focus Charting (Offline)</title>
 <style>
   :root {
@@ -254,18 +255,59 @@
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   .hidden { display: none !important; }
   .muted-note { font-size: 11.5px; color: var(--muted); margin-top: 6px; }
+  .topbar {
+    padding: calc(12px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-right, 0px)) 12px calc(16px + env(safe-area-inset-left, 0px));
+  }
+  .wrap {
+    padding-left: calc(16px + env(safe-area-inset-left, 0px));
+    padding-right: calc(16px + env(safe-area-inset-right, 0px));
+    padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px));
+  }
+  .toast {
+    bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  }
+  .topbar-start {
+    display:flex; align-items:center; gap:12px; min-width:0;
+  }
+  .topbar-start .brand { min-width:0; }
+  a.notes-back {
+    display:inline-flex; align-items:center; justify-content:center; gap:6px;
+    flex:0 0 auto; min-width:44px; min-height:44px; padding:8px 14px;
+    border:1px solid rgba(56,189,248,.65); border-radius:10px;
+    background:linear-gradient(135deg,#0b192c,#113255);
+    color:#7dd3fc; font-size:15px; font-weight:700; line-height:1.2;
+    text-decoration:none; white-space:nowrap; cursor:pointer;
+    touch-action:manipulation;
+  }
+  a.notes-back:hover { background:var(--accent-soft); border-color:var(--accent); }
+  a.notes-back:focus-visible { outline:3px solid var(--accent); outline-offset:3px; }
+  a.notes-back:active { transform:scale(.97); }
+  .notes-back-icon { font-size:24px; line-height:1; margin-top:-2px; }
+  @media (min-width:1100px) {
+    .topbar-inner { display:grid; grid-template-columns:auto minmax(0,1fr) auto; }
+    .topbar-start { display:contents; }
+  }
+  @media (max-width:600px) {
+    .topbar { padding-top:calc(8px + env(safe-area-inset-top,0px)); padding-bottom:8px; }
+    .topbar-inner { gap:8px; }
+    .topbar-start { flex-direction:column; align-items:flex-start; gap:8px; width:100%; }
+  }
+  @media print { a.notes-back { display:none; } }
 </style>
 </head>
 <body>
 
 <header class="topbar">
   <div class="topbar-inner">
+    <div class="topbar-start">
+    <a id="notesBackHome" class="notes-back" href="/" aria-label="กลับหน้าหลัก"><span class="notes-back-icon" aria-hidden="true">‹</span><span>กลับหน้าหลัก</span></a>
     <div class="brand">
       <div class="logo-dot">SN</div>
       <div>
         <h1>Stroke Nurse Notes — Focus Charting <span class="badge-offline">OFFLINE 100%</span></h1>
         <p>3 คอลัมน์ (ปัญหา • กิจกรรมการพยาบาล • สรุปผล) + Admission Note + Stroke Care Map + เกณฑ์ NQA</p>
       </div>
+    </div>
     </div>
     <div class="actions">
       <button onclick="copyAllCombined()" class="primary">คัดลอกทั้งหมด (รวมบล็อกเดียว)</button>
@@ -1236,6 +1278,90 @@ function buildCaseSpecificCarePlan(snapshot, selectedChipIds = [], timeLabel = "
   };
   }
 init();
+(function setupNotesBack() {
+  const outputIds = ["outCol1", "outCol2", "outCol3"];
+  let generated = {};
+  const captureGenerated = () => {
+    outputIds.forEach(id => { generated[id] = document.getElementById(id).value; });
+  };
+  const fieldValue = el => el.type === "checkbox" ? el.checked : el.value;
+  const snapshot = () => {
+    const fields = {};
+    document.querySelectorAll("input[id], select[id]").forEach(el => {
+      if (el.id !== "diagSearch") fields[el.id] = fieldValue(el);
+    });
+    return JSON.parse(JSON.stringify({ state, fields }));
+  };
+
+  const renderBeforeBackSetup = renderOutputs;
+  renderOutputs = function () {
+    const result = renderBeforeBackSetup.apply(this, arguments);
+    captureGenerated();
+    return result;
+  };
+  captureGenerated();
+  let baseline = snapshot();
+
+  // The existing reset handler re-renders outputs; record its resulting baseline afterwards.
+  document.addEventListener("click", function (e) {
+    const btn = e.target.closest && e.target.closest("button[onclick]");
+    if (btn && btn.getAttribute("onclick") === "resetAll()") {
+      try {
+        if (localStorage.getItem(STORAGE_KEY) === null) baseline = snapshot();
+      } catch (err) {}
+    }
+  });
+
+  function hasUnsavedNotes() {
+    if (outputIds.some(id => document.getElementById(id).value !== generated[id])) return true;
+    const current = snapshot();
+    let saved = null;
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) saved = JSON.parse(raw);
+    } catch (err) {}
+    const expected = saved || baseline;
+    const expectedFields = expected.fields || {};
+    const fieldsChanged = Object.keys(current.fields).some(id => {
+      const value = Object.prototype.hasOwnProperty.call(expectedFields, id)
+        ? expectedFields[id] : baseline.fields[id];
+      return current.fields[id] !== value;
+    });
+    return fieldsChanged || JSON.stringify(current.state) !== JSON.stringify(expected.state || baseline.state);
+  }
+
+  let leavingConfirmed = false;
+  const back = document.getElementById("notesBackHome");
+  back.addEventListener("click", function (e) {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    if (hasUnsavedNotes()) {
+      if (!window.confirm("มีบันทึกที่ยังไม่ได้บันทึก หากออกจากหน้านี้ข้อมูลส่วนนั้นจะหายไป ต้องการกลับหน้าหลักใช่ไหมครับ?")) return;
+      leavingConfirmed = true;
+    }
+    let sameSite = false;
+    try {
+      if (document.referrer) {
+        const ref = new URL(document.referrer);
+        const clean = path => path.replace(/\.html$/, "");
+        sameSite = ref.origin === window.location.origin &&
+          clean(ref.pathname) !== clean(window.location.pathname);
+      }
+    } catch (err) {}
+    if (sameSite && window.history.length > 1) {
+      window.history.back();
+    } else {
+      window.location.assign("/");
+    }
+  });
+
+  window.addEventListener("beforeunload", function (e) {
+    if (leavingConfirmed || !hasUnsavedNotes()) return;
+    e.preventDefault();
+    e.returnValue = "";
+  });
+  window.addEventListener("pageshow", function () { leavingConfirmed = false; });
+})();
 </script>
 </body>
 </html>
