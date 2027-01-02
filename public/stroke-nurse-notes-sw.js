@@ -1,10 +1,11 @@
 /* Stroke Nurse Notes offline service worker. Scope limited to the notes page. */
-const VERSION = "snn-v3-paper-20270102";
+const VERSION = "snn-v4-watermark-20270102";
 const CACHE = "stroke-nurse-notes-" + VERSION;
 const PAGE_ASSETS = [
   "./stroke-nurse-notes",
   "./stroke-nurse-notes.html",
-  "./assets/favicon.png"
+  "./assets/favicon.png",
+  "./assets/stroke-nurse-notes-watermark.webp"
 ];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(c => Promise.all(PAGE_ASSETS.map(u => c.add(new Request(u, { cache: "reload" })).catch(() => null)))).then(() => self.skipWaiting()));
@@ -18,7 +19,7 @@ self.addEventListener("fetch", event => {
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
   const isNotes = /\/stroke-nurse-notes(\.html)?$/.test(url.pathname);
-  const isIcon = /\/assets\/favicon\.png$/.test(url.pathname);
+  const isIcon = /\/assets\/(favicon\.png|stroke-nurse-notes-watermark\.webp)$/.test(url.pathname);
   if (!isNotes && !isIcon) return;
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);

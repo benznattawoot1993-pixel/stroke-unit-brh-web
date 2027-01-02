@@ -718,6 +718,42 @@
   #snnLock #snnLockInput::placeholder { -webkit-text-fill-color: #555555; color: #555555; }
   #snnLock h2 { text-wrap: balance; }
 </style>
+<style id="snnWatermarkStyle">
+  :root { --snn-watermark-image: url("./assets/stroke-nurse-notes-watermark.webp"); }
+  body::before, #snnLock::before {
+    content: "";
+    position: fixed;
+    top: 50%; left: 50%;
+    width: min(720px, 92vw, 80vh);
+    height: min(720px, 92vw, 80vh);
+    transform: translate(-50%, -50%);
+    background-image: var(--snn-watermark-image);
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+    opacity: .075;
+    filter: grayscale(65%);
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
+    z-index: -1;
+  }
+  #snnLock { isolation: isolate; }
+  @media screen {
+    html { background: #ffffff; }
+    body { background: transparent; }
+    .context-card, .adm-panel, .adm-sec, .col-card, .diag-item, .action-group,
+    .output-wrap, .out-box, #snnLock .snn-lock-card {
+      background: transparent;
+    }
+    .diag-item.selected { background: rgba(29, 78, 216, .025); }
+    .clin-item.on { background: rgba(29, 78, 216, .035); }
+    .out-box textarea, #shiftOut { background: transparent; }
+  }
+  @media print {
+    body::before, #snnLock::before { content: none !important; display: none !important; }
+  }
+</style>
 </head>
 <body>
 <div id="snnLock" role="dialog" aria-modal="true" aria-labelledby="snnLockTitle">
@@ -3401,6 +3437,30 @@ clinDef("trach_comm",
             icon.setAttribute("href", data);
           } else icon.remove();
         } catch (e) { icon.remove(); }
+      }
+      // Embed the watermark so the downloaded file needs no network.
+      {
+        const wm = doc.querySelector("#snnWatermarkStyle");
+        if (wm) {
+          const marker = 'url("./assets/stroke-nurse-notes-watermark.webp")';
+          if (wm.textContent.includes(marker)) {
+            const wmUrl = new URL("/assets/stroke-nurse-notes-watermark.webp", location.href).href;
+            let res = null;
+            try { res = await fetch(wmUrl); } catch (e) {}
+            if ((!res || !res.ok) && "caches" in window) {
+              try { res = await caches.match(wmUrl); } catch (e) {}
+            }
+            if (!res || !res.ok) throw new Error("watermark unavailable");
+            const blob = await res.blob();
+            const data = await new Promise((resolve, reject) => {
+              const fr = new FileReader();
+              fr.onload = () => resolve(fr.result);
+              fr.onerror = reject;
+              fr.readAsDataURL(blob);
+            });
+            wm.textContent = wm.textContent.split(marker).join('url("' + data + '")');
+          }
+        }
       }
       doc.querySelectorAll('link[rel="manifest"]').forEach(e => e.remove());
       const html = "<!DOCTYPE html>\n" + doc.outerHTML.replace(/<script>\s*\/\* OFFLINE_SW_REGISTER \*\/[\s\S]*?<\/script>/, "");
