@@ -197,18 +197,8 @@ if (sec) {
       '<div class="doc-count" id="docCount"></div></div>' +
     '<div class="doc-pills" role="tablist" id="docPills"></div>' +
     '<p class="doc-status" id="docStatus" role="status"></p>' +
+   '<div id="rcStage" class="rc-stage" hidden></div>' +
    '<div id="docBody"></div>' +
-'<section id="wardCabinetSection" class="w3d-wrap">' +
-  '<div class="w3d-cols">' +
-    '<div id="w3dLeftCol" class="w3d-col"></div>' +
-    '<div id="w3dRightCol" class="w3d-col"></div>' +
-  '</div>' +
-  '<div class="w3d-panel">' +
-    '<h3 id="w3dActiveTitle"></h3>' +
-    '<div id="w3dActiveBody"></div>' +
-  '</div>' +
-'</section>' + 
-
     '<div class="doc-foot-hint"><span><b>สำหรับเจ้าหน้าที่:</b> เปิดดูบนมือถือหรือ iPad ได้ทันที และดาวน์โหลดไปพิมพ์ใช้ในวอร์ดได้</span><span>เพิ่ม / แก้ไข / ลบเอกสาร ได้เฉพาะ Admin</span></div>' +
   '</div>';
 
@@ -286,6 +276,15 @@ if (sec) {
     '</div>';
   }
 
+  /* ---------- realistic ward cabinets ---------- */
+  let cabinet = null;
+  let lastCabinetAuth = null;
+  function cabinetAuthKey() {
+    const key = String(canManage());
+    const changed = lastCabinetAuth !== key;
+    lastCabinetAuth = key;
+    return changed;
+  }
   function render() {
     const manage = canManage();
     $("docAdminActions").hidden = !manage;
@@ -298,7 +297,7 @@ if (sec) {
     const q = query.trim().toLowerCase();
     const list = sorted().filter((d) => (filter === "all" || d.category === filter) && (!q || (String(d.title) + " " + String(d.description || "")).toLowerCase().includes(q)));
     body.innerHTML = list.length ? '<div class="doc-grid">' + list.map(card).join("") + '</div>' : '<div class="doc-noresult">ไม่พบเอกสารที่ตรงกับคำค้นหาหรือหมวดที่เลือก</div>';
-renderWardCabinet3D(allDocs());
+    if (cabinet) cabinet.update(allDocs(), cabinetAuthKey());
   }
 
   /* ---------- modal ---------- */
@@ -389,6 +388,22 @@ renderWardCabinet3D(allDocs());
       toast(String((err && err.code) || "").includes("permission-denied") ? "ลบไม่สำเร็จ: ไม่มีสิทธิ์เขียนข้อมูล" : "ลบไม่สำเร็จ");
     }
   }
+
+  import("./documents-cabinet.js?v=20270102-real1").then(({ mountDocumentsCabinet }) => {
+    const stage = document.getElementById("rcStage");
+    if (!stage) return;
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = "./documents-cabinet.css?v=20270102-real1";
+    link.onload = () => {
+      cabinet = mountDocumentsCabinet(stage, { renderCard: (d) => card(d) });
+      stage.hidden = false;
+      cabinet.update(allDocs(), true);
+      lastCabinetAuth = String(canManage());
+    };
+    link.onerror = () => console.error("ไม่สามารถโหลดรูปแบบตู้เอกสารได้");
+    document.head.appendChild(link);
+  }).catch((err) => console.error("ไม่สามารถโหลดตู้เอกสารได้", err));
 
   /* ---------- events ---------- */
   sec.addEventListener("click", (e) => {
