@@ -1,11 +1,11 @@
-/* น้องสโตรกี้ ผู้ช่วยบนหน้าเว็บ ชุดเทศกาล (Stroke Unit BRH) */
+/* น้องสโตรกี้ ผู้ช่วยบนหน้าเว็บ (Stroke Unit BRH) */
 (function () {
   "use strict";
   if (window.__strokeeAssistantLoaded) return;
   window.__strokeeAssistantLoaded = true;
 
   var OUTFITS = {
-    santa: { src: "assets/mascot/strokee_santa.png", alt: "น้องสโตรกี้ชุดซานต้า" },
+    nurse: { src: "assets/mascot/strokee_nurse_gray.webp", active: "assets/mascot/strokee_nurse_color.webp", alt: "น้องสโตรกี้ชุดพยาบาล" },
     reindeer: { src: "assets/mascot/strokee_reindeer.png", alt: "น้องสโตรกี้ชุดเรนเดียร์" }
   };
   var STORE_KEY = "strokeeOutfit";
@@ -22,7 +22,13 @@
   function sessionSet(key, val) { try { sessionStorage.setItem(key, val); } catch (e) {} }
 
   var outfit = stored(STORE_KEY);
-  if (!OUTFITS[outfit]) outfit = "santa";
+  // แสดงชุดพยาบาลใหม่หนึ่งครั้ง แม้เบราว์เซอร์เคยบันทึกชุดเทศกาลไว้
+  if (stored("strokeeOutfitV2") !== "1") {
+    outfit = "nurse";
+    store(STORE_KEY, outfit);
+    store("strokeeOutfitV2", "1");
+  }
+  if (outfit !== "nurse" && outfit !== "reindeer") outfit = "nurse";
 
   var ACTIONS = [
     { icon: "📊", cls: "i1", t: "แดชบอร์ด SMART STROKE", d: "ดูยอดผู้ป่วยและตัวชี้วัดล่าสุด", target: "#kpi" },
@@ -58,7 +64,8 @@
         '<button class="stk-mascot" type="button" aria-label="เปิดผู้ช่วยน้องสโตรกี้ (ลากเพื่อย้ายตำแหน่งได้)" title="แตะเพื่อเปิดเมนู · ลากเพื่อย้ายตำแหน่ง" aria-expanded="false" aria-controls="strokeeCard">' +
           '<span class="stk-shadow" aria-hidden="true"></span>' +
           '<span class="stk-spark s1" aria-hidden="true">✦</span><span class="stk-spark s2" aria-hidden="true">✧</span><span class="stk-spark s3" aria-hidden="true">❄</span>' +
-          '<img alt="น้องสโตรกี้ชุดเทศกาล" decoding="async" draggable="false">' +
+          '<img class="stk-main" alt="น้องสโตรกี้ชุดพยาบาล" decoding="async" draggable="false">' +
+          '<img class="stk-color" src="' + OUTFITS.nurse.active + '" alt="" aria-hidden="true" decoding="async" draggable="false">' +
         '</button>' +
       '</div>' +
       '<div class="stk-card" id="strokeeCard" role="dialog" aria-modal="false" aria-labelledby="strokeeCardTitle" hidden>' +
@@ -72,10 +79,10 @@
           '<button class="stk-close" type="button" aria-label="ปิดกล่องผู้ช่วย">×</button>' +
         '</div>' +
         '<div class="stk-card-body">' +
-          '<div class="stk-toggle-row"><div class="stk-toggle-label">เลือกชุดเทศกาล</div>' +
-            '<div class="stk-toggle" role="group" aria-label="เลือกชุดเทศกาล">' +
+          '<div class="stk-toggle-row"><div class="stk-toggle-label">เลือกชุด</div>' +
+            '<div class="stk-toggle" role="group" aria-label="เลือกชุด">' +
+              '<button type="button" data-outfit="nurse" aria-pressed="false"><img src="' + OUTFITS.nurse.active + '" alt="">ชุดพยาบาล</button>' +
               '<button type="button" data-outfit="reindeer" aria-pressed="false"><img src="' + OUTFITS.reindeer.src + '" alt="">ชุดเรนเดียร์</button>' +
-              '<button type="button" data-outfit="santa" aria-pressed="false"><img src="' + OUTFITS.santa.src + '" alt="">ชุดซานต้า</button>' +
             '</div></div>' +
           '<div class="stk-actions">' + actionsHtml + '</div>' +
           '<div class="stk-quick">' + quickHtml + '</div>' +
@@ -101,8 +108,9 @@
     function applyOutfit(animate) {
       var o = OUTFITS[outfit];
       var swap = function () {
+        root.dataset.outfit = outfit;
         floatImg.src = o.src; floatImg.alt = o.alt;
-        avatarImg.src = o.src;
+        avatarImg.src = o.active || o.src;
         floatImg.classList.remove("is-swap"); avatarImg.classList.remove("is-swap");
       };
       if (animate) {
@@ -229,6 +237,7 @@
       if (e.pointerType === "mouse" && e.button !== 0) return;
       if (drag) return;
       suppressClick = false;
+      root.classList.add("is-pressing");
       wake();
       root.classList.remove("is-snapping");
       var p0 = currentPos();
@@ -251,6 +260,7 @@
       if (!drag || e.pointerId !== drag.id) return;
       var moved = drag.moved;
       drag = null;
+      root.classList.remove("is-pressing");
       try { mascotBtn.releasePointerCapture(e.pointerId); } catch (err) {}
       wake();
       if (!moved) return;
